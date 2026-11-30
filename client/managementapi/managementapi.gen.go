@@ -5,6 +5,7 @@ package managementapi
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 )
 
@@ -299,6 +300,9 @@ const (
 	AuditLogEventType_CHAIN_ENVIRONMENT_UPDATED                              AuditLogEventType = "CHAIN_ENVIRONMENT_UPDATED"
 	AuditLogEventType_CHAINLET_AUTOSCALING_SETTINGS_CHANGED                  AuditLogEventType = "CHAINLET_AUTOSCALING_SETTINGS_CHANGED"
 	AuditLogEventType_CHAINLET_INSTANCE_TYPE_CHANGED                         AuditLogEventType = "CHAINLET_INSTANCE_TYPE_CHANGED"
+	AuditLogEventType_CUSTOM_ROLE_CREATED                                    AuditLogEventType = "CUSTOM_ROLE_CREATED"
+	AuditLogEventType_CUSTOM_ROLE_DELETED                                    AuditLogEventType = "CUSTOM_ROLE_DELETED"
+	AuditLogEventType_CUSTOM_ROLE_UPDATED                                    AuditLogEventType = "CUSTOM_ROLE_UPDATED"
 	AuditLogEventType_DIRECTORY_GROUP_ROLE_UPDATED                           AuditLogEventType = "DIRECTORY_GROUP_ROLE_UPDATED"
 	AuditLogEventType_ENVIRONMENT_CREATED                                    AuditLogEventType = "ENVIRONMENT_CREATED"
 	AuditLogEventType_ENVIRONMENT_DELETED                                    AuditLogEventType = "ENVIRONMENT_DELETED"
@@ -327,12 +331,15 @@ const (
 	AuditLogEventType_MODEL_DEPLOYMENT_RETRIED                               AuditLogEventType = "MODEL_DEPLOYMENT_RETRIED"
 	AuditLogEventType_MODEL_PROMOTION_CONTROL_ACTION                         AuditLogEventType = "MODEL_PROMOTION_CONTROL_ACTION"
 	AuditLogEventType_MODEL_RENAMED                                          AuditLogEventType = "MODEL_RENAMED"
+	AuditLogEventType_ORGANIZATION_ACCESS_SETTINGS_UPDATED                   AuditLogEventType = "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
 	AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED                  AuditLogEventType = "ORGANIZATION_API_KEY_SETTINGS_UPDATED"
 	AuditLogEventType_PROVIDER_CONNECTION_CREATED                            AuditLogEventType = "PROVIDER_CONNECTION_CREATED"
 	AuditLogEventType_PROVIDER_CONNECTION_DELETED                            AuditLogEventType = "PROVIDER_CONNECTION_DELETED"
 	AuditLogEventType_PROVIDER_CONNECTION_UPDATED                            AuditLogEventType = "PROVIDER_CONNECTION_UPDATED"
 	AuditLogEventType_REPLICA_TERMINATED                                     AuditLogEventType = "REPLICA_TERMINATED"
 	AuditLogEventType_REQUIRE_GROUP_BASED_ADMINS_ENABLED                     AuditLogEventType = "REQUIRE_GROUP_BASED_ADMINS_ENABLED"
+	AuditLogEventType_ROLE_ASSIGNMENT_CREATED                                AuditLogEventType = "ROLE_ASSIGNMENT_CREATED"
+	AuditLogEventType_ROLE_ASSIGNMENT_DELETED                                AuditLogEventType = "ROLE_ASSIGNMENT_DELETED"
 	AuditLogEventType_SECRET_DELETED                                         AuditLogEventType = "SECRET_DELETED"
 	AuditLogEventType_SECRET_UPDATED                                         AuditLogEventType = "SECRET_UPDATED"
 	AuditLogEventType_SERVICE_ACCOUNT_CREATED                                AuditLogEventType = "SERVICE_ACCOUNT_CREATED"
@@ -390,6 +397,12 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_CHAINLET_INSTANCE_TYPE_CHANGED:
 		return true
+	case AuditLogEventType_CUSTOM_ROLE_CREATED:
+		return true
+	case AuditLogEventType_CUSTOM_ROLE_DELETED:
+		return true
+	case AuditLogEventType_CUSTOM_ROLE_UPDATED:
+		return true
 	case AuditLogEventType_DIRECTORY_GROUP_ROLE_UPDATED:
 		return true
 	case AuditLogEventType_ENVIRONMENT_CREATED:
@@ -446,6 +459,8 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_MODEL_RENAMED:
 		return true
+	case AuditLogEventType_ORGANIZATION_ACCESS_SETTINGS_UPDATED:
+		return true
 	case AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED:
 		return true
 	case AuditLogEventType_PROVIDER_CONNECTION_CREATED:
@@ -457,6 +472,10 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_REPLICA_TERMINATED:
 		return true
 	case AuditLogEventType_REQUIRE_GROUP_BASED_ADMINS_ENABLED:
+		return true
+	case AuditLogEventType_ROLE_ASSIGNMENT_CREATED:
+		return true
+	case AuditLogEventType_ROLE_ASSIGNMENT_DELETED:
 		return true
 	case AuditLogEventType_SECRET_DELETED:
 		return true
@@ -517,6 +536,7 @@ func (e AuditLogEventType) Valid() bool {
 
 // Defines values for AuditLogEventTypeGroup.
 const (
+	AuditLogEventTypeGroup_ACCESS_CONTROL                AuditLogEventTypeGroup = "ACCESS_CONTROL"
 	AuditLogEventTypeGroup_ACTIVATED_DEACTIVATED         AuditLogEventTypeGroup = "ACTIVATED_DEACTIVATED"
 	AuditLogEventTypeGroup_API_KEYS                      AuditLogEventTypeGroup = "API_KEYS"
 	AuditLogEventTypeGroup_AUTOSCALING_SETTINGS          AuditLogEventTypeGroup = "AUTOSCALING_SETTINGS"
@@ -542,6 +562,8 @@ const (
 // Valid indicates whether the value is a known member of the AuditLogEventTypeGroup enum.
 func (e AuditLogEventTypeGroup) Valid() bool {
 	switch e {
+	case AuditLogEventTypeGroup_ACCESS_CONTROL:
+		return true
 	case AuditLogEventTypeGroup_ACTIVATED_DEACTIVATED:
 		return true
 	case AuditLogEventTypeGroup_API_KEYS:
@@ -1226,6 +1248,75 @@ func (e GridSpendBlockedBy) Valid() bool {
 	case GridSpendBlockedBy_member:
 		return true
 	case GridSpendBlockedBy_team:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HotLoadReplicaReplicaStatus.
+const (
+	HotLoadReplicaReplicaStatus_failed      HotLoadReplicaReplicaStatus = "failed"
+	HotLoadReplicaReplicaStatus_not_ready   HotLoadReplicaReplicaStatus = "not_ready"
+	HotLoadReplicaReplicaStatus_pending     HotLoadReplicaReplicaStatus = "pending"
+	HotLoadReplicaReplicaStatus_ready       HotLoadReplicaReplicaStatus = "ready"
+	HotLoadReplicaReplicaStatus_terminating HotLoadReplicaReplicaStatus = "terminating"
+	HotLoadReplicaReplicaStatus_unknown     HotLoadReplicaReplicaStatus = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the HotLoadReplicaReplicaStatus enum.
+func (e HotLoadReplicaReplicaStatus) Valid() bool {
+	switch e {
+	case HotLoadReplicaReplicaStatus_failed:
+		return true
+	case HotLoadReplicaReplicaStatus_not_ready:
+		return true
+	case HotLoadReplicaReplicaStatus_pending:
+		return true
+	case HotLoadReplicaReplicaStatus_ready:
+		return true
+	case HotLoadReplicaReplicaStatus_terminating:
+		return true
+	case HotLoadReplicaReplicaStatus_unknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IdentityProviderJwksType.
+const (
+	IdentityProviderJwksType_DISCOVERY    IdentityProviderJwksType = "DISCOVERY"
+	IdentityProviderJwksType_EXPLICIT_URL IdentityProviderJwksType = "EXPLICIT_URL"
+	IdentityProviderJwksType_INLINE       IdentityProviderJwksType = "INLINE"
+)
+
+// Valid indicates whether the value is a known member of the IdentityProviderJwksType enum.
+func (e IdentityProviderJwksType) Valid() bool {
+	switch e {
+	case IdentityProviderJwksType_DISCOVERY:
+		return true
+	case IdentityProviderJwksType_EXPLICIT_URL:
+		return true
+	case IdentityProviderJwksType_INLINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IdentityProviderType.
+const (
+	IdentityProviderType_CUSTOM     IdentityProviderType = "CUSTOM"
+	IdentityProviderType_PREDEFINED IdentityProviderType = "PREDEFINED"
+)
+
+// Valid indicates whether the value is a known member of the IdentityProviderType enum.
+func (e IdentityProviderType) Valid() bool {
+	switch e {
+	case IdentityProviderType_CUSTOM:
+		return true
+	case IdentityProviderType_PREDEFINED:
 		return true
 	default:
 		return false
@@ -2782,8 +2873,32 @@ type AccessRole struct {
 	// Id Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`.
 	Id string `json:"id"`
 
-	// IncludeRoleIds IDs of the built-in roles whose permissions this role also grants, including permissions Baseten adds to them later
-	IncludeRoleIds []string `json:"include_role_ids"`
+	// Kind Where a role is assigned.
+	Kind AccessRoleKind `json:"kind"`
+
+	// Name Name of the role
+	Name string `json:"name"`
+
+	// TeamId ID of the only team a team role can be assigned in. Null when any team can use it, and for other kinds of role.
+	TeamId *string `json:"team_id"`
+
+	// TeamName Name of the only team a team role can be assigned in
+	TeamName *string `json:"team_name"`
+}
+
+// AccessRoleDetail A role, its permissions, and the built-in roles it includes.
+type AccessRoleDetail struct {
+	// BuiltIn Whether Baseten defines the role. Built-in roles are read-only.
+	BuiltIn bool `json:"built_in"`
+
+	// Description Description of the role
+	Description string `json:"description"`
+
+	// Id Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`.
+	Id string `json:"id"`
+
+	// IncludeRoles Built-in roles whose permissions this role also grants, including permissions Baseten adds to them later, each with the roles it includes
+	IncludeRoles []AccessRoleDetail `json:"include_roles"`
 
 	// Kind Where a role is assigned.
 	Kind AccessRoleKind `json:"kind"`
@@ -3225,6 +3340,53 @@ type AuditLogEventChainletInstanceTypeChanged struct {
 	InstanceTypeName    string  `json:"instance_type_name"`
 }
 
+// AuditLogEventCustomIdentityProviderConfig Settings of a custom identity provider, as recorded on an identity provider event. Not
+// itself an event payload.
+type AuditLogEventCustomIdentityProviderConfig struct {
+	// IssuerUrl The `iss` claim of the provider's tokens.
+	IssuerUrl string `json:"issuer_url"`
+
+	// Jwks Where the provider's signing keys are found.
+	Jwks map[string]interface{} `json:"jwks"`
+}
+
+// AuditLogEventCustomRoleCreated A custom role was created.
+type AuditLogEventCustomRoleCreated struct {
+	// Description Null when the role was created without one.
+	Description *string `json:"description,omitempty"`
+	EventType   string  `json:"event_type"`
+
+	// Includes IDs of the built-in roles whose permissions the role also grants.
+	Includes []string `json:"includes"`
+
+	// Kind Where the role can be assigned: `organization` or `team`.
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+
+	// Permissions The role's own permissions.
+	Permissions []string `json:"permissions"`
+	RoleId      string   `json:"role_id"`
+
+	// TeamId The only team a team role can be assigned in. Null when any team can use it.
+	TeamId *string `json:"team_id,omitempty"`
+}
+
+// AuditLogEventCustomRoleDeleted A custom role was deleted.
+type AuditLogEventCustomRoleDeleted struct {
+	EventType string `json:"event_type"`
+	Name      string `json:"name"`
+	RoleId    string `json:"role_id"`
+}
+
+// AuditLogEventCustomRoleUpdated A custom role was updated.
+type AuditLogEventCustomRoleUpdated struct {
+	// Changes The fields the update changed, keyed by field name.
+	Changes   map[string]AuditFieldChange `json:"changes"`
+	EventType string                      `json:"event_type"`
+	Name      string                      `json:"name"`
+	RoleId    string                      `json:"role_id"`
+}
+
 // AuditLogEventDirectoryGroupRoleUpdated A directory group's role was updated.
 type AuditLogEventDirectoryGroupRoleUpdated struct {
 	DirectoryGroupId   string  `json:"directory_group_id"`
@@ -3420,15 +3582,17 @@ type AuditLogEventGridMachineUserUpdated struct {
 
 // AuditLogEventIdentityProviderCreated An identity provider was added.
 type AuditLogEventIdentityProviderCreated struct {
+	// Custom A custom provider's settings, as the identity provider resource returns them. Null for a predefined provider.
+	Custom *AuditLogEventCustomIdentityProviderConfig `json:"custom,omitempty"`
+
 	// Description Null when the provider was added without one.
 	Description        *string `json:"description,omitempty"`
 	EventType          string  `json:"event_type"`
 	IdentityProviderId string  `json:"identity_provider_id"`
 	Name               string  `json:"name"`
 
-	// Predefined Settings of a predefined identity provider, as recorded on an identity provider event. Not
-	// itself an event payload.
-	Predefined AuditLogEventPredefinedIdentityProviderConfig `json:"predefined"`
+	// Predefined A predefined provider's settings, as the identity provider resource returns them. Null for a custom provider.
+	Predefined *AuditLogEventPredefinedIdentityProviderConfig `json:"predefined,omitempty"`
 }
 
 // AuditLogEventIdentityProviderDeleted An identity provider was deleted.
@@ -3589,6 +3753,14 @@ type AuditLogEventModelRenamed struct {
 	PreviousName *string `json:"previous_name"`
 }
 
+// AuditLogEventOrganizationAccessSettingsUpdated An administrator changed whether team admins manage their team's custom roles.
+type AuditLogEventOrganizationAccessSettingsUpdated struct {
+	EventType                            string `json:"event_type"`
+	NewAllowTeamAdminsToManageRoles      bool   `json:"new_allow_team_admins_to_manage_roles"`
+	OrganizationId                       string `json:"organization_id"`
+	PreviousAllowTeamAdminsToManageRoles bool   `json:"previous_allow_team_admins_to_manage_roles"`
+}
+
 // AuditLogEventOrganizationApiKeySettingsUpdated An administrator changed which classes of API key the organization allows creating.
 type AuditLogEventOrganizationApiKeySettingsUpdated struct {
 	EventType                          string `json:"event_type"`
@@ -3666,6 +3838,57 @@ type AuditLogEventRequestBackpressureSettingsUpdate struct {
 type AuditLogEventRequireGroupBasedAdminsEnabled struct {
 	EventType      string `json:"event_type"`
 	OrganizationId string `json:"organization_id"`
+}
+
+// AuditLogEventRoleAssignmentCreated A role was assigned to a user or directory group.
+type AuditLogEventRoleAssignmentCreated struct {
+	EventType string `json:"event_type"`
+
+	// ResourceSets When set, the role applies only to what any of these sets matches. A set matches what every resource in its `all_of` matches.
+	ResourceSets     []AuditLogEventRoleAssignmentResourceSet `json:"resource_sets"`
+	RoleAssignmentId string                                   `json:"role_assignment_id"`
+	RoleId           string                                   `json:"role_id"`
+	RoleName         string                                   `json:"role_name"`
+
+	// SubjectId ID of the user or directory group.
+	SubjectId string `json:"subject_id"`
+
+	// SubjectType Who holds the role: `user` or `directory_group`.
+	SubjectType string `json:"subject_type"`
+
+	// TeamId The team the role applies in. Null for organization roles.
+	TeamId *string `json:"team_id,omitempty"`
+}
+
+// AuditLogEventRoleAssignmentDeleted A role assignment was removed.
+type AuditLogEventRoleAssignmentDeleted struct {
+	EventType        string `json:"event_type"`
+	RoleAssignmentId string `json:"role_assignment_id"`
+	RoleId           string `json:"role_id"`
+
+	// SubjectId ID of the user or directory group.
+	SubjectId string `json:"subject_id"`
+
+	// SubjectType Who held the role: `user` or `directory_group`.
+	SubjectType string `json:"subject_type"`
+
+	// TeamId The team the role applied in. Null for organization roles.
+	TeamId *string `json:"team_id,omitempty"`
+}
+
+// AuditLogEventRoleAssignmentResource A resource a role assignment is limited to. Not itself an event payload.
+type AuditLogEventRoleAssignmentResource struct {
+	// ResourceId ID of the resource.
+	ResourceId string `json:"resource_id"`
+
+	// ResourceType Type of the resource, for example `model`.
+	ResourceType string `json:"resource_type"`
+}
+
+// AuditLogEventRoleAssignmentResourceSet Resources a role assignment is limited to together. Not itself an event payload.
+type AuditLogEventRoleAssignmentResourceSet struct {
+	// AllOf At most one resource and one environment, both of which a resource must match.
+	AllOf []AuditLogEventRoleAssignmentResource `json:"all_of"`
 }
 
 // AuditLogEventSecretDeleted A secret was deleted.
@@ -4547,6 +4770,9 @@ type CreateAccessRoleRequest struct {
 
 	// TeamId For a team role, ID of the only team it can be assigned in. Omit to let any team use it.
 	TeamId *string `json:"team_id,omitempty"`
+
+	// TemplateRoleId ID of a built-in role whose current permissions to copy into `permissions` once, leaving out those the role's kind can't hold and those not available to your organization. Unlike `include_role_ids`, later changes to that role don't apply.
+	TemplateRoleId *string `json:"template_role_id,omitempty"`
 }
 
 // CreateAccessTrustRuleRequest Request to create a trust rule.
@@ -4601,6 +4827,15 @@ type CreateChainEnvironmentRequest struct {
 
 	// PromotionSettings Promotion settings for the environment
 	PromotionSettings *UpdatePromotionSettings `json:"promotion_settings,omitempty"`
+}
+
+// CreateCustomIdentityProviderConfig Settings of the custom identity provider to add.
+type CreateCustomIdentityProviderConfig struct {
+	// IssuerUrl The `iss` claim of the provider's tokens, matched exactly. https on port 443, without a query; unique in the organization. Can't be changed.
+	IssuerUrl string `json:"issuer_url"`
+
+	// Jwks Where the custom identity provider's signing keys are.
+	Jwks RequestIdentityProviderJwks `json:"jwks"`
 }
 
 // CreateDeploymentPatchRequest A patch to stage against the development deployment.
@@ -4741,14 +4976,17 @@ type CreateGroupRequest struct {
 
 // CreateIdentityProviderRequest Request to add an identity provider.
 type CreateIdentityProviderRequest struct {
+	// Custom The custom provider to add. Pass this or `predefined`.
+	Custom *CreateCustomIdentityProviderConfig `json:"custom,omitempty"`
+
 	// Description Optional description
 	Description *string `json:"description,omitempty"`
 
-	// Name Name, unique in the organization. Defaults to the provider's display name, so pass one when adding a second issuer of the same provider.
+	// Name Name, unique in the organization. Required for a custom provider. A predefined provider defaults to its display name, so pass one when adding a second issuer of the same provider.
 	Name *string `json:"name,omitempty"`
 
-	// Predefined Settings of the predefined identity provider to add.
-	Predefined CreatePredefinedIdentityProviderConfig `json:"predefined"`
+	// Predefined The predefined provider to add. Pass this or `custom`.
+	Predefined *CreatePredefinedIdentityProviderConfig `json:"predefined,omitempty"`
 }
 
 // CreateJobWeightConfig Weight source configuration for MDN (Model Distribution Network).
@@ -5455,6 +5693,15 @@ type CreatedModelDeployment struct {
 
 	// Model A model.
 	Model Model `json:"model"`
+}
+
+// CustomIdentityProviderConfig Settings of an identity provider an organization defines itself.
+type CustomIdentityProviderConfig struct {
+	// IssuerUrl The `iss` claim of the provider's tokens, matched exactly. https on port 443, without a query; unique in the organization. Can't be changed.
+	IssuerUrl string `json:"issuer_url"`
+
+	// Jwks Where a custom identity provider's signing keys are. Replaced as a whole when changed.
+	Jwks IdentityProviderJwks `json:"jwks"`
 }
 
 // DailyDedicatedUsage defines model for DailyDedicatedUsage.
@@ -7171,6 +7418,9 @@ type GridConnectionConfigOpenAI struct {
 	// Provider Provider kind for OpenAI.
 	Provider string `json:"provider"`
 
+	// Region OpenAI region code for regional inference. Null or `all` denotes global inference.
+	Region *string `json:"region,omitempty"`
+
 	// SecretId Identifier of the team secret holding the provider API key.
 	SecretId string `json:"secret_id"`
 
@@ -7674,6 +7924,74 @@ type GroupsResponse struct {
 	Pagination PaginationResponse `json:"pagination"`
 }
 
+// HotLoadIncrementalSnapshotMetadata The formats a delta snapshot is encoded with.
+type HotLoadIncrementalSnapshotMetadata struct {
+	// ChecksumFormat The delta's checksum format.
+	ChecksumFormat string `json:"checksum_format"`
+
+	// CompressionFormat The delta's compression format.
+	CompressionFormat    string                 `json:"compression_format"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// HotLoadLoadingState A replica's RL weight-sync state, as last reported by the replica.
+type HotLoadLoadingState struct {
+	// CurrentSnapshotIdentity Identity of the snapshot the replica serves.
+	CurrentSnapshotIdentity *string `json:"current_snapshot_identity"`
+
+	// HotloadStage One of loading, done, rejected, or error. A replica behind the deployment's revision is reported as loading.
+	HotloadStage string `json:"hotload_stage"`
+
+	// Reason Why the replica rejected or failed its target.
+	Reason *string `json:"reason"`
+
+	// Revision Revision of the target the replica last took, or null if it has taken none.
+	Revision *int `json:"revision"`
+
+	// TargetSnapshotIdentity Identity of the snapshot the replica is loading or last tried to load.
+	TargetSnapshotIdentity *string `json:"target_snapshot_identity"`
+}
+
+// HotLoadReplica A replica's lifecycle status and RL weight-sync state.
+type HotLoadReplica struct {
+	// LoadingState The replica's weight-sync state, or null if it has not reported one.
+	LoadingState *HotLoadLoadingState `json:"loading_state"`
+
+	// ReplicaId Replica ID, as in the deployment's replicas list.
+	ReplicaId string `json:"replica_id"`
+
+	// ReplicaStatus Replica lifecycle status.
+	ReplicaStatus HotLoadReplicaReplicaStatus `json:"replica_status"`
+}
+
+// HotLoadReplicaReplicaStatus Replica lifecycle status.
+type HotLoadReplicaReplicaStatus string
+
+// HotLoadRequest The snapshot the deployment's replicas should load. Other keys are passed through.
+type HotLoadRequest struct {
+	// Identity Snapshot directory below the checkpoint prefix, for example, anchors/step000001.
+	Identity string `json:"identity"`
+
+	// IncrementalSnapshotMetadata Required when identity is a delta snapshot.
+	IncrementalSnapshotMetadata *HotLoadIncrementalSnapshotMetadata `json:"incremental_snapshot_metadata,omitempty"`
+	AdditionalProperties        map[string]interface{}              `json:"-"`
+}
+
+// HotLoadResponse The stored hot-load target.
+type HotLoadResponse struct {
+	// Revision Revision of the stored target; grows with every request.
+	Revision int `json:"revision"`
+}
+
+// HotLoadStatus The RL weight-sync status of every replica in a deployment.
+type HotLoadStatus struct {
+	// Replicas One entry per replica.
+	Replicas []HotLoadReplica `json:"replicas"`
+
+	// Revision Revision of the deployment's newest hot-load target, or null if none was set.
+	Revision *int `json:"revision"`
+}
+
 // IdentityProvider An OIDC issuer whose tokens the organization accepts for workload identity federation.
 type IdentityProvider struct {
 	// CreatedAt Time the provider was added
@@ -7681,6 +7999,9 @@ type IdentityProvider struct {
 
 	// CreatedBy ID of the user who added the provider
 	CreatedBy string `json:"created_by"`
+
+	// Custom Settings of a custom provider. Null for a predefined one.
+	Custom *CustomIdentityProviderConfig `json:"custom,omitempty"`
 
 	// Description Description
 	Description *string `json:"description,omitempty"`
@@ -7691,12 +8012,30 @@ type IdentityProvider struct {
 	// Name Name, unique in the organization
 	Name string `json:"name"`
 
-	// Predefined Settings of an identity provider that Baseten defines.
-	Predefined PredefinedIdentityProviderConfig `json:"predefined"`
+	// Predefined Settings of a predefined provider. Null for a custom one.
+	Predefined *PredefinedIdentityProviderConfig `json:"predefined,omitempty"`
 
 	// UpdatedAt Time the provider was last updated
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// IdentityProviderJwks Where a custom identity provider's signing keys are. Replaced as a whole when changed.
+type IdentityProviderJwks struct {
+	// Keys Public RSA or EC keys as JWKs, each with a different string `kid`, for `INLINE` only. Up to 10.
+	Keys *[]map[string]interface{} `json:"keys,omitempty"`
+
+	// Type How Baseten finds a custom identity provider's signing keys.
+	Type IdentityProviderJwksType `json:"type"`
+
+	// Url The JWK Set URL, for `EXPLICIT_URL` only: https on port 443, without a query, returning `application/json` or `application/jwk-set+json`.
+	Url *string `json:"url,omitempty"`
+}
+
+// IdentityProviderJwksType How Baseten finds a custom identity provider's signing keys.
+type IdentityProviderJwksType string
+
+// IdentityProviderType defines model for IdentityProviderType.
+type IdentityProviderType string
 
 // IdentityProviders A page of identity providers.
 type IdentityProviders struct {
@@ -9728,6 +10067,18 @@ type RequestBackpressureSettings struct {
 	Policy *RequestBackpressurePolicy `json:"policy,omitempty"`
 }
 
+// RequestIdentityProviderJwks Where the custom identity provider's signing keys are.
+type RequestIdentityProviderJwks struct {
+	// Keys Public RSA or EC keys as JWKs, each with a different string `kid`, for `INLINE` only. Up to 10.
+	Keys *[]map[string]interface{} `json:"keys,omitempty"`
+
+	// Type How Baseten finds a custom identity provider's signing keys.
+	Type IdentityProviderJwksType `json:"type"`
+
+	// Url The JWK Set URL, for `EXPLICIT_URL` only: https on port 443, without a query, returning `application/json` or `application/jwk-set+json`.
+	Url *string `json:"url,omitempty"`
+}
+
 // ResourceKind defines model for ResourceKind.
 type ResourceKind string
 
@@ -11568,6 +11919,12 @@ type UpdateChainletEnvironmentInstanceTypeResponse struct {
 	RequiresRedeployment bool `json:"requires_redeployment"`
 }
 
+// UpdateCustomIdentityProviderConfig Settings of a custom identity provider to change.
+type UpdateCustomIdentityProviderConfig struct {
+	// Jwks Where the custom identity provider's signing keys are.
+	Jwks RequestIdentityProviderJwks `json:"jwks"`
+}
+
 // UpdateDeploymentRequest A request to update a deployment.
 type UpdateDeploymentRequest struct {
 	// Name New name for the deployment, unique among the model's deployments. Only alphanumeric characters, hyphens, underscores, and periods are allowed.
@@ -11733,6 +12090,9 @@ type UpdateGroupRequest struct {
 
 // UpdateIdentityProviderRequest Request to update an identity provider. Only the fields sent change.
 type UpdateIdentityProviderRequest struct {
+	// Custom A custom provider's settings to change. A predefined provider's can't be changed.
+	Custom *UpdateCustomIdentityProviderConfig `json:"custom,omitempty"`
+
 	// Description Description; null clears it
 	Description Optional[string] `json:"description,omitzero"`
 
@@ -11914,7 +12274,7 @@ type UpdateServiceAccountRequest struct {
 	// Description Description, up to 1,024 characters; null clears it
 	Description Optional[string] `json:"description,omitzero"`
 
-	// Disabled Disable the account to stop it being used, or enable it again
+	// Disabled Disable the account to stop it being used, or enable it again. Disabling the account permanently revokes its access tokens.
 	Disabled *bool `json:"disabled,omitempty"`
 
 	// Name Name, unique in the organization
@@ -12007,6 +12367,9 @@ type UpsertGridConnectionConfigBedrock_Auth struct {
 type UpsertGridConnectionConfigOpenAI struct {
 	// Provider Provider kind for OpenAI.
 	Provider string `json:"provider"`
+
+	// Region OpenAI region code for regional inference, for example `us`. Null or `all` uses global inference.
+	Region *string `json:"region,omitempty"`
 
 	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
 	SecretName string `json:"secret_name"`
@@ -12202,10 +12565,22 @@ type VerifyAccessTrustRuleRequest struct {
 	IdentityProviderId string `json:"identity_provider_id"`
 }
 
+// VerifyCustomIdentityProviderConfig Settings of the custom identity provider to check.
+type VerifyCustomIdentityProviderConfig struct {
+	// IssuerUrl The `iss` claim of the provider's tokens, matched exactly
+	IssuerUrl string `json:"issuer_url"`
+
+	// Jwks Where the custom identity provider's signing keys are.
+	Jwks RequestIdentityProviderJwks `json:"jwks"`
+}
+
 // VerifyIdentityProviderRequest Request to check an identity provider before adding it.
 type VerifyIdentityProviderRequest struct {
-	// Predefined Settings of the predefined identity provider to check.
-	Predefined VerifyPredefinedIdentityProviderConfig `json:"predefined"`
+	// Custom The custom provider to check, as you'd pass it when adding it. Pass this or `predefined`.
+	Custom *VerifyCustomIdentityProviderConfig `json:"custom,omitempty"`
+
+	// Predefined The predefined provider to check, as you'd pass it when adding it. Pass this or `custom`.
+	Predefined *VerifyPredefinedIdentityProviderConfig `json:"predefined,omitempty"`
 }
 
 // VerifyPredefinedIdentityProviderConfig Settings of the predefined identity provider to check.
@@ -12687,6 +13062,9 @@ type GetV1AccessIdentityProvidersParams struct {
 
 	// PredefinedKind Only this predefined provider's issuers
 	PredefinedKind *PredefinedIdentityProviderKind `form:"predefined_kind,omitempty" json:"predefined_kind,omitempty"`
+
+	// Type Only predefined or only custom providers
+	Type *IdentityProviderType `form:"type,omitempty" json:"type,omitempty"`
 }
 
 // GetV1AccessRolesParams defines parameters for GetV1AccessRoles.
@@ -14123,6 +14501,9 @@ type PatchV1ModelsModelIdDeploymentsDeploymentIdJSONRequestBody = UpdateDeployme
 // PatchV1ModelsModelIdDeploymentsDeploymentIdAutoscalingSettingsJSONRequestBody defines body for PatchV1ModelsModelIdDeploymentsDeploymentIdAutoscalingSettings for application/json ContentType.
 type PatchV1ModelsModelIdDeploymentsDeploymentIdAutoscalingSettingsJSONRequestBody = UpdateAutoscalingSettings
 
+// PostV1ModelsModelIdDeploymentsDeploymentIdHotLoadJSONRequestBody defines body for PostV1ModelsModelIdDeploymentsDeploymentIdHotLoad for application/json ContentType.
+type PostV1ModelsModelIdDeploymentsDeploymentIdHotLoadJSONRequestBody = HotLoadRequest
+
 // PostV1ModelsModelIdDeploymentsDeploymentIdLogsJSONRequestBody defines body for PostV1ModelsModelIdDeploymentsDeploymentIdLogs for application/json ContentType.
 type PostV1ModelsModelIdDeploymentsDeploymentIdLogsJSONRequestBody = GetDeploymentLogsRequest
 
@@ -14275,6 +14656,166 @@ type DeleteV1VolumesVolumeNamespaceVolumeNameVersionsVolumeVersionJSONRequestBod
 
 // PostV1VolumesVolumeNamespaceVolumeNameVersionsVolumeVersionRestoreJSONRequestBody defines body for PostV1VolumesVolumeNamespaceVolumeNameVersionsVolumeVersionRestore for application/json ContentType.
 type PostV1VolumesVolumeNamespaceVolumeNameVersionsVolumeVersionRestoreJSONRequestBody = RestoreVolumeVersionRequest
+
+// Getter for additional properties for HotLoadIncrementalSnapshotMetadata. Returns the specified
+// element and whether it was found
+func (a HotLoadIncrementalSnapshotMetadata) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HotLoadIncrementalSnapshotMetadata
+func (a *HotLoadIncrementalSnapshotMetadata) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HotLoadIncrementalSnapshotMetadata to handle AdditionalProperties
+func (a *HotLoadIncrementalSnapshotMetadata) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["checksum_format"]; found {
+		err = json.Unmarshal(raw, &a.ChecksumFormat)
+		if err != nil {
+			return fmt.Errorf("error reading 'checksum_format': %w", err)
+		}
+		delete(object, "checksum_format")
+	}
+
+	if raw, found := object["compression_format"]; found {
+		err = json.Unmarshal(raw, &a.CompressionFormat)
+		if err != nil {
+			return fmt.Errorf("error reading 'compression_format': %w", err)
+		}
+		delete(object, "compression_format")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HotLoadIncrementalSnapshotMetadata to handle AdditionalProperties
+func (a HotLoadIncrementalSnapshotMetadata) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["checksum_format"], err = json.Marshal(a.ChecksumFormat)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'checksum_format': %w", err)
+	}
+
+	object["compression_format"], err = json.Marshal(a.CompressionFormat)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'compression_format': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for HotLoadRequest. Returns the specified
+// element and whether it was found
+func (a HotLoadRequest) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for HotLoadRequest
+func (a *HotLoadRequest) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for HotLoadRequest to handle AdditionalProperties
+func (a *HotLoadRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["identity"]; found {
+		err = json.Unmarshal(raw, &a.Identity)
+		if err != nil {
+			return fmt.Errorf("error reading 'identity': %w", err)
+		}
+		delete(object, "identity")
+	}
+
+	if raw, found := object["incremental_snapshot_metadata"]; found {
+		err = json.Unmarshal(raw, &a.IncrementalSnapshotMetadata)
+		if err != nil {
+			return fmt.Errorf("error reading 'incremental_snapshot_metadata': %w", err)
+		}
+		delete(object, "incremental_snapshot_metadata")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for HotLoadRequest to handle AdditionalProperties
+func (a HotLoadRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["identity"], err = json.Marshal(a.Identity)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'identity': %w", err)
+	}
+
+	if a.IncrementalSnapshotMetadata != nil {
+		object["incremental_snapshot_metadata"], err = json.Marshal(a.IncrementalSnapshotMetadata)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'incremental_snapshot_metadata': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // AsAuditLogEventModelDeployed returns the union data inside the AuditLogEntry_EventData as a AuditLogEventModelDeployed
 func (t AuditLogEntry_EventData) AsAuditLogEventModelDeployed() (AuditLogEventModelDeployed, error) {
@@ -15371,6 +15912,96 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventTrustRuleDeleted(v AuditLogEv
 	return err
 }
 
+// AsAuditLogEventCustomRoleCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventCustomRoleCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventCustomRoleCreated() (AuditLogEventCustomRoleCreated, error) {
+	var body AuditLogEventCustomRoleCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventCustomRoleCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventCustomRoleCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventCustomRoleCreated(v AuditLogEventCustomRoleCreated) error {
+	v.EventType = "CUSTOM_ROLE_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventCustomRoleUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventCustomRoleUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventCustomRoleUpdated() (AuditLogEventCustomRoleUpdated, error) {
+	var body AuditLogEventCustomRoleUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventCustomRoleUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventCustomRoleUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventCustomRoleUpdated(v AuditLogEventCustomRoleUpdated) error {
+	v.EventType = "CUSTOM_ROLE_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventCustomRoleDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventCustomRoleDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventCustomRoleDeleted() (AuditLogEventCustomRoleDeleted, error) {
+	var body AuditLogEventCustomRoleDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventCustomRoleDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventCustomRoleDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventCustomRoleDeleted(v AuditLogEventCustomRoleDeleted) error {
+	v.EventType = "CUSTOM_ROLE_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventRoleAssignmentCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventRoleAssignmentCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventRoleAssignmentCreated() (AuditLogEventRoleAssignmentCreated, error) {
+	var body AuditLogEventRoleAssignmentCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventRoleAssignmentCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventRoleAssignmentCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventRoleAssignmentCreated(v AuditLogEventRoleAssignmentCreated) error {
+	v.EventType = "ROLE_ASSIGNMENT_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventRoleAssignmentDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventRoleAssignmentDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventRoleAssignmentDeleted() (AuditLogEventRoleAssignmentDeleted, error) {
+	var body AuditLogEventRoleAssignmentDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventRoleAssignmentDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventRoleAssignmentDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventRoleAssignmentDeleted(v AuditLogEventRoleAssignmentDeleted) error {
+	v.EventType = "ROLE_ASSIGNMENT_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventOrganizationAccessSettingsUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventOrganizationAccessSettingsUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventOrganizationAccessSettingsUpdated() (AuditLogEventOrganizationAccessSettingsUpdated, error) {
+	var body AuditLogEventOrganizationAccessSettingsUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventOrganizationAccessSettingsUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventOrganizationAccessSettingsUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationAccessSettingsUpdated(v AuditLogEventOrganizationAccessSettingsUpdated) error {
+	v.EventType = "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 func (t AuditLogEntry_EventData) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"event_type"`
@@ -15411,6 +16042,12 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventChainletAutoscalingSettingsChanged()
 	case "CHAINLET_INSTANCE_TYPE_CHANGED":
 		return t.AsAuditLogEventChainletInstanceTypeChanged()
+	case "CUSTOM_ROLE_CREATED":
+		return t.AsAuditLogEventCustomRoleCreated()
+	case "CUSTOM_ROLE_DELETED":
+		return t.AsAuditLogEventCustomRoleDeleted()
+	case "CUSTOM_ROLE_UPDATED":
+		return t.AsAuditLogEventCustomRoleUpdated()
 	case "DIRECTORY_GROUP_ROLE_UPDATED":
 		return t.AsAuditLogEventDirectoryGroupRoleUpdated()
 	case "ENVIRONMENT_CREATED":
@@ -15467,6 +16104,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventModelPromotionControlAction()
 	case "MODEL_RENAMED":
 		return t.AsAuditLogEventModelRenamed()
+	case "ORGANIZATION_ACCESS_SETTINGS_UPDATED":
+		return t.AsAuditLogEventOrganizationAccessSettingsUpdated()
 	case "ORGANIZATION_API_KEY_SETTINGS_UPDATED":
 		return t.AsAuditLogEventOrganizationApiKeySettingsUpdated()
 	case "PROVIDER_CONNECTION_CREATED":
@@ -15479,6 +16118,10 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventReplicaTerminated()
 	case "REQUIRE_GROUP_BASED_ADMINS_ENABLED":
 		return t.AsAuditLogEventRequireGroupBasedAdminsEnabled()
+	case "ROLE_ASSIGNMENT_CREATED":
+		return t.AsAuditLogEventRoleAssignmentCreated()
+	case "ROLE_ASSIGNMENT_DELETED":
+		return t.AsAuditLogEventRoleAssignmentDeleted()
 	case "SECRET_DELETED":
 		return t.AsAuditLogEventSecretDeleted()
 	case "SECRET_UPDATED":
