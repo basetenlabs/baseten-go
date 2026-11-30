@@ -44,11 +44,23 @@ type ManagementClientOptions struct {
 	// Headers are added to every request. The map is cloned at construction,
 	// so later mutations by the caller do not affect the live client.
 	Headers http.Header
+
+	// VolumeTokenProvider supplies the tokens volume pushes, pulls, and
+	// manifest fetches send to the volume API, for example to reuse tokens
+	// across processes. If nil, [DefaultVolumeTokenProvider] is used.
+	//
+	// Unstable: volume token exchange may be replaced by the volume API
+	// accepting Baseten access tokens directly, so this may change or be
+	// removed in any version.
+	VolumeTokenProvider VolumeTokenProvider
 }
 
 // ManagementClient provides access to the Baseten management API.
 type ManagementClient struct {
 	api *managementapi.Client
+
+	// volumeTokenProvider is the configured provider, nil for the default.
+	volumeTokenProvider VolumeTokenProvider
 }
 
 // NewManagementClient creates a new ManagementClient.
@@ -83,11 +95,14 @@ func NewManagementClient(opts ManagementClientOptions) (*ManagementClient, error
 	}
 	ApplyUserAgentHeader(headers)
 
-	return &ManagementClient{api: &managementapi.Client{
-		BaseURL:    baseURL,
-		HTTPClient: httpClient,
-		Headers:    headers,
-	}}, nil
+	return &ManagementClient{
+		api: &managementapi.Client{
+			BaseURL:    baseURL,
+			HTTPClient: httpClient,
+			Headers:    headers,
+		},
+		volumeTokenProvider: opts.VolumeTokenProvider,
+	}, nil
 }
 
 // API returns the underlying generated management API client. The generated
