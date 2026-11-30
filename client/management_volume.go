@@ -567,9 +567,13 @@ const (
 // It asks again only when the token is within two minutes of expiring, or with
 // [VolumeTokenOptions.RefusedToken] set when the volume API refused it.
 //
-// A provider that caches tokens may return any token minted for the same
-// namespace, volume, and hosting that carries at least the requested scopes.
-// On a miss it can pass the options to [DefaultVolumeTokenProvider].
+// A provider that caches tokens may return any token minted with the same
+// credentials against the same Baseten environment as
+// [VolumeTokenOptions.Client], for the same namespace, volume, and hosting,
+// that carries at least the requested scopes. A token minted with other
+// credentials can belong to another organization, whose volume of the same
+// name the operation would then address. On a miss a caching provider can
+// pass the options to [DefaultVolumeTokenProvider].
 //
 // Unstable: volume token exchange may be replaced by the volume API accepting
 // Baseten access tokens directly, so this may change or be removed in any
