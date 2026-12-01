@@ -55,7 +55,7 @@ func (c *ManagementClient) PushVolume(ctx context.Context, opts PushVolumeOption
 	// than folding the caller's value a second time: one fold, in the
 	// translation, so the namespace the capability token is scoped to and
 	// the one the transfer addresses cannot drift apart.
-	client, _, err := c.volumeClient(VolumeTokenOptions{
+	client, err := c.volumeClient(VolumeTokenOptions{
 		Client:        c,
 		Namespace:     push.Namespace,
 		Volume:        push.Volume,
@@ -247,7 +247,7 @@ func (c *ManagementClient) PullVolume(ctx context.Context, opts PullVolumeOption
 		return nil, err
 	}
 
-	client, _, err := c.volumeClient(VolumeTokenOptions{
+	client, err := c.volumeClient(VolumeTokenOptions{
 		Client:        c,
 		Namespace:     pull.Ref.Namespace,
 		Volume:        pull.Ref.Volume,
@@ -367,7 +367,7 @@ func (c *ManagementClient) FetchVolumeManifest(
 		return nil, err
 	}
 
-	client, _, err := c.volumeClient(VolumeTokenOptions{
+	client, err := c.volumeClient(VolumeTokenOptions{
 		Client:        c,
 		Namespace:     fetch.Ref.Namespace,
 		Volume:        fetch.Ref.Volume,
@@ -463,25 +463,19 @@ func volumeEntryFilter(
 //
 // The token is narrowed to the one volume the transfer addresses and carries
 // only the scopes asked for, so credentials are not reusable across volumes.
-func (c *ManagementClient) volumeClient(opts VolumeTokenOptions) (*bdn.Client, *volumeTokenSource, error) {
+func (c *ManagementClient) volumeClient(opts VolumeTokenOptions) (*bdn.Client, error) {
 	// Checked before any request, so an unknown hosting fails the operation
 	// rather than reaching the exchange or a caller's provider.
 	if _, err := opts.Hosting.apiHosting(); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	// One HTTP client, the management client's own: the per-operation
 	// override is gone — a program that needs a different transport
 	// configures it once, where every other call already gets it.
-	httpClient := c.api.HTTPClient
-	tokens := c.volumeTokenSource(opts)
-	client, err := bdn.New(bdn.Options{
-		HTTPClient: httpClient,
-		Tokens:     tokens.tokenSource(),
+	return bdn.New(bdn.Options{
+		HTTPClient: c.api.HTTPClient,
+		Tokens:     c.volumeTokenSource(opts).tokenSource(),
 	})
-	if err != nil {
-		return nil, nil, err
-	}
-	return client, tokens, nil
 }
 
 // volumePushScopes is what a push asks for, and asks for nothing beyond it.
@@ -534,10 +528,12 @@ const tokenRefreshMargin = 2 * time.Minute
 
 // tokenExchangeTimeout bounds one call to the token provider. The call runs
 // while the token source's mutex is held — every other operation on the
-// transfer queues behind it — so a hung network call must not be allowed to
-// hold the lock until the caller's own deadline, which a long push may not
-// have set at all. Ten seconds is generous for one small HTTPS POST and still
-// frees the mutex promptly when the management API is unreachable.
+// transfer queues behind it — so a hung provider must not be allowed to hold
+// the lock until the caller's own deadline, which a long push may not have set
+// at all. The bound covers everything the provider does: a caching provider
+// may read its cache, exchange, and write back within it. Ten seconds is
+// generous for that and still frees the mutex promptly when the management API
+// is unreachable.
 const tokenExchangeTimeout = 10 * time.Second
 
 // VolumeTokenScope is a capability a volume token can carry.
@@ -566,6 +562,10 @@ const (
 // Each operation asks for a token once and reuses it for the whole operation.
 // It asks again only when the token is within two minutes of expiring, or with
 // [VolumeTokenOptions.RefusedToken] set when the volume API refused it.
+//
+// Each call runs under a 10 second deadline, and the operation's other
+// requests wait for it to return. A provider that reads a cache, exchanges,
+// and writes back must finish all of it within that bound.
 //
 // A provider that caches tokens may return any token minted with the same
 // credentials against the same Baseten environment as
@@ -767,14 +767,6 @@ func (s *volumeTokenSource) tokenSource() bdn.TokenSource {
 		}
 		return token.Token, token.Endpoint, nil
 	}
-}
-
-// granted returns the token currently held, for a caller that needs to know
-// what the service actually authorized. Nil before the first exchange.
-func (s *volumeTokenSource) granted() *VolumeToken {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.current
 }
 
 // exchangeVolumeToken trades the API key for a capability token over a
