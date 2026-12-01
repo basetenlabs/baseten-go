@@ -53,6 +53,7 @@ func volumeTwinPairs() []twinPair {
 	seamOnly := map[string]string{
 		"Store": "the public seam is one VolumeObjectStore interface; internally it is the DownloadObject and Decompress function pair",
 	}
+	const tokenOnly = "the hosting chooses which capability token the exchange mints; the engine is handed the token"
 	seamInternal := map[string]string{
 		"DownloadObject": "half of the public Store interface",
 		"Decompress":     "half of the public Store interface",
@@ -93,14 +94,15 @@ func volumeTwinPairs() []twinPair {
 		{
 			name: "FetchVolumeManifestOptions", public: FetchVolumeManifestOptions{}, internal: transfer.ManifestOptions{},
 			renamed:      map[string]string{"Hasher": "NewHasher"},
-			publicOnly:   seamOnly,
+			publicOnly:   map[string]string{"Store": seamOnly["Store"], "Hosting": tokenOnly},
 			internalOnly: seamInternal,
 		},
 		{
 			name: "PushVolumeOptions", public: PushVolumeOptions{}, internal: transfer.PushOptions{},
 			renamed: map[string]string{"Hasher": "NewHasher"},
 			publicOnly: map[string]string{
-				"Store": seamOnly["Store"],
+				"Store":   seamOnly["Store"],
+				"Hosting": tokenOnly,
 				"Ref": "a push names its volume with one VolumeRef; the engine is handed the two parts it needs, " +
 					"since it never sees a selector or a path and a ref it cannot fully honour would invite one",
 			},
@@ -119,7 +121,7 @@ func volumeTwinPairs() []twinPair {
 			// one the ref already named: a second spelling of it could
 			// disagree with the first.
 			renamed:      map[string]string{"Hasher": "NewHasher", "StripRefPath": "StripPrefix"},
-			publicOnly:   seamOnly,
+			publicOnly:   map[string]string{"Store": seamOnly["Store"], "Hosting": tokenOnly},
 			internalOnly: seamInternal,
 		},
 	}
@@ -169,15 +171,20 @@ func TestVolumeVocabularyIsClassified(t *testing.T) {
 	// Types with no struct twin to compare fields against, each with the
 	// reason it is not in the table.
 	exceptions := map[string]string{
-		"VolumePhase":       "defined string type; its values mirror the internal phase strings and cross the boundary as a cast — VolumeProgress's parity covers the field that carries it",
-		"VolumeWarningKind": "defined uint8 type crossing the boundary as a positional cast; TestVolumeWarningKindCastIsValueExact guards the mirror value by value with a count leg, and VolumeWarning's parity covers the field that carries it",
-		"VolumeErrorReason": "defined string type mirroring the service's wire reason strings, so a reason the service adds flows through without new API",
-		"VolumeError":       "deliberately narrower than the internal error: Reason and Message are the caller's API, Err wraps the whole original chain, and the internal Code and Domain stay internal — volumeOpError owns the translation",
-		"VolumeObjectStore": "the seam interface; its two halves are the internal DownloadObject and Decompress function pair, excepted per pair in the table",
-		"VolumeEntryKind":   "defined string type; volume.EntryKind is a uint8 iota, so the two are related by volumeEntryKind's switch rather than by fields, and VolumeEntry's parity covers the field that carries it",
-		"VolumePulledEntry": "embeds VolumeEntry and adds the Reader; internally the two are the handler's separate entry and io.Reader parameters, so there is no struct to compare against",
-		"VolumeRefLevel":    "defined int type derived from which of VolumeRef's fields are set, with no internal counterpart at all: the engine is handed a namespace and a volume and never reasons about ref levels",
-		"VolumeRef":         "no internal twin by design. bdn.ResolveRequest is the nearest thing and is deliberately narrower (no path, no level, no validation) because a ref's grammar belongs on the public side and the engine only ever needs what it sends",
+		"VolumePhase":         "defined string type; its values mirror the internal phase strings and cross the boundary as a cast — VolumeProgress's parity covers the field that carries it",
+		"VolumeWarningKind":   "defined uint8 type crossing the boundary as a positional cast; TestVolumeWarningKindCastIsValueExact guards the mirror value by value with a count leg, and VolumeWarning's parity covers the field that carries it",
+		"VolumeErrorReason":   "defined string type mirroring the service's wire reason strings, so a reason the service adds flows through without new API",
+		"VolumeHosting":       "defined string type with no engine counterpart: it chooses the token exchange's hosting, and apiHosting's switch translates it to the management API's value, which TestVolumeHostingTranslation pins",
+		"VolumeTokenScope":    "defined string type with no engine counterpart: it names what the token exchange is asked for, and is cast to the management API's scope",
+		"VolumeTokenProvider": "the token seam interface; the engine is handed a bdn.TokenSource built over it by volumeTokenSource",
+		"VolumeTokenOptions":  "what a token provider is asked for; the engine never sees it, only the token that comes back",
+		"VolumeToken":         "what a token provider returns; the engine's bdn.TokenSource takes its Token and Endpoint as plain strings",
+		"VolumeError":         "deliberately narrower than the internal error: Reason and Message are the caller's API, Err wraps the whole original chain, and the internal Code and Domain stay internal — volumeOpError owns the translation",
+		"VolumeObjectStore":   "the seam interface; its two halves are the internal DownloadObject and Decompress function pair, excepted per pair in the table",
+		"VolumeEntryKind":     "defined string type; volume.EntryKind is a uint8 iota, so the two are related by volumeEntryKind's switch rather than by fields, and VolumeEntry's parity covers the field that carries it",
+		"VolumePulledEntry":   "embeds VolumeEntry and adds the Reader; internally the two are the handler's separate entry and io.Reader parameters, so there is no struct to compare against",
+		"VolumeRefLevel":      "defined int type derived from which of VolumeRef's fields are set, with no internal counterpart at all: the engine is handed a namespace and a volume and never reasons about ref levels",
+		"VolumeRef":           "no internal twin by design. bdn.ResolveRequest is the nearest thing and is deliberately narrower (no path, no level, no validation) because a ref's grammar belongs on the public side and the engine only ever needs what it sends",
 	}
 
 	inTable := map[string]bool{}

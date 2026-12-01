@@ -610,8 +610,8 @@ func (c *Client) GetAccessRoles(ctx context.Context, params GetV1AccessRolesPara
 }
 
 // GetAccessRolesRoleId: Gets a role
-func (c *Client) GetAccessRolesRoleId(ctx context.Context, roleId string, params GetV1AccessRolesRoleIdParams) (*AccessRole, error) {
-	return doJSON[AccessRole](c, ctx, apiRequest{
+func (c *Client) GetAccessRolesRoleId(ctx context.Context, roleId string, params GetV1AccessRolesRoleIdParams) (*AccessRoleDetail, error) {
+	return doJSON[AccessRoleDetail](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/access/roles/%s",
 		pathArgs:     []any{roleId},
@@ -1472,6 +1472,17 @@ func (c *Client) GetModelsDeploymentsDownload(ctx context.Context, modelId strin
 	})
 }
 
+// GetModelsDeploymentsHotLoad: Gets a deployment's RL weight-sync status
+func (c *Client) GetModelsDeploymentsHotLoad(ctx context.Context, modelId string, deploymentId string) (*HotLoadStatus, error) {
+	return doJSON[HotLoadStatus](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/models/%s/deployments/%s/hot_load",
+		pathArgs:     []any{modelId, deploymentId},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // GetModelsDeploymentsLogs: Gets the logs for a model deployment
 func (c *Client) GetModelsDeploymentsLogs(ctx context.Context, modelId string, deploymentId string, params GetV1ModelsModelIdDeploymentsDeploymentIdLogsParams) (*GetLogsResponse, error) {
 	return doJSON[GetLogsResponse](c, ctx, apiRequest{
@@ -2174,22 +2185,24 @@ func (c *Client) GetVolumesVersions(ctx context.Context, volumeNamespace string,
 }
 
 // GetVolumesVersionsVolumeVersion: Gets one version of a volume
-func (c *Client) GetVolumesVersionsVolumeVersion(ctx context.Context, volumeNamespace string, volumeName string, volumeVersion string) (*VolumeVersionDetail, error) {
+func (c *Client) GetVolumesVersionsVolumeVersion(ctx context.Context, volumeNamespace string, volumeName string, volumeVersion string, params GetV1VolumesVolumeNamespaceVolumeNameVersionsVolumeVersionParams) (*VolumeVersionDetail, error) {
 	return doJSON[VolumeVersionDetail](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/volumes/%s/%s/versions/%s",
 		pathArgs:     []any{volumeNamespace, volumeName, volumeVersion},
+		queryParams:  params,
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})
 }
 
 // GetVolumesVolumeName: Gets a volume
-func (c *Client) GetVolumesVolumeName(ctx context.Context, volumeNamespace string, volumeName string) (*Volume, error) {
+func (c *Client) GetVolumesVolumeName(ctx context.Context, volumeNamespace string, volumeName string, params GetV1VolumesVolumeNamespaceVolumeNameParams) (*Volume, error) {
 	return doJSON[Volume](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/volumes/%s/%s",
 		pathArgs:     []any{volumeNamespace, volumeName},
+		queryParams:  params,
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})
@@ -2303,8 +2316,8 @@ func (c *Client) PatchAccessIdentityProviders(ctx context.Context, identityProvi
 }
 
 // PatchAccessRoles: Updates a custom role
-func (c *Client) PatchAccessRoles(ctx context.Context, roleId string, body UpdateAccessRoleRequest) (*AccessRole, error) {
-	return doJSON[AccessRole](c, ctx, apiRequest{
+func (c *Client) PatchAccessRoles(ctx context.Context, roleId string, body UpdateAccessRoleRequest) (*AccessRoleDetail, error) {
+	return doJSON[AccessRoleDetail](c, ctx, apiRequest{
 		method:       "PATCH",
 		pathFmt:      "/v1/access/roles/%s",
 		pathArgs:     []any{roleId},
@@ -2699,8 +2712,8 @@ func (c *Client) PostAccessIdentityProvidersVerify(ctx context.Context, body Ver
 }
 
 // PostAccessRoles: Creates a custom role
-func (c *Client) PostAccessRoles(ctx context.Context, body CreateAccessRoleRequest) (*AccessRole, error) {
-	return doJSON[AccessRole](c, ctx, apiRequest{
+func (c *Client) PostAccessRoles(ctx context.Context, body CreateAccessRoleRequest) (*AccessRoleDetail, error) {
+	return doJSON[AccessRoleDetail](c, ctx, apiRequest{
 		method:       "POST",
 		pathFmt:      "/v1/access/roles",
 		pathArgs:     nil,
@@ -3163,6 +3176,18 @@ func (c *Client) PostModelsDeploymentsDevelopmentRetry(ctx context.Context, mode
 		method:       "POST",
 		pathFmt:      "/v1/models/%s/deployments/development/retry",
 		pathArgs:     []any{modelId},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PostModelsDeploymentsHotLoad: Sets the snapshot a deployment's replicas hot-load
+func (c *Client) PostModelsDeploymentsHotLoad(ctx context.Context, modelId string, deploymentId string, body HotLoadRequest) (*HotLoadResponse, error) {
+	return doJSON[HotLoadResponse](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/models/%s/deployments/%s/hot_load",
+		pathArgs:     []any{modelId, deploymentId},
+		body:         body,
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})

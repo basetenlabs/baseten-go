@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/basetenlabs/baseten-go/client/managementapi"
 	"github.com/basetenlabs/baseten-go/internal/require"
 	"github.com/basetenlabs/baseten-go/internal/volume"
 	"github.com/basetenlabs/baseten-go/internal/volume/bdn"
@@ -134,7 +135,13 @@ func TestVolumeTokenExchange(t *testing.T) {
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
 
-	tokens := client.volumeTokenSource("models", "llama", []string{"PUSH", "TAG"}, "corr-1").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client:        client,
+		Namespace:     "models",
+		Volume:        "llama",
+		Scopes:        []VolumeTokenScope{VolumeTokenScopePush, VolumeTokenScopeTag},
+		CorrelationID: "corr-1",
+	}).tokenSource()
 	token, host, err := tokens(context.Background(), "")
 	require.NoError(t, err)
 	require.Equal(t, "capability-token", token)
@@ -256,7 +263,9 @@ func TestVolumeTokenExchangeFailures(t *testing.T) {
 			client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 			require.NoError(t, err)
 
-			_, _, err = client.volumeTokenSource("models", "llama", []string{"PULL"}, "").tokenSource()(context.Background(), "")
+			_, _, err = client.volumeTokenSource(VolumeTokenOptions{
+				Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+			}).tokenSource()(context.Background(), "")
 			require.Error(t, err)
 			require.Contains(t, err.Error(), "exchange volume token")
 			require.Contains(t, err.Error(), tc.want)
@@ -369,7 +378,9 @@ func TestTokenExchangeCollapsesASimultaneousExpiry(t *testing.T) {
 
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
-	tokens := client.volumeTokenSource("models", "llama", []string{"PULL"}, "").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()
 
 	first, _, err := tokens(context.Background(), "")
 	require.NoError(t, err)
@@ -418,7 +429,9 @@ func TestTokenRefreshesAheadOfExpiry(t *testing.T) {
 
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
-	tokens := client.volumeTokenSource("models", "llama", []string{"PULL"}, "").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()
 
 	// A token good for an hour is reused.
 	first, _, err := tokens(context.Background(), "")
@@ -476,7 +489,11 @@ func TestPushScopeSelection(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			opts := bare
 			tc.with(&opts)
-			require.Equal(t, tc.want, strings.Join(volumePushScopes(opts), ","))
+			var got []string
+			for _, scope := range volumePushScopes(opts) {
+				got = append(got, string(scope))
+			}
+			require.Equal(t, tc.want, strings.Join(got, ","))
 		})
 	}
 }
@@ -525,7 +542,9 @@ func TestRefreshCollapsesWithAHealthyReplacement(t *testing.T) {
 
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
-	tokens := client.volumeTokenSource("models", "llama", []string{"PULL"}, "corr").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()
 
 	// A token already inside the refresh margin, held by everything in flight.
 	ttl.Store(int64(10 * time.Second))
@@ -561,7 +580,9 @@ func TestRefreshCollapsesWhenReplacementsStayShort(t *testing.T) {
 
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
-	tokens := client.volumeTokenSource("models", "llama", []string{"PULL"}, "corr").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()
 
 	if _, _, err := tokens(context.Background(), ""); err != nil {
 		t.Fatal(err)
@@ -634,7 +655,9 @@ func TestRefreshStopsWhenItBuysNothing(t *testing.T) {
 
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
-	tokens := client.volumeTokenSource("models", "llama", []string{"PULL"}, "corr").tokenSource()
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()
 
 	// The first call exchanges; the second finds the replacement no better and
 	// gives up on refreshing ahead of time. Everything after reuses it.
@@ -668,7 +691,9 @@ func TestNoVolumeAPIIsDistinguishable(t *testing.T) {
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
 
-	_, _, err = client.volumeTokenSource("models", "llama", []string{"PULL"}, "").tokenSource()(context.Background(), "")
+	_, _, err = client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()(context.Background(), "")
 	require.Error(t, err)
 	require.True(t, errors.Is(err, ErrNoVolumeAPI), "expected ErrNoVolumeAPI, got %v", err)
 }
@@ -687,7 +712,9 @@ func TestEmptyEndpointIsNotMissingAPI(t *testing.T) {
 	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
 	require.NoError(t, err)
 
-	_, _, err = client.volumeTokenSource("models", "llama", []string{"PULL"}, "").tokenSource()(context.Background(), "")
+	_, _, err = client.volumeTokenSource(VolumeTokenOptions{
+		Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+	}).tokenSource()(context.Background(), "")
 	require.Error(t, err)
 	require.False(t, errors.Is(err, ErrNoVolumeAPI), "an empty endpoint must not read as a missing volume API: %v", err)
 	require.True(t, errors.Is(err, ErrMalformedVolumeEndpoint), "the empty shape should carry its own sentinel: %v", err)
@@ -729,4 +756,123 @@ func TestConcurrencyOptionsReachBothEngines(t *testing.T) {
 			}
 		}
 	}
+}
+
+// recordingVolumeTokens hands out numbered tokens and records what it was
+// asked for.
+type recordingVolumeTokens struct {
+	mu    sync.Mutex
+	calls []VolumeTokenOptions
+	token VolumeToken
+}
+
+func (r *recordingVolumeTokens) VolumeToken(_ context.Context, opts VolumeTokenOptions) (VolumeToken, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.calls = append(r.calls, opts)
+	token := r.token
+	token.Token = fmt.Sprintf("%s-%d", token.Token, len(r.calls))
+	return token, nil
+}
+
+func TestVolumeTokenProviderIsAskedOncePerOperation(t *testing.T) {
+	provider := &recordingVolumeTokens{token: VolumeToken{
+		Token: "token", Endpoint: "https://volumes.example", ExpiresAt: time.Now().Add(time.Hour),
+	}}
+	client, err := NewManagementClient(ManagementClientOptions{
+		APIKey: "api-key", BaseURL: "http://unused.invalid", VolumeTokenProvider: provider,
+	})
+	require.NoError(t, err)
+	tokens := client.volumeTokenSource(VolumeTokenOptions{
+		Client:        client,
+		Namespace:     "models",
+		Volume:        "llama",
+		Hosting:       VolumeHostingSingleTenant,
+		Scopes:        []VolumeTokenScope{VolumeTokenScopePull},
+		CorrelationID: "corr",
+	}).tokenSource()
+
+	// The first token is reused for every request in the operation.
+	first, endpoint, err := tokens(context.Background(), "")
+	require.NoError(t, err)
+	require.Equal(t, "token-1", first)
+	require.Equal(t, "https://volumes.example", endpoint)
+	_, _, err = tokens(context.Background(), "")
+	require.NoError(t, err)
+	require.Len(t, provider.calls, 1)
+	got := provider.calls[0]
+	require.True(t, got.Client == client, "provider was not given the operation's client")
+	require.Equal(t, "models", got.Namespace)
+	require.Equal(t, "llama", got.Volume)
+	require.Equal(t, VolumeHostingSingleTenant, got.Hosting)
+	require.Equal(t, "[PULL]", fmt.Sprint(got.Scopes))
+	require.Equal(t, "corr", got.CorrelationID)
+	require.Equal(t, "", got.RefusedToken)
+
+	// A refused token is named when asking for its replacement.
+	second, _, err := tokens(context.Background(), first)
+	require.NoError(t, err)
+	require.Equal(t, "token-2", second)
+	require.Len(t, provider.calls, 2)
+	require.Equal(t, first, provider.calls[1].RefusedToken)
+}
+
+// fixedVolumeTokens returns the same token every time.
+type fixedVolumeTokens VolumeToken
+
+func (f fixedVolumeTokens) VolumeToken(context.Context, VolumeTokenOptions) (VolumeToken, error) {
+	return VolumeToken(f), nil
+}
+
+func TestVolumeTokenProviderMustReturnAToken(t *testing.T) {
+	for name, token := range map[string]VolumeToken{
+		"no token":    {Endpoint: "https://volumes.example"},
+		"no endpoint": {Token: "token"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			client, err := NewManagementClient(ManagementClientOptions{
+				APIKey: "api-key", BaseURL: "http://unused.invalid", VolumeTokenProvider: fixedVolumeTokens(token),
+			})
+			require.NoError(t, err)
+			_, _, err = client.volumeTokenSource(VolumeTokenOptions{
+				Client: client, Namespace: "models", Volume: "llama", Scopes: []VolumeTokenScope{VolumeTokenScopePull},
+			}).tokenSource()(context.Background(), "")
+			require.Error(t, err)
+			require.Contains(t, err.Error(), "without a value or endpoint")
+		})
+	}
+}
+
+func TestVolumeHostingTranslation(t *testing.T) {
+	for hosting, want := range map[VolumeHosting]managementapi.VolumeHosting{
+		"":                        "",
+		VolumeHostingBasetenCloud: managementapi.VolumeHosting_BASETEN_CLOUD,
+		VolumeHostingSingleTenant: managementapi.VolumeHosting_SINGLE_TENANT,
+		VolumeHostingSelfHosted:   managementapi.VolumeHosting_SELF_HOSTED,
+	} {
+		got, err := hosting.apiHosting()
+		require.NoError(t, err)
+		require.Equal(t, want, got)
+	}
+}
+
+// TestUnknownVolumeHostingFailsBeforeAnyRequest pins that a hosting the SDK
+// does not know is refused locally rather than sent to the exchange.
+func TestUnknownVolumeHostingFailsBeforeAnyRequest(t *testing.T) {
+	var requests atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		requests.Add(1)
+	}))
+	defer server.Close()
+	client, err := NewManagementClient(ManagementClientOptions{APIKey: "api-key", BaseURL: server.URL})
+	require.NoError(t, err)
+
+	_, err = client.PushVolume(context.Background(), PushVolumeOptions{
+		Ref:       VolumeRef{Namespace: "models", Volume: "gpt2"},
+		Hosting:   "PRIVATE",
+		SourceDir: t.TempDir(), Hasher: stubHasher,
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), `unknown volume hosting "PRIVATE"`)
+	require.Equal(t, int64(0), requests.Load())
 }

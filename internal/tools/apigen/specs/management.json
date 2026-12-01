@@ -25,11 +25,28 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'namespace': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None, 'cursor': None, 'namespace': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns one row per volume in the namespace, each with its tags, head version, version counts, and any scheduled expiry. Pass namespace to choose the namespace, which is required because the volume service has no cross-namespace inventory. Versions live on the versions sub-resource, so this response stays a fixed size per volume no matter how long a volume's history is. A volume with no live versions left, whether deleted or expired, is not listed. A page can hold fewer volumes than `limit`, or none, while more remain, so keep requesting with the returned cursor until `has_more` is false.",
                 "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
                     {
                         "name": "cursor",
                         "in": "query",
@@ -92,14 +109,14 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/token \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"scopes\": null,\n  \"namespaces\": null,\n  \"volumes\": null,\n  \"hosting\": null,\n  \"correlation_id\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/token \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"scopes\": null,\n  \"namespaces\": null,\n  \"volumes\": null,\n  \"correlation_id\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/token\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'scopes': None, 'namespaces': None, 'volumes': None, 'hosting': None, 'correlation_id': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/token\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'scopes': None, 'namespaces': None, 'volumes': None, 'correlation_id': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Exchanges your API key for a short-lived token that authenticates against Baseten volume storage. A volume token is needed only to push and pull volume data; other volume operations use your API key directly. Tokens expire after one hour and cannot be renewed; exchange again for a fresh token. Push and tag capabilities require organization-level model management permission. Pass correlation_id to link the issued token to a client operation in server logs.",
+                "description": "Exchanges your API key for a short-lived token that authenticates against Baseten volume storage. A volume token is needed only to push and pull volume data; other volume operations use your API key directly. Tokens expire after one hour, or when the workload identity access token that requested them expires, whichever is sooner. They cannot be renewed, so exchange again for a fresh token. Push and tag capabilities require organization-level model management permission. Pass correlation_id to link the issued token to a client operation in server logs.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -134,11 +151,28 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/namespaces\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/namespaces\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None, 'cursor': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns the namespaces that hold volumes your API key can read, in lowercase. Namespaces are not created directly: a namespace comes into existence when the first volume is pushed into it.",
                 "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
                     {
                         "name": "cursor",
                         "in": "query",
@@ -268,11 +302,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/syncs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"source\": null,\n  \"destination\": {\n    \"ref\": null\n  }\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/syncs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"source\": null,\n  \"destination\": {\n    \"ref\": null\n  }\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'source': None, 'destination': {'ref': None}}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'source': None, 'destination': {'ref': None}}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Starts one durable asynchronous transfer from a remote source into a BDN volume.",
@@ -371,11 +405,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Deletes every live version of the volume, after which the volume stops appearing in listings. The data is not erased: each version stays restorable until its recovery deadline passes, and the versions sub-resource still reports them when you pass include_tombstoned. Deleting a volume that has no live versions left succeeds and reports zero versions deleted.",
@@ -419,10 +453,29 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns a volume with its tags, head version, version counts, and any scheduled expiry. Versions live on the versions sub-resource so they can be paged separately. A volume whose versions have all been deleted or have expired is still returned, with zero live versions.",
+                "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -441,11 +494,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"expires_at\": \"2030-01-01T00:00:00Z\",\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"expires_at\": \"2030-01-01T00:00:00Z\",\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'expires_at': '2030-01-01T00:00:00Z', 'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'expires_at': '2030-01-01T00:00:00Z', 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Updates a volume's settings, such as its expiration time. Only the settings in the request change.",
@@ -483,11 +536,28 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns every live version of the volume, newest first, each with its digest, size, lifecycle, the tags pointing at it, and any scheduled expiry. Pass include_tombstoned to list deleted and expired versions alongside them.",
                 "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
                     {
                         "name": "include_tombstoned",
                         "in": "query",
@@ -528,11 +598,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Deletes the version the address names, along with every tag pointing at it. Addressing the version by tag deletes the version the tag points at, not the tag. The data is not erased: the version stays restorable until the recovery deadline in the response passes. Deleting a version that is already deleted is a conflict, not a repeat success.",
@@ -579,10 +649,29 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns a single version of the volume. Address it with `:<tag>` for a tag, `@<digest>` for a full content digest or a prefix of at least 12 hexadecimal characters, or `head` for the version a reference with no tag or digest resolves to. A digest prefix that matches more than one version is rejected: supply more characters.",
+                "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -603,11 +692,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}/restore \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}/restore \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}/restore\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/versions/{volume_version}/restore\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Returns a deleted or expired version to service, provided its recovery deadline has not passed. The tags the version carried are not restored with it, so re-tag it if anything depended on those, and a restored version never expires until something sets a new expiry. Address the version by digest: a tombstoned version has no tags left to name it by.",
@@ -652,11 +741,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"tag\": \"nightly\",\n  \"version\": \"head\",\n  \"expires_at\": null,\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"tag\": \"nightly\",\n  \"version\": \"head\",\n  \"expires_at\": null,\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'tag': 'nightly', 'version': 'head', 'expires_at': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'tag': 'nightly', 'version': 'head', 'expires_at': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Setting an existing tag overwrites it. The previous version remains available by digest. Pass `expires_at` to set the tag's expiration time. Omit `expires_at` to clear any expiration time on the tag. Version or volume expiration still deletes the tag. Setting `head` changes the version used by references without a tag or digest. You cannot set `head` on an expiring version or supply `expires_at` when setting `head`.",
@@ -698,11 +787,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags/{volume_tag} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"expected_sequence\": null\n}'"
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags/{volume_tag} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"hosting\": null,\n  \"expected_sequence\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags/{volume_tag}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'expected_sequence': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/{volume_namespace}/{volume_name}/tags/{volume_tag}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={'hosting': None, 'expected_sequence': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "The version remains available by digest and any other tags. If the tag is absent, the request succeeds with `deleted` set to `false`. Deleting `head` makes references without a tag or digest stop resolving until `head` is set again.",
@@ -754,7 +843,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/token\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'scopes': ['sandboxes']}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Exchanges your Baseten credentials for a short-lived token that authenticates against the sandbox API. The token carries every team you belong to. Tokens expire after two hours and cannot be renewed; request a new one when needed. This endpoint is experimental and may change or be removed without notice.",
+                "description": "Exchanges your Baseten credentials for a short-lived token that authenticates against the sandbox API. The token carries every team you belong to. Tokens expire after two hours, or when the workload identity access token that requested them expires, whichever is sooner. They cannot be renewed, so request a new one when needed. This endpoint is experimental and may change or be removed without notice.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -2978,6 +3067,78 @@
                     "$ref": "#/components/parameters/deployment_id"
                 }
             ]
+        },
+        "/v1/models/{model_id}/deployments/{deployment_id}/hot_load": {
+            "get": {
+                "summary": "Gets a deployment's RL weight-sync status",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/models/{model_id}/deployments/{deployment_id}/hot_load \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/models/{model_id}/deployments/{deployment_id}/hot_load\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Lists each replica's lifecycle status and RL weight-sync state, with the revision of the deployment's newest target. A replica is done with a target when its hotload_stage is done and its revision equals the deployment's revision. loading_state is null for a replica that has not reported a state.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HotLoadStatusV1"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/model_id"
+                },
+                {
+                    "$ref": "#/components/parameters/deployment_id"
+                }
+            ],
+            "post": {
+                "summary": "Sets the snapshot a deployment's replicas hot-load",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/models/{model_id}/deployments/{deployment_id}/hot_load \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"identity\": null,\n  \"incremental_snapshot_metadata\": null\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/models/{model_id}/deployments/{deployment_id}/hot_load\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'identity': None, 'incremental_snapshot_metadata': None}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Stores the request as the deployment's RL weight-sync target; every replica loads it, and the newest request wins. Returns 400 if the body is not a JSON object of at most 16384 bytes as compact JSON, or has an invalid identity or incremental_snapshot_metadata. Snapshots are not checked here; a replica that rejects one reports it in its status. Only RL deployments can hot-load, and source.token and source.api are not accepted.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HotLoadRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HotLoadResponseV1"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         },
         "/v1/models/{model_id}/deployments/{deployment_id}/download": {
             "get": {
@@ -11117,7 +11278,7 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/identity_providers\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'name': None, 'predefined_kind': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/identity_providers\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'name': None, 'predefined_kind': None, 'type': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Lists the organization's identity providers. Organization and team admins can list them.",
@@ -11188,6 +11349,23 @@
                             ],
                             "default": null
                         }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only predefined or only custom providers",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/IdentityProviderTypeV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
                     }
                 ],
                 "responses": {
@@ -11216,7 +11394,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/identity_providers\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'name': 'prod-eks', 'predefined': {'kind': 'AWS_EKS', 'issuer_url': 'https://oidc.eks.us-west-2.amazonaws.com/id/EXAMPLED539D4633E53DE1B71EXAMPLE'}}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Adds an identity provider to the organization. For a provider with a per-customer issuer, the issuer must match the provider's format, and its signing keys are fetched before it's saved; a failure returns 422 with the reason. Each provider with a fixed issuer can be added once. Only organization admins can call this endpoint.",
+                "description": "Adds a predefined or custom identity provider to the organization. For a predefined provider with a per-customer issuer, the issuer must match the provider's format. A custom provider needs a name and an issuer that no predefined provider uses. Signing keys are fetched or parsed before the provider is saved; a failure returns 422 with the reason. Each provider with a fixed issuer can be added once. Only organization admins can call this endpoint.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -11255,7 +11433,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/identity_providers/verify\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'predefined': {'kind': 'AWS_EKS', 'issuer_url': 'https://oidc.eks.us-west-2.amazonaws.com/id/EXAMPLED539D4633E53DE1B71EXAMPLE'}}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Runs the checks that adding the identity provider runs, without adding it: the issuer's format, that the organization doesn't have it yet, and, for a provider with a per-customer issuer, that its signing keys can be fetched. A failed check returns 200 with `valid` false and the reason. Only organization admins can call this endpoint.",
+                "description": "Runs the checks that adding the identity provider runs, without adding it: the issuer's format, that the organization doesn't have it yet, and, for a provider with a per-customer issuer or a custom provider, that its signing keys can be read. A failed check returns 200 with `valid` false and the reason. Only organization admins can call this endpoint.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -11352,7 +11530,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/identity_providers/{identity_provider_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'name': 'prod-eks'}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Updates the fields you send. The provider and issuer can't change. Only organization admins can call this endpoint.",
+                "description": "Updates the fields you send. The provider and issuer can't change; a custom provider's `jwks` can, and new keys are read before they're saved. Only organization admins can call this endpoint.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -11817,11 +11995,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/access/roles \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": null,\n  \"kind\": \"ORGANIZATION\",\n  \"team_id\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/access/roles \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": null,\n  \"kind\": \"ORGANIZATION\",\n  \"team_id\": null,\n  \"template_role_id\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/roles\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'name': None, 'kind': 'ORGANIZATION', 'team_id': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/roles\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'name': None, 'kind': 'ORGANIZATION', 'team_id': None, 'template_role_id': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Needs `access.role.write` for the organization, or in the role's team while your organization lets team admins manage roles. Unknown, reserved, or unavailable permissions return 400 with the `reason` in the error details.",
@@ -11841,7 +12019,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/AccessRoleV1"
+                                    "$ref": "#/components/schemas/AccessRoleDetailV1"
                                 }
                             }
                         }
@@ -11922,7 +12100,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/AccessRoleV1"
+                                    "$ref": "#/components/schemas/AccessRoleDetailV1"
                                 }
                             }
                         }
@@ -11959,7 +12137,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/AccessRoleV1"
+                                    "$ref": "#/components/schemas/AccessRoleDetailV1"
                                 }
                             }
                         }
@@ -12105,11 +12283,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/access/assignments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"role_id\": null,\n  \"subject_type\": \"USER\",\n  \"subject_id\": null,\n  \"team_id\": null,\n  \"resources\": null,\n  \"environments\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/access/assignments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"role_id\": null,\n  \"subject_type\": \"USER\",\n  \"subject_id\": null,\n  \"team_id\": null,\n  \"resource_sets\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/assignments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'role_id': None, 'subject_type': 'USER', 'subject_id': None, 'team_id': None, 'resources': None, 'environments': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/assignments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'role_id': None, 'subject_type': 'USER', 'subject_id': None, 'team_id': None, 'resource_sets': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Gives a user, service account, or directory group a role, for the organization or in a team. Needs `access.member.write` there, or `access.group.write` for a directory group. A service account's roles also need `service_account.write` where the account belongs.",
@@ -12242,7 +12420,7 @@
             "post": {
                 "summary": "Exchanges an identity provider's JWT for an access token",
                 "security": [],
-                "description": "Exchanges a JWT from your identity provider for a short-lived Baseten access token, as described in RFC 8693. Send no API key: the JWT is the credential. Name the trust rule to check the JWT against as the `audience`, and send the access token as `Authorization: Bearer` on later requests. Errors follow RFC 6749 section 5.2: a 400 response with an `error` of `invalid_request`, `unsupported_grant_type`, or `invalid_grant`. A well-formed request that is refused always returns `invalid_grant`, whatever the reason.",
+                "description": "Exchanges a JWT from your identity provider for a short-lived Baseten access token, as described in RFC 8693. Send no API key: the JWT is the credential. Name the trust rule to check the JWT against as the `audience`, and send the access token as `Authorization: Bearer` on later requests. Errors follow RFC 6749 section 5.2: a 400 response with an `error` of `invalid_request`, `unsupported_grant_type`, or `invalid_grant`. A well-formed request that fails a check always returns `invalid_grant`, whatever the check. Exchanges are rate limited per trust rule, per organization and per client IP. Over a limit, the response is a 429 with an `error` of `slow_down` and a `Retry-After` header.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -16884,8 +17062,30 @@
                 "title": "ListVolumesResponseV1",
                 "type": "object"
             },
+            "VolumeHostingV1": {
+                "description": "Where volumes are stored. The same name under two hostings is two different volumes.\n\n- ``BASETEN_CLOUD``: Baseten's shared fleet.\n- ``SINGLE_TENANT``: your organization's single-tenant workload planes.\n- ``SELF_HOSTED``: workload planes in your own cloud account.",
+                "enum": [
+                    "BASETEN_CLOUD",
+                    "SINGLE_TENANT",
+                    "SELF_HOSTED"
+                ],
+                "title": "VolumeHostingV1",
+                "type": "string"
+            },
             "ListVolumesRequestV1": {
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "cursor": {
                         "anyOf": [
                             {
@@ -16919,16 +17119,6 @@
                 "title": "ListVolumesRequestV1",
                 "type": "object"
             },
-            "VolumeHostingV1": {
-                "description": "Where volumes are stored. The same name under two hostings is two different volumes.\n\n- ``BASETEN_CLOUD``: Baseten's shared fleet.\n- ``SINGLE_TENANT``: your organization's single-tenant workload planes.\n- ``SELF_HOSTED``: workload planes in your own cloud account.",
-                "enum": [
-                    "BASETEN_CLOUD",
-                    "SINGLE_TENANT",
-                    "SELF_HOSTED"
-                ],
-                "title": "VolumeHostingV1",
-                "type": "string"
-            },
             "VolumeTokenScopeV1": {
                 "description": "Capability a volume token grants.\n\n- ``PULL``: read volume data.\n- ``INSPECT``: read volume metadata without data access.\n- ``PUSH``: upload and commit volume versions.\n- ``TAG``: move or remove tags.",
                 "enum": [
@@ -16943,6 +17133,18 @@
             "CreateVolumeTokenRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "scopes": {
                         "description": "Capabilities the token grants, at least one. Requesting PUSH or TAG requires organization-level model management permission.",
                         "items": {
@@ -16969,18 +17171,6 @@
                         "minItems": 1,
                         "title": "Volumes",
                         "type": "array"
-                    },
-                    "hosting": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/VolumeHostingV1"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
                     },
                     "correlation_id": {
                         "anyOf": [
@@ -17097,6 +17287,18 @@
             },
             "ListVolumeNamespacesRequestV1": {
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "cursor": {
                         "anyOf": [
                             {
@@ -17874,6 +18076,18 @@
                 "additionalProperties": false,
                 "description": "Request to start an asynchronous volume sync.",
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "source": {
                         "description": "Remote source to sync from.",
                         "discriminator": {
@@ -17928,6 +18142,18 @@
             "DeleteVolumeRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "expected_sequence": {
                         "anyOf": [
                             {
@@ -17978,9 +18204,40 @@
                 "title": "DeleteVolumeResponseV1",
                 "type": "object"
             },
+            "VolumeHostingRequestV1": {
+                "description": "Selects the hosting a volume request addresses.",
+                "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    }
+                },
+                "title": "VolumeHostingRequestV1",
+                "type": "object"
+            },
             "PatchVolumeRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "expires_at": {
                         "anyOf": [
                             {
@@ -18211,6 +18468,18 @@
             },
             "ListVolumeVersionsRequestV1": {
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "include_tombstoned": {
                         "default": false,
                         "description": "Whether to include deleted and expired versions. Such a version carries a TOMBSTONED lifecycle and stays restorable until its recovery deadline passes.",
@@ -18224,6 +18493,18 @@
             "DeleteVolumeVersionRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "expected_sequence": {
                         "anyOf": [
                             {
@@ -18444,6 +18725,18 @@
             "RestoreVolumeVersionRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "expected_sequence": {
                         "anyOf": [
                             {
@@ -18509,6 +18802,18 @@
             "SetVolumeTagRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "tag": {
                         "description": "Name of the tag to set. Tags are case-sensitive. Setting a tag that already exists overwrites it, and the version it pointed at before stays reachable by digest.",
                         "examples": [
@@ -18623,6 +18928,18 @@
             "DeleteVolumeTagRequestV1": {
                 "additionalProperties": false,
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one."
+                    },
                     "expected_sequence": {
                         "anyOf": [
                             {
@@ -20594,6 +20911,9 @@
                                 "CHAIN_DEPLOYMENT_PROMOTED": "#/components/schemas/AuditLogEventChainDeploymentPromotedV1",
                                 "CHAIN_ENVIRONMENT_CREATED": "#/components/schemas/AuditLogEventChainEnvironmentCreatedV1",
                                 "CHAIN_ENVIRONMENT_UPDATED": "#/components/schemas/AuditLogEventChainEnvironmentUpdatedV1",
+                                "CUSTOM_ROLE_CREATED": "#/components/schemas/AuditLogEventCustomRoleCreatedV1",
+                                "CUSTOM_ROLE_DELETED": "#/components/schemas/AuditLogEventCustomRoleDeletedV1",
+                                "CUSTOM_ROLE_UPDATED": "#/components/schemas/AuditLogEventCustomRoleUpdatedV1",
                                 "DIRECTORY_GROUP_ROLE_UPDATED": "#/components/schemas/AuditLogEventDirectoryGroupRoleUpdatedV1",
                                 "ENVIRONMENT_CREATED": "#/components/schemas/AuditLogEventEnvironmentCreatedV1",
                                 "ENVIRONMENT_DELETED": "#/components/schemas/AuditLogEventEnvironmentDeletedV1",
@@ -20622,12 +20942,15 @@
                                 "MODEL_DEPLOYMENT_RETRIED": "#/components/schemas/AuditLogEventModelDeploymentRetriedV1",
                                 "MODEL_PROMOTION_CONTROL_ACTION": "#/components/schemas/AuditLogEventModelPromotionControlActionV1",
                                 "MODEL_RENAMED": "#/components/schemas/AuditLogEventModelRenamedV1",
+                                "ORGANIZATION_ACCESS_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationAccessSettingsUpdatedV1",
                                 "ORGANIZATION_API_KEY_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationApiKeySettingsUpdatedV1",
                                 "PROVIDER_CONNECTION_CREATED": "#/components/schemas/AuditLogEventProviderConnectionCreatedV1",
                                 "PROVIDER_CONNECTION_DELETED": "#/components/schemas/AuditLogEventProviderConnectionDeletedV1",
                                 "PROVIDER_CONNECTION_UPDATED": "#/components/schemas/AuditLogEventProviderConnectionUpdatedV1",
                                 "REPLICA_TERMINATED": "#/components/schemas/AuditLogEventReplicaTerminatedV1",
                                 "REQUIRE_GROUP_BASED_ADMINS_ENABLED": "#/components/schemas/AuditLogEventRequireGroupBasedAdminsEnabledV1",
+                                "ROLE_ASSIGNMENT_CREATED": "#/components/schemas/AuditLogEventRoleAssignmentCreatedV1",
+                                "ROLE_ASSIGNMENT_DELETED": "#/components/schemas/AuditLogEventRoleAssignmentDeletedV1",
                                 "SECRET_DELETED": "#/components/schemas/AuditLogEventSecretDeletedV1",
                                 "SECRET_UPDATED": "#/components/schemas/AuditLogEventSecretUpdatedV1",
                                 "SERVICE_ACCOUNT_CREATED": "#/components/schemas/AuditLogEventServiceAccountCreatedV1",
@@ -20876,6 +21199,24 @@
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventTrustRuleDeletedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventCustomRoleCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventCustomRoleUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventCustomRoleDeletedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventRoleAssignmentCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventRoleAssignmentDeletedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventOrganizationAccessSettingsUpdatedV1"
                             }
                         ],
                         "title": "Event Data"
@@ -22383,6 +22724,162 @@
                 "title": "AuditLogEventChainletInstanceTypeChangedV1",
                 "type": "object"
             },
+            "AuditLogEventCustomIdentityProviderConfigV1": {
+                "description": "Settings of a custom identity provider, as recorded on an identity provider event. Not\nitself an event payload.",
+                "properties": {
+                    "issuer_url": {
+                        "description": "The `iss` claim of the provider's tokens.",
+                        "title": "Issuer Url",
+                        "type": "string"
+                    },
+                    "jwks": {
+                        "additionalProperties": true,
+                        "description": "Where the provider's signing keys are found.",
+                        "title": "Jwks",
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "issuer_url",
+                    "jwks"
+                ],
+                "title": "AuditLogEventCustomIdentityProviderConfigV1",
+                "type": "object"
+            },
+            "AuditLogEventCustomRoleCreatedV1": {
+                "description": "A custom role was created.",
+                "properties": {
+                    "event_type": {
+                        "const": "CUSTOM_ROLE_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "kind": {
+                        "description": "Where the role can be assigned: `organization` or `team`.",
+                        "title": "Kind",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The only team a team role can be assigned in. Null when any team can use it.",
+                        "title": "Team Id"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Null when the role was created without one.",
+                        "title": "Description"
+                    },
+                    "permissions": {
+                        "description": "The role's own permissions.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Permissions",
+                        "type": "array"
+                    },
+                    "includes": {
+                        "description": "IDs of the built-in roles whose permissions the role also grants.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Includes",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "role_id",
+                    "name",
+                    "kind",
+                    "permissions",
+                    "includes"
+                ],
+                "title": "AuditLogEventCustomRoleCreatedV1",
+                "type": "object"
+            },
+            "AuditLogEventCustomRoleDeletedV1": {
+                "description": "A custom role was deleted.",
+                "properties": {
+                    "event_type": {
+                        "const": "CUSTOM_ROLE_DELETED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "role_id",
+                    "name"
+                ],
+                "title": "AuditLogEventCustomRoleDeletedV1",
+                "type": "object"
+            },
+            "AuditLogEventCustomRoleUpdatedV1": {
+                "description": "A custom role was updated.",
+                "properties": {
+                    "event_type": {
+                        "const": "CUSTOM_ROLE_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "changes": {
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/AuditFieldChangeV1"
+                        },
+                        "description": "The fields the update changed, keyed by field name.",
+                        "title": "Changes",
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "role_id",
+                    "name",
+                    "changes"
+                ],
+                "title": "AuditLogEventCustomRoleUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventDirectoryGroupRoleUpdatedV1": {
                 "description": "A directory group's role was updated.",
                 "properties": {
@@ -23677,15 +24174,34 @@
                         "title": "Description"
                     },
                     "predefined": {
-                        "$ref": "#/components/schemas/AuditLogEventPredefinedIdentityProviderConfigV1",
-                        "description": "The provider's settings, as the identity provider resource returns them."
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventPredefinedIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A predefined provider's settings, as the identity provider resource returns them. Null for a custom provider."
+                    },
+                    "custom": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventCustomIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A custom provider's settings, as the identity provider resource returns them. Null for a predefined provider."
                     }
                 },
                 "required": [
                     "event_type",
                     "identity_provider_id",
-                    "name",
-                    "predefined"
+                    "name"
                 ],
                 "title": "AuditLogEventIdentityProviderCreatedV1",
                 "type": "object"
@@ -24516,6 +25032,36 @@
                 "title": "AuditLogEventModelRenamedV1",
                 "type": "object"
             },
+            "AuditLogEventOrganizationAccessSettingsUpdatedV1": {
+                "description": "An administrator changed whether team admins manage their team's custom roles.",
+                "properties": {
+                    "event_type": {
+                        "const": "ORGANIZATION_ACCESS_SETTINGS_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "organization_id": {
+                        "title": "Organization Id",
+                        "type": "string"
+                    },
+                    "previous_allow_team_admins_to_manage_roles": {
+                        "title": "Previous Allow Team Admins To Manage Roles",
+                        "type": "boolean"
+                    },
+                    "new_allow_team_admins_to_manage_roles": {
+                        "title": "New Allow Team Admins To Manage Roles",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "organization_id",
+                    "previous_allow_team_admins_to_manage_roles",
+                    "new_allow_team_admins_to_manage_roles"
+                ],
+                "title": "AuditLogEventOrganizationAccessSettingsUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventOrganizationApiKeySettingsUpdatedV1": {
                 "description": "An administrator changed which classes of API key the organization allows creating.",
                 "properties": {
@@ -24848,6 +25394,159 @@
                     "organization_id"
                 ],
                 "title": "AuditLogEventRequireGroupBasedAdminsEnabledV1",
+                "type": "object"
+            },
+            "AuditLogEventRoleAssignmentCreatedV1": {
+                "description": "A role was assigned to a user or directory group.",
+                "properties": {
+                    "event_type": {
+                        "const": "ROLE_ASSIGNMENT_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "role_assignment_id": {
+                        "title": "Role Assignment Id",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "role_name": {
+                        "title": "Role Name",
+                        "type": "string"
+                    },
+                    "subject_type": {
+                        "description": "Who holds the role: `user` or `directory_group`.",
+                        "title": "Subject Type",
+                        "type": "string"
+                    },
+                    "subject_id": {
+                        "description": "ID of the user or directory group.",
+                        "title": "Subject Id",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The team the role applies in. Null for organization roles.",
+                        "title": "Team Id"
+                    },
+                    "resource_sets": {
+                        "description": "When set, the role applies only to what any of these sets matches. A set matches what every resource in its `all_of` matches.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventRoleAssignmentResourceSetV1"
+                        },
+                        "title": "Resource Sets",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "role_assignment_id",
+                    "role_id",
+                    "role_name",
+                    "subject_type",
+                    "subject_id",
+                    "resource_sets"
+                ],
+                "title": "AuditLogEventRoleAssignmentCreatedV1",
+                "type": "object"
+            },
+            "AuditLogEventRoleAssignmentDeletedV1": {
+                "description": "A role assignment was removed.",
+                "properties": {
+                    "event_type": {
+                        "const": "ROLE_ASSIGNMENT_DELETED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "role_assignment_id": {
+                        "title": "Role Assignment Id",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "subject_type": {
+                        "description": "Who held the role: `user` or `directory_group`.",
+                        "title": "Subject Type",
+                        "type": "string"
+                    },
+                    "subject_id": {
+                        "description": "ID of the user or directory group.",
+                        "title": "Subject Id",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The team the role applied in. Null for organization roles.",
+                        "title": "Team Id"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "role_assignment_id",
+                    "role_id",
+                    "subject_type",
+                    "subject_id"
+                ],
+                "title": "AuditLogEventRoleAssignmentDeletedV1",
+                "type": "object"
+            },
+            "AuditLogEventRoleAssignmentResourceSetV1": {
+                "description": "Resources a role assignment is limited to together. Not itself an event payload.",
+                "properties": {
+                    "all_of": {
+                        "description": "At most one resource and one environment, both of which a resource must match.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventRoleAssignmentResourceV1"
+                        },
+                        "title": "All Of",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "all_of"
+                ],
+                "title": "AuditLogEventRoleAssignmentResourceSetV1",
+                "type": "object"
+            },
+            "AuditLogEventRoleAssignmentResourceV1": {
+                "description": "A resource a role assignment is limited to. Not itself an event payload.",
+                "properties": {
+                    "resource_type": {
+                        "description": "Type of the resource, for example `model`.",
+                        "title": "Resource Type",
+                        "type": "string"
+                    },
+                    "resource_id": {
+                        "description": "ID of the resource.",
+                        "title": "Resource Id",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "resource_type",
+                    "resource_id"
+                ],
+                "title": "AuditLogEventRoleAssignmentResourceV1",
                 "type": "object"
             },
             "AuditLogEventSecretDeletedV1": {
@@ -25378,7 +26077,13 @@
                     "TRUST_RULE_CREATED",
                     "TRUST_RULE_UPDATED",
                     "TRUST_RULE_DELETED",
-                    "ORGANIZATION_API_KEY_SETTINGS_UPDATED"
+                    "ORGANIZATION_API_KEY_SETTINGS_UPDATED",
+                    "CUSTOM_ROLE_CREATED",
+                    "CUSTOM_ROLE_UPDATED",
+                    "CUSTOM_ROLE_DELETED",
+                    "ROLE_ASSIGNMENT_CREATED",
+                    "ROLE_ASSIGNMENT_DELETED",
+                    "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
                 ],
                 "title": "AuditLogEventTypeV1",
                 "type": "string"
@@ -25909,7 +26614,8 @@
                     "DIRECTORY_GROUP_MANAGEMENT",
                     "SSH",
                     "TELEMETRY_EXPORT",
-                    "WORKLOAD_IDENTITY"
+                    "WORKLOAD_IDENTITY",
+                    "ACCESS_CONTROL"
                 ],
                 "title": "AuditLogEventTypeGroupV1",
                 "type": "string"
@@ -26996,6 +27702,210 @@
                     "deployment"
                 ],
                 "title": "RetryDeploymentResponseV1",
+                "type": "object"
+            },
+            "HotLoadLoadingStateV1": {
+                "description": "A replica's RL weight-sync state, as last reported by the replica.",
+                "properties": {
+                    "hotload_stage": {
+                        "description": "One of loading, done, rejected, or error. A replica behind the deployment's revision is reported as loading.",
+                        "title": "Hotload Stage",
+                        "type": "string"
+                    },
+                    "current_snapshot_identity": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Identity of the snapshot the replica serves.",
+                        "title": "Current Snapshot Identity"
+                    },
+                    "target_snapshot_identity": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Identity of the snapshot the replica is loading or last tried to load.",
+                        "title": "Target Snapshot Identity"
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Why the replica rejected or failed its target.",
+                        "title": "Reason"
+                    },
+                    "revision": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Revision of the target the replica last took, or null if it has taken none.",
+                        "title": "Revision"
+                    }
+                },
+                "required": [
+                    "hotload_stage",
+                    "current_snapshot_identity",
+                    "target_snapshot_identity",
+                    "reason",
+                    "revision"
+                ],
+                "title": "HotLoadLoadingStateV1",
+                "type": "object"
+            },
+            "HotLoadReplicaV1": {
+                "description": "A replica's lifecycle status and RL weight-sync state.",
+                "properties": {
+                    "replica_id": {
+                        "description": "Replica ID, as in the deployment's replicas list.",
+                        "title": "Replica Id",
+                        "type": "string"
+                    },
+                    "replica_status": {
+                        "description": "Replica lifecycle status.",
+                        "enum": [
+                            "pending",
+                            "ready",
+                            "not_ready",
+                            "terminating",
+                            "failed",
+                            "unknown"
+                        ],
+                        "title": "Replica Status",
+                        "type": "string"
+                    },
+                    "loading_state": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/HotLoadLoadingStateV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The replica's weight-sync state, or null if it has not reported one."
+                    }
+                },
+                "required": [
+                    "replica_id",
+                    "replica_status",
+                    "loading_state"
+                ],
+                "title": "HotLoadReplicaV1",
+                "type": "object"
+            },
+            "HotLoadStatusV1": {
+                "description": "The RL weight-sync status of every replica in a deployment.",
+                "properties": {
+                    "revision": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Revision of the deployment's newest hot-load target, or null if none was set.",
+                        "title": "Revision"
+                    },
+                    "replicas": {
+                        "description": "One entry per replica.",
+                        "items": {
+                            "$ref": "#/components/schemas/HotLoadReplicaV1"
+                        },
+                        "title": "Replicas",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "revision",
+                    "replicas"
+                ],
+                "title": "HotLoadStatusV1",
+                "type": "object"
+            },
+            "HotLoadIncrementalSnapshotMetadataV1": {
+                "additionalProperties": true,
+                "description": "The formats a delta snapshot is encoded with.",
+                "properties": {
+                    "compression_format": {
+                        "description": "The delta's compression format.",
+                        "title": "Compression Format",
+                        "type": "string"
+                    },
+                    "checksum_format": {
+                        "description": "The delta's checksum format.",
+                        "title": "Checksum Format",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "compression_format",
+                    "checksum_format"
+                ],
+                "title": "HotLoadIncrementalSnapshotMetadataV1",
+                "type": "object"
+            },
+            "HotLoadRequestV1": {
+                "additionalProperties": true,
+                "description": "The snapshot the deployment's replicas should load. Other keys are passed through.",
+                "properties": {
+                    "identity": {
+                        "description": "Snapshot directory below the checkpoint prefix, for example, anchors/step000001.",
+                        "title": "Identity",
+                        "type": "string"
+                    },
+                    "incremental_snapshot_metadata": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/HotLoadIncrementalSnapshotMetadataV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Required when identity is a delta snapshot."
+                    }
+                },
+                "required": [
+                    "identity"
+                ],
+                "title": "HotLoadRequestV1",
+                "type": "object"
+            },
+            "HotLoadResponseV1": {
+                "description": "The stored hot-load target.",
+                "properties": {
+                    "revision": {
+                        "description": "Revision of the stored target; grows with every request.",
+                        "title": "Revision",
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "revision"
+                ],
+                "title": "HotLoadResponseV1",
                 "type": "object"
             },
             "DownloadDeploymentResponseV1": {
@@ -34521,17 +35431,9 @@
                         "type": "boolean"
                     },
                     "serverless": {
-                        "anyOf": [
-                            {
-                                "type": "boolean"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Early access only. Whether this workspace can use serverless Loops for this model.",
-                        "title": "Serverless"
+                        "description": "Whether this workspace can use serverless Loops for this model.",
+                        "title": "Serverless",
+                        "type": "boolean"
                     },
                     "serverless_pricing": {
                         "anyOf": [
@@ -34543,7 +35445,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Early access only. This workspace's current serverless prices for the model. Present only when 'serverless' is true and the workspace's plan prices the model."
+                        "description": "This workspace's current serverless prices for the model. Null unless 'serverless' is true and the workspace's plan prices the model."
                     },
                     "enablement_details": {
                         "anyOf": [
@@ -34562,7 +35464,8 @@
                     "model_name",
                     "max_seq_len",
                     "max_context_length",
-                    "supports_vision_language"
+                    "supports_vision_language",
+                    "serverless"
                 ],
                 "title": "SupportedModelV1",
                 "type": "object"
@@ -38887,7 +39790,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "BDN configuration for read-only sealed volume mounts; supports mounts only",
+                        "description": "BDN configuration: read-only sealed volume mounts, and Hot Load at /bdn on worker pods",
                         "title": "Bdn"
                     },
                     "egress_restrictions": {
@@ -39145,7 +40048,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "BDN configuration for read-only sealed volume mounts; supports mounts only",
+                        "description": "BDN configuration: read-only sealed volume mounts, and Hot Load at /bdn on worker pods",
                         "title": "Bdn"
                     },
                     "egress_restrictions": {
@@ -41640,35 +42543,13 @@
                         "description": "Name of the team the role applies in. Null for the organization.",
                         "title": "Team Name"
                     },
-                    "resources": {
-                        "anyOf": [
-                            {
-                                "items": {
-                                    "$ref": "#/components/schemas/AccessResourceV1"
-                                },
-                                "type": "array"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "Resources the role applies to. Null for every resource where it applies.",
-                        "title": "Resources"
-                    },
-                    "environments": {
-                        "anyOf": [
-                            {
-                                "items": {
-                                    "type": "string"
-                                },
-                                "type": "array"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "Names of the environments the role applies in, such as `production`. Null for every environment.",
-                        "title": "Environments"
+                    "resource_sets": {
+                        "description": "Sets of resources the role applies to. It applies to what any set matches, and a set matches what every resource in its `all_of` matches. Empty for every resource where it applies.",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceSetV1"
+                        },
+                        "title": "Resource Sets",
+                        "type": "array"
                     },
                     "created_by": {
                         "anyOf": [
@@ -41706,8 +42587,7 @@
                     "subject_name",
                     "team_id",
                     "team_name",
-                    "resources",
-                    "environments",
+                    "resource_sets",
                     "created_by",
                     "created_at"
                 ],
@@ -41723,10 +42603,29 @@
                 "title": "AccessGrantedViaV1",
                 "type": "string"
             },
+            "AccessResourceSetV1": {
+                "description": "A set of resources a role assignment applies to: what all of them match.",
+                "properties": {
+                    "all_of": {
+                        "description": "Resources the set matches together, every one of them: a resource, an environment of the team's models and chains, or a model or chain in an environment",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceV1"
+                        },
+                        "title": "All Of",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "all_of"
+                ],
+                "title": "AccessResourceSetV1",
+                "type": "object"
+            },
             "AccessResourceTypeV1": {
                 "description": "Type of a resource a role assignment can select.",
                 "enum": [
                     "CHAIN",
+                    "ENVIRONMENT",
                     "GATEWAY_ENDPOINT",
                     "GATEWAY_GROUP",
                     "GATEWAY_KEY",
@@ -41748,14 +42647,14 @@
                 "type": "string"
             },
             "AccessResourceV1": {
-                "description": "A resource a role assignment selects.",
+                "description": "A resource in a resource set: a resource, or an environment by name.",
                 "properties": {
                     "type": {
                         "$ref": "#/components/schemas/AccessResourceTypeV1",
                         "description": "Type of the resource"
                     },
                     "identifier": {
-                        "description": "Unique identifier of the resource, such as a model's ID",
+                        "description": "Unique identifier of the resource, such as a model's ID, or the name of the environment, such as `production`",
                         "title": "Identifier",
                         "type": "string"
                     }
@@ -41778,7 +42677,7 @@
                 "type": "string"
             },
             "EffectiveAccessGrantV1": {
-                "description": "A place a permission is held: the organization, a team, a resource, or an environment.",
+                "description": "A place a permission is held: the organization, a team, or in it what one resource set\nselects.",
                 "properties": {
                     "team_id": {
                         "anyOf": [
@@ -41804,35 +42703,19 @@
                         "description": "Name of the team. Null for the organization.",
                         "title": "Team Name"
                     },
-                    "resource": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/AccessResourceV1"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "The resource. Null when the grant isn't limited to one resource."
-                    },
-                    "environment": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "Name of the environment, such as `production`. Null for every environment. Permission checks don't take an environment yet, so these grants aren't confirmed.",
-                        "title": "Environment"
+                    "resource_set": {
+                        "description": "The resource, environment, or resource in an environment the grant is limited to. Empty when it isn't limited.",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceV1"
+                        },
+                        "title": "Resource Set",
+                        "type": "array"
                     }
                 },
                 "required": [
                     "team_id",
                     "team_name",
-                    "resource",
-                    "environment"
+                    "resource_set"
                 ],
                 "title": "EffectiveAccessGrantV1",
                 "type": "object"
@@ -42531,7 +43414,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Disable the account to stop it being used, or enable it again",
+                        "description": "Disable the account to stop it being used, or enable it again. Disabling the account permanently revokes its access tokens.",
                         "title": "Disabled"
                     },
                     "preset_permissions": {
@@ -42627,6 +43510,81 @@
                 "title": "PredefinedIdentityProvidersV1",
                 "type": "object"
             },
+            "CustomIdentityProviderConfigV1": {
+                "description": "Settings of an identity provider an organization defines itself.",
+                "properties": {
+                    "issuer_url": {
+                        "description": "The `iss` claim of the provider's tokens, matched exactly. https on port 443, without a query; unique in the organization. Can't be changed.",
+                        "maxLength": 1024,
+                        "title": "Issuer Url",
+                        "type": "string"
+                    },
+                    "jwks": {
+                        "$ref": "#/components/schemas/IdentityProviderJwksV1",
+                        "description": "Where the provider's signing keys are"
+                    }
+                },
+                "required": [
+                    "issuer_url",
+                    "jwks"
+                ],
+                "title": "CustomIdentityProviderConfigV1",
+                "type": "object"
+            },
+            "IdentityProviderJwksTypeV1": {
+                "description": "How Baseten finds a custom identity provider's signing keys.",
+                "enum": [
+                    "DISCOVERY",
+                    "EXPLICIT_URL",
+                    "INLINE"
+                ],
+                "title": "IdentityProviderJwksTypeV1",
+                "type": "string"
+            },
+            "IdentityProviderJwksV1": {
+                "description": "Where a custom identity provider's signing keys are. Replaced as a whole when changed.",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/IdentityProviderJwksTypeV1",
+                        "description": "`DISCOVERY` reads the issuer's `/.well-known/openid-configuration` and follows its `jwks_uri`, re-reading it as keys are refreshed. `EXPLICIT_URL` fetches `url`. `INLINE` uses `keys`, for an issuer Baseten can't reach; update them when they rotate."
+                    },
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The JWK Set URL, for `EXPLICIT_URL` only: https on port 443, without a query, returning `application/json` or `application/jwk-set+json`.",
+                        "title": "Url"
+                    },
+                    "keys": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "additionalProperties": true,
+                                    "type": "object"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Public RSA or EC keys as JWKs, each with a different string `kid`, for `INLINE` only. Up to 10.",
+                        "title": "Keys"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "title": "IdentityProviderJwksV1",
+                "type": "object"
+            },
             "IdentityProviderV1": {
                 "description": "An OIDC issuer whose tokens the organization accepts for workload identity federation.",
                 "properties": {
@@ -42654,8 +43612,28 @@
                         "title": "Description"
                     },
                     "predefined": {
-                        "$ref": "#/components/schemas/PredefinedIdentityProviderConfigV1",
-                        "description": "Settings of the predefined provider"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PredefinedIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Settings of a predefined provider. Null for a custom one."
+                    },
+                    "custom": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CustomIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Settings of a custom provider. Null for a predefined one."
                     },
                     "created_by": {
                         "description": "ID of the user who added the provider",
@@ -42678,7 +43656,6 @@
                 "required": [
                     "id",
                     "name",
-                    "predefined",
                     "created_by",
                     "created_at",
                     "updated_at"
@@ -42737,6 +43714,14 @@
                 "title": "IdentityProvidersV1",
                 "type": "object"
             },
+            "IdentityProviderTypeV1": {
+                "enum": [
+                    "PREDEFINED",
+                    "CUSTOM"
+                ],
+                "title": "IdentityProviderTypeV1",
+                "type": "string"
+            },
             "IdentityProvidersRequestV1": {
                 "properties": {
                     "cursor": {
@@ -42785,9 +43770,43 @@
                         ],
                         "default": null,
                         "description": "Only this predefined provider's issuers"
+                    },
+                    "type": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/IdentityProviderTypeV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Only predefined or only custom providers"
                     }
                 },
                 "title": "IdentityProvidersRequestV1",
+                "type": "object"
+            },
+            "CreateCustomIdentityProviderConfigV1": {
+                "additionalProperties": false,
+                "description": "Settings of the custom identity provider to add.",
+                "properties": {
+                    "issuer_url": {
+                        "description": "The `iss` claim of the provider's tokens, matched exactly. https on port 443, without a query; unique in the organization. Can't be changed.",
+                        "maxLength": 1024,
+                        "title": "Issuer Url",
+                        "type": "string"
+                    },
+                    "jwks": {
+                        "$ref": "#/components/schemas/RequestIdentityProviderJwksV1",
+                        "description": "Where the provider's signing keys are"
+                    }
+                },
+                "required": [
+                    "issuer_url",
+                    "jwks"
+                ],
+                "title": "CreateCustomIdentityProviderConfigV1",
                 "type": "object"
             },
             "CreatePredefinedIdentityProviderConfigV1": {
@@ -42819,6 +43838,51 @@
                 "title": "CreatePredefinedIdentityProviderConfigV1",
                 "type": "object"
             },
+            "RequestIdentityProviderJwksV1": {
+                "additionalProperties": false,
+                "description": "Where the custom identity provider's signing keys are.",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/IdentityProviderJwksTypeV1",
+                        "description": "`DISCOVERY` reads the issuer's `/.well-known/openid-configuration` and follows its `jwks_uri`, re-reading it as keys are refreshed. `EXPLICIT_URL` fetches `url`. `INLINE` uses `keys`, for an issuer Baseten can't reach; update them when they rotate."
+                    },
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The JWK Set URL, for `EXPLICIT_URL` only: https on port 443, without a query, returning `application/json` or `application/jwk-set+json`.",
+                        "title": "Url"
+                    },
+                    "keys": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "additionalProperties": true,
+                                    "type": "object"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Public RSA or EC keys as JWKs, each with a different string `kid`, for `INLINE` only. Up to 10.",
+                        "title": "Keys"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "title": "RequestIdentityProviderJwksV1",
+                "type": "object"
+            },
             "CreateIdentityProviderRequestV1": {
                 "additionalProperties": false,
                 "description": "Request to add an identity provider.",
@@ -42835,7 +43899,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Name, unique in the organization. Defaults to the provider's display name, so pass one when adding a second issuer of the same provider.",
+                        "description": "Name, unique in the organization. Required for a custom provider. A predefined provider defaults to its display name, so pass one when adding a second issuer of the same provider.",
                         "title": "Name"
                     },
                     "description": {
@@ -42853,14 +43917,52 @@
                         "title": "Description"
                     },
                     "predefined": {
-                        "$ref": "#/components/schemas/CreatePredefinedIdentityProviderConfigV1",
-                        "description": "The predefined provider to add"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CreatePredefinedIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The predefined provider to add. Pass this or `custom`."
+                    },
+                    "custom": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CreateCustomIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The custom provider to add. Pass this or `predefined`."
+                    }
+                },
+                "title": "CreateIdentityProviderRequestV1",
+                "type": "object"
+            },
+            "VerifyCustomIdentityProviderConfigV1": {
+                "additionalProperties": false,
+                "description": "Settings of the custom identity provider to check.",
+                "properties": {
+                    "issuer_url": {
+                        "description": "The `iss` claim of the provider's tokens, matched exactly",
+                        "title": "Issuer Url",
+                        "type": "string"
+                    },
+                    "jwks": {
+                        "$ref": "#/components/schemas/RequestIdentityProviderJwksV1",
+                        "description": "Where the provider's signing keys are"
                     }
                 },
                 "required": [
-                    "predefined"
+                    "issuer_url",
+                    "jwks"
                 ],
-                "title": "CreateIdentityProviderRequestV1",
+                "title": "VerifyCustomIdentityProviderConfigV1",
                 "type": "object"
             },
             "VerifyPredefinedIdentityProviderConfigV1": {
@@ -42896,13 +43998,30 @@
                 "description": "Request to check an identity provider before adding it.",
                 "properties": {
                     "predefined": {
-                        "$ref": "#/components/schemas/VerifyPredefinedIdentityProviderConfigV1",
-                        "description": "The predefined provider to check, as you'd pass it when adding it"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VerifyPredefinedIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The predefined provider to check, as you'd pass it when adding it. Pass this or `custom`."
+                    },
+                    "custom": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VerifyCustomIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The custom provider to check, as you'd pass it when adding it. Pass this or `predefined`."
                     }
                 },
-                "required": [
-                    "predefined"
-                ],
                 "title": "VerifyIdentityProviderRequestV1",
                 "type": "object"
             },
@@ -42954,6 +44073,21 @@
                 "title": "DeletedIdentityProviderV1",
                 "type": "object"
             },
+            "UpdateCustomIdentityProviderConfigV1": {
+                "additionalProperties": false,
+                "description": "Settings of a custom identity provider to change.",
+                "properties": {
+                    "jwks": {
+                        "$ref": "#/components/schemas/RequestIdentityProviderJwksV1",
+                        "description": "Where the provider's signing keys are; checked like when adding it"
+                    }
+                },
+                "required": [
+                    "jwks"
+                ],
+                "title": "UpdateCustomIdentityProviderConfigV1",
+                "type": "object"
+            },
             "UpdateIdentityProviderRequestV1": {
                 "additionalProperties": false,
                 "description": "Request to update an identity provider. Only the fields sent change.",
@@ -42987,6 +44121,18 @@
                         "description": "Description; null clears it",
                         "title": "Description",
                         "x-null-distinct": true
+                    },
+                    "custom": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UpdateCustomIdentityProviderConfigV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A custom provider's settings to change. A predefined provider's can't be changed."
                     }
                 },
                 "title": "UpdateIdentityProviderRequestV1",
@@ -43625,22 +44771,6 @@
                         ],
                         "description": "Name of the only team a team role can be assigned in",
                         "title": "Team Name"
-                    },
-                    "permissions": {
-                        "description": "Names of the role's own permissions",
-                        "items": {
-                            "type": "string"
-                        },
-                        "title": "Permissions",
-                        "type": "array"
-                    },
-                    "include_role_ids": {
-                        "description": "IDs of the built-in roles whose permissions this role also grants, including permissions Baseten adds to them later",
-                        "items": {
-                            "type": "string"
-                        },
-                        "title": "Include Role Ids",
-                        "type": "array"
                     }
                 },
                 "required": [
@@ -43650,9 +44780,7 @@
                     "built_in",
                     "kind",
                     "team_id",
-                    "team_name",
-                    "permissions",
-                    "include_role_ids"
+                    "team_name"
                 ],
                 "title": "AccessRoleV1",
                 "type": "object"
@@ -43781,6 +44909,19 @@
                         },
                         "title": "Include Role Ids",
                         "type": "array"
+                    },
+                    "template_role_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "ID of a built-in role whose current permissions to copy into `permissions` once, leaving out those the role's kind can't hold and those not available to your organization. Unlike `include_role_ids`, later changes to that role don't apply.",
+                        "title": "Template Role Id"
                     }
                 },
                 "required": [
@@ -43788,6 +44929,88 @@
                     "kind"
                 ],
                 "title": "CreateAccessRoleRequestV1",
+                "type": "object"
+            },
+            "AccessRoleDetailV1": {
+                "description": "A role, its permissions, and the built-in roles it includes.",
+                "properties": {
+                    "id": {
+                        "description": "Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`.",
+                        "title": "Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Name of the role",
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Description of the role",
+                        "title": "Description",
+                        "type": "string"
+                    },
+                    "built_in": {
+                        "description": "Whether Baseten defines the role. Built-in roles are read-only.",
+                        "title": "Built In",
+                        "type": "boolean"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/AccessRoleKindV1",
+                        "description": "Where the role is assigned: `ORGANIZATION` roles for the whole organization, and `TEAM` roles in a team. `MEMBERSHIP` roles are built-in roles held only through organization membership, such as Admin and Creator, and can't be assigned."
+                    },
+                    "team_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "ID of the only team a team role can be assigned in. Null when any team can use it, and for other kinds of role.",
+                        "title": "Team Id"
+                    },
+                    "team_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Name of the only team a team role can be assigned in",
+                        "title": "Team Name"
+                    },
+                    "permissions": {
+                        "description": "Names of the role's own permissions",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Permissions",
+                        "type": "array"
+                    },
+                    "include_roles": {
+                        "description": "Built-in roles whose permissions this role also grants, including permissions Baseten adds to them later, each with the roles it includes",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessRoleDetailV1"
+                        },
+                        "title": "Include Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "built_in",
+                    "kind",
+                    "team_id",
+                    "team_name",
+                    "permissions",
+                    "include_roles"
+                ],
+                "title": "AccessRoleDetailV1",
                 "type": "object"
             },
             "AccessRoleTombstoneV1": {
@@ -43992,15 +45215,16 @@
                 "title": "AccessAssignmentsRequestV1",
                 "type": "object"
             },
-            "AccessResourceUpdateV1": {
-                "description": "A resource for a role assignment to select, or a permission check to ask about.",
+            "AccessResourceRequestV1": {
+                "additionalProperties": false,
+                "description": "A resource to select or check: a resource, or an environment by name.",
                 "properties": {
                     "type": {
                         "$ref": "#/components/schemas/AccessResourceTypeV1",
                         "description": "Type of the resource"
                     },
                     "identifier": {
-                        "description": "Unique identifier of the resource, such as a model's ID",
+                        "description": "Unique identifier of the resource, such as a model's ID, or the name of an environment, such as `production`, which needs no environment group",
                         "title": "Identifier",
                         "type": "string"
                     }
@@ -44009,10 +45233,31 @@
                     "type",
                     "identifier"
                 ],
-                "title": "AccessResourceUpdateV1",
+                "title": "AccessResourceRequestV1",
+                "type": "object"
+            },
+            "AccessResourceSetRequestV1": {
+                "additionalProperties": false,
+                "description": "A set of resources to assign a role on: what all of them match.",
+                "properties": {
+                    "all_of": {
+                        "description": "Resources the set matches together, every one of them: at most one resource and at most one environment, such as a model in `staging`",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceRequestV1"
+                        },
+                        "minItems": 1,
+                        "title": "All Of",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "all_of"
+                ],
+                "title": "AccessResourceSetRequestV1",
                 "type": "object"
             },
             "CreateAccessAssignmentRequestV1": {
+                "additionalProperties": false,
                 "description": "A role to give a user, service account, or directory group.",
                 "properties": {
                     "role_id": {
@@ -44042,11 +45287,11 @@
                         "description": "ID of the team to assign a team role in. Omit for an organization role.",
                         "title": "Team Id"
                     },
-                    "resources": {
+                    "resource_sets": {
                         "anyOf": [
                             {
                                 "items": {
-                                    "$ref": "#/components/schemas/AccessResourceUpdateV1"
+                                    "$ref": "#/components/schemas/AccessResourceSetRequestV1"
                                 },
                                 "minItems": 1,
                                 "type": "array"
@@ -44056,25 +45301,8 @@
                             }
                         ],
                         "default": null,
-                        "description": "Resources the role applies to. Omit for every resource where it applies.",
-                        "title": "Resources"
-                    },
-                    "environments": {
-                        "anyOf": [
-                            {
-                                "items": {
-                                    "type": "string"
-                                },
-                                "minItems": 1,
-                                "type": "array"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Names of the environments the role applies in, such as `production`, for the team's models and chains. An environment needs no environment group, and a name no deployment uses yet applies once one does. Omit for every environment.",
-                        "title": "Environments"
+                        "description": "Sets of resources the role applies to. It applies to what any set matches, and a set matches what every resource in its `all_of` matches. For example, one set for a model in staging and another for a different model in production. An environment name no deployment uses yet applies once one does. Omit for every resource where the role applies.",
+                        "title": "Resource Sets"
                     }
                 },
                 "required": [
@@ -44101,7 +45329,8 @@
                 "type": "object"
             },
             "AccessCheckV1": {
-                "description": "A permission to check: for the organization, in a team, or on a resource.",
+                "additionalProperties": false,
+                "description": "A permission to check: for the organization, in a team, or where a resource set selects.",
                 "properties": {
                     "permission": {
                         "description": "Name of the permission, such as `model.deployment.write`",
@@ -44121,17 +45350,14 @@
                         "description": "ID of a team to check the permission in. To check whether you can create a resource, check its write permission in the team you create it in.",
                         "title": "Team Id"
                     },
-                    "resource": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/AccessResourceUpdateV1"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "A resource to check the permission on. Omit `team_id` and `resource` to check the permission for the organization."
+                    "resource_set": {
+                        "default": [],
+                        "description": "Where to check the permission, as a role assignment's resource set selects it: at most one resource and at most one environment, such as a model in `staging`. With `team_id`, an environment alone checks the team's models and chains there. Omit `team_id` and `resource_set` to check the permission for the organization, and the environment to check it in every environment.",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceRequestV1"
+                        },
+                        "title": "Resource Set",
+                        "type": "array"
                     }
                 },
                 "required": [
@@ -44180,16 +45406,13 @@
                         "description": "ID of the team it was checked in, if any",
                         "title": "Team Id"
                     },
-                    "resource": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/AccessResourceV1"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "description": "The resource it was checked on, if any"
+                    "resource_set": {
+                        "description": "Where it was checked, as the check named it; empty for a team or the organization",
+                        "items": {
+                            "$ref": "#/components/schemas/AccessResourceV1"
+                        },
+                        "title": "Resource Set",
+                        "type": "array"
                     },
                     "allowed": {
                         "description": "Whether you hold the permission there",
@@ -44200,7 +45423,7 @@
                 "required": [
                     "permission",
                     "team_id",
-                    "resource",
+                    "resource_set",
                     "allowed"
                 ],
                 "title": "AccessCheckResultV1",
@@ -47035,6 +48258,19 @@
                         "description": "Name of the team secret holding the provider API key.",
                         "title": "Secret Name",
                         "type": "string"
+                    },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "OpenAI region code for regional inference. Null or `all` denotes global inference.",
+                        "title": "Region"
                     }
                 },
                 "required": [
@@ -47416,6 +48652,22 @@
                         "minLength": 1,
                         "title": "Secret Name",
                         "type": "string"
+                    },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "OpenAI region code for regional inference, for example `us`. Null or `all` uses global inference.",
+                        "examples": [
+                            "us"
+                        ],
+                        "title": "Region"
                     }
                 },
                 "required": [
