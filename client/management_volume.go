@@ -29,9 +29,9 @@ import (
 // push publishes nothing. What it uploaded is not wasted: the next push finds
 // those objects already stored and skips them.
 //
-// Each call exchanges its own capability token and shares nothing with any
-// other, so this is not currently optimized for many calls against the same
-// volume.
+// Each call gets its own token from the client's [VolumeTokenProvider], which
+// by default exchanges a new one, and shares nothing else with any other, so
+// this is not currently optimized for many calls against the same volume.
 func (c *ManagementClient) PushVolume(ctx context.Context, opts PushVolumeOptions) (*PushVolumeResult, error) {
 	if err := opts.Ref.validate(); err != nil {
 		return nil, err
@@ -55,8 +55,14 @@ func (c *ManagementClient) PushVolume(ctx context.Context, opts PushVolumeOption
 	// than folding the caller's value a second time: one fold, in the
 	// translation, so the namespace the capability token is scoped to and
 	// the one the transfer addresses cannot drift apart.
-	client, _, err := c.volumeClient(
-		push.Namespace, push.Volume, opts.Hosting, volumePushScopes(opts), newVolumeCorrelationID())
+	client, err := c.volumeClient(VolumeTokenOptions{
+		Client:        c,
+		Namespace:     push.Namespace,
+		Volume:        push.Volume,
+		Hosting:       opts.Hosting,
+		Scopes:        volumePushScopes(opts),
+		CorrelationID: newVolumeCorrelationID(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -221,9 +227,10 @@ func volumeStoreDownloader(store VolumeObjectStore) volume.ObjectDownloader {
 // file that merely looks complete. An interrupted download can be run again
 // and picks up where it stopped.
 //
-// Each call exchanges its own capability token and resolves the ref again,
-// sharing nothing with any other call, so this is not currently optimized for
-// many calls against the same volume.
+// Each call gets its own token from the client's [VolumeTokenProvider], which
+// by default exchanges a new one, and resolves the ref again, sharing nothing
+// else with any other call, so this is not currently optimized for many calls
+// against the same volume.
 func (c *ManagementClient) PullVolume(ctx context.Context, opts PullVolumeOptions) (*PullVolumeResult, error) {
 	if err := opts.Ref.validate(); err != nil {
 		return nil, err
@@ -240,9 +247,14 @@ func (c *ManagementClient) PullVolume(ctx context.Context, opts PullVolumeOption
 		return nil, err
 	}
 
-	client, _, err := c.volumeClient(
-		pull.Ref.Namespace, pull.Ref.Volume, opts.Hosting, []string{volumeScopePull},
-		newVolumeCorrelationID())
+	client, err := c.volumeClient(VolumeTokenOptions{
+		Client:        c,
+		Namespace:     pull.Ref.Namespace,
+		Volume:        pull.Ref.Volume,
+		Hosting:       opts.Hosting,
+		Scopes:        []VolumeTokenScope{VolumeTokenScopePull},
+		CorrelationID: newVolumeCorrelationID(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -340,9 +352,10 @@ func volumePullOptions(o PullVolumeOptions) transfer.PullOptions {
 // [FetchVolumeManifestOptions.EntryFilter] narrowing to one subtree of a large
 // volume holds only that subtree.
 //
-// Each call exchanges its own capability token and resolves the ref again,
-// sharing nothing with any other call, so this is not currently optimized for
-// many calls against the same volume.
+// Each call gets its own token from the client's [VolumeTokenProvider], which
+// by default exchanges a new one, and resolves the ref again, sharing nothing
+// else with any other call, so this is not currently optimized for many calls
+// against the same volume.
 func (c *ManagementClient) FetchVolumeManifest(
 	ctx context.Context, opts FetchVolumeManifestOptions,
 ) (*VolumeManifest, error) {
@@ -354,9 +367,14 @@ func (c *ManagementClient) FetchVolumeManifest(
 		return nil, err
 	}
 
-	client, _, err := c.volumeClient(
-		fetch.Ref.Namespace, fetch.Ref.Volume, opts.Hosting, []string{volumeScopePull},
-		newVolumeCorrelationID())
+	client, err := c.volumeClient(VolumeTokenOptions{
+		Client:        c,
+		Namespace:     fetch.Ref.Namespace,
+		Volume:        fetch.Ref.Volume,
+		Hosting:       opts.Hosting,
+		Scopes:        []VolumeTokenScope{VolumeTokenScopePull},
+		CorrelationID: newVolumeCorrelationID(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -445,32 +463,19 @@ func volumeEntryFilter(
 //
 // The token is narrowed to the one volume the transfer addresses and carries
 // only the scopes asked for, so credentials are not reusable across volumes.
-func (c *ManagementClient) volumeClient(
-	namespace string,
-	volume string,
-	hosting VolumeHosting,
-	scopes []string,
-	correlationID string,
-) (*bdn.Client, *volumeTokenSource, error) {
-	// Translated before any request, so an unknown hosting fails the operation
-	// rather than reaching the exchange.
-	apiHosting, err := hosting.apiHosting()
-	if err != nil {
-		return nil, nil, err
+func (c *ManagementClient) volumeClient(opts VolumeTokenOptions) (*bdn.Client, error) {
+	// Checked before any request, so an unknown hosting fails the operation
+	// rather than reaching the exchange or a caller's provider.
+	if _, err := opts.Hosting.apiHosting(); err != nil {
+		return nil, err
 	}
 	// One HTTP client, the management client's own: the per-operation
 	// override is gone — a program that needs a different transport
 	// configures it once, where every other call already gets it.
-	httpClient := c.api.HTTPClient
-	tokens := c.volumeTokenSource(namespace, volume, apiHosting, scopes, correlationID)
-	client, err := bdn.New(bdn.Options{
-		HTTPClient: httpClient,
-		Tokens:     tokens.tokenSource(),
+	return bdn.New(bdn.Options{
+		HTTPClient: c.api.HTTPClient,
+		Tokens:     c.volumeTokenSource(opts).tokenSource(),
 	})
-	if err != nil {
-		return nil, nil, err
-	}
-	return client, tokens, nil
 }
 
 // volumePushScopes is what a push asks for, and asks for nothing beyond it.
@@ -488,26 +493,16 @@ func (c *ManagementClient) volumeClient(
 // TAG is asked for only when tags are actually being applied, since applying
 // one at commit is gated like setting a tag directly. Moving head needs no
 // scope of its own beyond push.
-func volumePushScopes(opts PushVolumeOptions) []string {
-	scopes := []string{volumeScopePush}
+func volumePushScopes(opts PushVolumeOptions) []VolumeTokenScope {
+	scopes := []VolumeTokenScope{VolumeTokenScopePush}
 	if len(opts.Tags) > 0 {
-		scopes = append(scopes, volumeScopeTag)
+		scopes = append(scopes, VolumeTokenScopeTag)
 	}
 	if opts.Store != nil {
-		scopes = append(scopes, volumeScopePull)
+		scopes = append(scopes, VolumeTokenScopePull)
 	}
 	return scopes
 }
-
-// Scopes a capability token can carry. A token is granted a set of these for
-// a set of namespaces. The exchange refuses a scope it will not grant rather
-// than returning a smaller set, so the response's scope list is the request
-// echoed back, never a narrowing.
-const (
-	volumeScopePull = "PULL"
-	volumeScopePush = "PUSH"
-	volumeScopeTag  = "TAG"
-)
 
 // ErrMalformedVolumeEndpoint reports a token-exchange response whose volume
 // endpoint is present but unusable — an empty string where a URL belongs. It
@@ -531,40 +526,139 @@ var ErrNoVolumeAPI = errors.New("this environment does not expose a volume API")
 // at once and has to recover.
 const tokenRefreshMargin = 2 * time.Minute
 
-// tokenExchangeTimeout bounds one token exchange. The exchange runs while
-// the token source's mutex is held — every other operation on the transfer
-// queues behind it — so a hung network call must not be allowed to hold the
-// lock until the caller's own deadline, which a long push may not have set
-// at all. Ten seconds is generous for one small HTTPS POST and still frees
-// the mutex promptly when the management API is unreachable.
+// tokenExchangeTimeout bounds one call to the token provider. The call runs
+// while the token source's mutex is held — every other operation on the
+// transfer queues behind it — so a hung provider must not be allowed to hold
+// the lock until the caller's own deadline, which a long push may not have set
+// at all. The bound covers everything the provider does: a caching provider
+// may read its cache, exchange, and write back within it. Ten seconds is
+// generous for that and still frees the mutex promptly when the management API
+// is unreachable.
 const tokenExchangeTimeout = 10 * time.Second
 
-// volumeToken is one exchanged capability token and what the service granted
-// with it.
-type volumeToken struct {
-	token string
+// VolumeTokenScope is a capability a volume token can carry.
+//
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so this may change or be removed in any
+// version.
+type VolumeTokenScope string
 
-	// endpoint is the base URL for the volume service. The service returns it
-	// as null in an environment that does not expose one.
-	endpoint string
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so these may change or be removed in any
+// version.
+const (
+	// VolumeTokenScopePull reads volumes.
+	VolumeTokenScopePull VolumeTokenScope = "PULL"
+	// VolumeTokenScopePush publishes new versions of volumes.
+	VolumeTokenScopePush VolumeTokenScope = "PUSH"
+	// VolumeTokenScopeTag sets tags on volume versions.
+	VolumeTokenScopeTag VolumeTokenScope = "TAG"
+)
 
-	// expiresAt is when the token stops working. Non-renewable, so the only
-	// response to it approaching is to exchange another.
-	expiresAt time.Time
-
-	// scopes and namespaces are what the service reported alongside the token,
-	// kept for diagnostics. Nothing is decided from scopes: the response
-	// describes them as the capabilities granted, but the exchange refuses a
-	// scope it will not grant rather than returning a smaller set, so the list
-	// is the request echoed back. A field that cannot differ from what was
-	// sent carries no information, and if it ever began to differ, believing
-	// it would mean claiming a capability the minted token does not hold.
-	scopes     []string
-	namespaces []string
+// VolumeTokenProvider supplies the tokens volume pushes, pulls, and manifest
+// fetches send to the volume API. Set it with
+// [ManagementClientOptions.VolumeTokenProvider].
+//
+// Each operation asks for a token once and reuses it for the whole operation.
+// It asks again only when the token is within two minutes of expiring, or with
+// [VolumeTokenOptions.RefusedToken] set when the volume API refused it.
+//
+// Each call runs under a 10 second deadline, and the operation's other
+// requests wait for it to return. A provider that reads a cache, exchanges,
+// and writes back must finish all of it within that bound.
+//
+// A provider that caches tokens may return any token minted with the same
+// credentials against the same Baseten environment as
+// [VolumeTokenOptions.Client], for the same namespace, volume, and hosting,
+// that carries at least the requested scopes. A token minted with other
+// credentials can belong to another organization, whose volume of the same
+// name the operation would then address. On a miss a caching provider can
+// pass the options to [DefaultVolumeTokenProvider].
+//
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so this may change or be removed in any
+// version.
+type VolumeTokenProvider interface {
+	VolumeToken(ctx context.Context, opts VolumeTokenOptions) (VolumeToken, error)
 }
 
-// volumeTokenSource exchanges the API key for a capability token and holds on
-// to it until it nears expiry or something rejects it.
+// VolumeTokenOptions is what a [VolumeTokenProvider] is told about the token it
+// is asked for.
+//
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so this may change or be removed in any
+// version.
+type VolumeTokenOptions struct {
+	// Client is the management client running the operation.
+	// [DefaultVolumeTokenProvider] exchanges its credentials for the token.
+	Client *ManagementClient
+
+	// Namespace is the namespace the token must cover, in lowercase.
+	Namespace string
+
+	// Volume is the volume the token must cover, in lowercase.
+	Volume string
+
+	// Hosting is the hosting the operation was given. Empty lets the service
+	// pick your organization's only hosting.
+	Hosting VolumeHosting
+
+	// Scopes are the capabilities the operation needs. A token carrying more
+	// also works.
+	Scopes []VolumeTokenScope
+
+	// RefusedToken is a token the volume API refused before its stated
+	// expiry. Providers that cache tokens must not return it again.
+	RefusedToken string
+
+	// CorrelationID identifies the operation in Baseten's logs. A provider
+	// that exchanges a new token sends it with the exchange.
+	CorrelationID string
+}
+
+// VolumeToken is a token for the volume API.
+//
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so this may change or be removed in any
+// version.
+type VolumeToken struct {
+	// Token is sent as "Authorization: Bearer <Token>" to the volume API.
+	Token string
+
+	// Endpoint is the base URL of the volume API the token is for.
+	Endpoint string
+
+	// ExpiresAt is when the token stops working. Zero means no stated expiry.
+	ExpiresAt time.Time
+}
+
+// DefaultVolumeTokenProvider returns the provider volume operations use when
+// [ManagementClientOptions.VolumeTokenProvider] is nil. It exchanges the
+// credentials of [VolumeTokenOptions.Client] for a new token on every call and
+// caches nothing. It ignores the client's configured provider, so a caching
+// provider can call it on a miss.
+//
+// Unstable: volume token exchange may be replaced by the volume API accepting
+// Baseten access tokens directly, so this may change or be removed in any
+// version.
+func DefaultVolumeTokenProvider() VolumeTokenProvider {
+	return defaultVolumeTokenProvider{}
+}
+
+type defaultVolumeTokenProvider struct{}
+
+func (defaultVolumeTokenProvider) VolumeToken(
+	ctx context.Context, opts VolumeTokenOptions,
+) (VolumeToken, error) {
+	if opts.Client == nil {
+		return VolumeToken{}, errors.New("exchange volume token: no management client")
+	}
+	return opts.Client.exchangeVolumeToken(ctx, opts)
+}
+
+// volumeTokenSource gets a capability token from the client's token provider
+// and holds on to it for one operation, until it nears expiry or something
+// rejects it.
 //
 // Tokens are short-lived and cannot be renewed, so a transfer long enough to
 // outlive one has to exchange again rather than fail. There are two ways that
@@ -580,34 +674,26 @@ type volumeToken struct {
 // collapse is not only an efficiency: the exchange endpoint is rate limited
 // per API key, and a transfer's worth of simultaneous exchanges would spend
 // that budget on a single expiry.
-func (c *ManagementClient) volumeTokenSource(
-	namespace string,
-	volume string,
-	hosting managementapi.VolumeHosting,
-	scopes []string,
-	correlationID string,
-) *volumeTokenSource {
+func (c *ManagementClient) volumeTokenSource(opts VolumeTokenOptions) *volumeTokenSource {
+	provider := c.volumeTokenProvider
+	if provider == nil {
+		provider = DefaultVolumeTokenProvider()
+	}
 	return &volumeTokenSource{
-		client:        c,
-		namespace:     namespace,
-		volume:        volume,
-		hosting:       hosting,
-		scopes:        scopes,
-		correlationID: correlationID,
-		proactive:     true,
+		provider:  provider,
+		opts:      opts,
+		proactive: true,
 	}
 }
 
 type volumeTokenSource struct {
-	client        *ManagementClient
-	namespace     string
-	volume        string
-	hosting       managementapi.VolumeHosting
-	scopes        []string
-	correlationID string
+	provider VolumeTokenProvider
+	// opts is what every request to the provider carries, apart from the
+	// refused token.
+	opts VolumeTokenOptions
 
 	mu      sync.Mutex
-	current *volumeToken
+	current *VolumeToken
 
 	// proactive goes false once a replacement arrives already inside the
 	// refresh margin. A freshly minted token that is already near expiry is
@@ -628,7 +714,7 @@ type volumeTokenSource struct {
 // get returns a usable token, exchanging one when there is none, when the one
 // held is near expiry, or when the caller reports that the one it used was
 // refused.
-func (s *volumeTokenSource) get(ctx context.Context, rejected string) (*volumeToken, error) {
+func (s *volumeTokenSource) get(ctx context.Context, rejected string) (*VolumeToken, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -636,36 +722,40 @@ func (s *volumeTokenSource) get(ctx context.Context, rejected string) (*volumeTo
 	// opposed to acquiring the first one. Only a replacement can show that
 	// refreshing is not helping: a first token that happens to arrive near
 	// expiry says nothing about what a fresh one would look like.
-	replacing := s.current != nil && s.proactive && s.current.nearExpiry()
+	replacing := s.current != nil && s.proactive && volumeTokenNearExpiry(*s.current)
 
-	if s.current != nil && s.current.token != rejected && !replacing {
+	if s.current != nil && s.current.Token != rejected && !replacing {
 		return s.current, nil
 	}
 	// Bounded because the mutex is held across this call; see
 	// tokenExchangeTimeout.
 	exchangeCtx, cancel := context.WithTimeout(ctx, tokenExchangeTimeout)
 	defer cancel()
-	exchanged, err := s.client.exchangeVolumeToken(
-		exchangeCtx, s.namespace, s.volume, s.hosting, s.scopes, s.correlationID)
+	opts := s.opts
+	opts.RefusedToken = rejected
+	token, err := s.provider.VolumeToken(exchangeCtx, opts)
 	if err != nil {
 		return nil, err
 	}
-	s.current = exchanged
+	if token.Token == "" || token.Endpoint == "" {
+		return nil, errors.New("volume token provider returned a token without a value or endpoint")
+	}
+	s.current = &token
 
 	// A replacement already inside the margin bought nothing, and asking again
 	// on the next attempt would mean an exchange per attempt for the rest of
 	// the transfer.
-	if replacing && exchanged.nearExpiry() {
+	if replacing && volumeTokenNearExpiry(token) {
 		s.proactive = false
 	}
 	return s.current, nil
 }
 
-// nearExpiry reports whether the token is close enough to expiring that a
-// transfer should not start another request with it. A token with no stated
-// expiry never is.
-func (t *volumeToken) nearExpiry() bool {
-	return !t.expiresAt.IsZero() && time.Until(t.expiresAt) < tokenRefreshMargin
+// volumeTokenNearExpiry reports whether the token is close enough to expiring
+// that a transfer should not start another request with it. A token with no
+// stated expiry never is.
+func volumeTokenNearExpiry(t VolumeToken) bool {
+	return !t.ExpiresAt.IsZero() && time.Until(t.ExpiresAt) < tokenRefreshMargin
 }
 
 // tokenSource adapts the source to what the protocol client asks for.
@@ -675,16 +765,8 @@ func (s *volumeTokenSource) tokenSource() bdn.TokenSource {
 		if err != nil {
 			return "", "", err
 		}
-		return token.token, token.endpoint, nil
+		return token.Token, token.Endpoint, nil
 	}
-}
-
-// granted returns the token currently held, for a caller that needs to know
-// what the service actually authorized. Nil before the first exchange.
-func (s *volumeTokenSource) granted() *volumeToken {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.current
 }
 
 // exchangeVolumeToken trades the API key for a capability token over a
@@ -694,58 +776,51 @@ func (s *volumeTokenSource) granted() *volumeToken {
 // every other management call.
 func (c *ManagementClient) exchangeVolumeToken(
 	ctx context.Context,
-	namespace string,
-	volume string,
-	hosting managementapi.VolumeHosting,
-	scopes []string,
-	correlationID string,
-) (*volumeToken, error) {
-	req := managementapi.CreateVolumeTokenRequest{
-		Scopes:     make([]managementapi.VolumeTokenScope, 0, len(scopes)),
-		Namespaces: []string{namespace},
-		Volumes:    []string{volume},
+	opts VolumeTokenOptions,
+) (VolumeToken, error) {
+	hosting, err := opts.Hosting.apiHosting()
+	if err != nil {
+		return VolumeToken{}, err
 	}
-	for _, scope := range scopes {
+	req := managementapi.CreateVolumeTokenRequest{
+		Scopes:     make([]managementapi.VolumeTokenScope, 0, len(opts.Scopes)),
+		Namespaces: []string{opts.Namespace},
+		Volumes:    []string{opts.Volume},
+	}
+	for _, scope := range opts.Scopes {
 		req.Scopes = append(req.Scopes, managementapi.VolumeTokenScope(scope))
 	}
 	if hosting != "" {
 		req.Hosting = &hosting
 	}
-	if correlationID != "" {
-		req.CorrelationId = &correlationID
+	if opts.CorrelationID != "" {
+		req.CorrelationId = &opts.CorrelationID
 	}
 
 	decoded, err := c.api.PostVolumesToken(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("exchange volume token: %w", err)
+		return VolumeToken{}, fmt.Errorf("exchange volume token: %w", err)
 	}
 	if decoded.Token == "" {
-		return nil, errors.New("exchange volume token: the response carried no token")
+		return VolumeToken{}, errors.New("exchange volume token: the response carried no token")
 	}
 	if decoded.BdnEndpoint == nil {
 		// Distinguished from a malformed response on purpose: null means the
 		// deployment is not serving volumes yet, which the caller can do
 		// nothing about and should not see as a transport failure later.
-		return nil, fmt.Errorf("exchange volume token: %w", ErrNoVolumeAPI)
+		return VolumeToken{}, fmt.Errorf("exchange volume token: %w", ErrNoVolumeAPI)
 	}
 	if *decoded.BdnEndpoint == "" {
 		// An empty string is not the deployment saying "no volumes" — null
 		// says that — it is a response this client cannot use, and calling it
 		// a missing capability would send an operator hunting deployment
 		// configuration for what is actually a service bug.
-		return nil, fmt.Errorf("exchange volume token: %w", ErrMalformedVolumeEndpoint)
+		return VolumeToken{}, fmt.Errorf("exchange volume token: %w", ErrMalformedVolumeEndpoint)
 	}
-
-	granted := make([]string, 0, len(decoded.Scopes))
-	for _, scope := range decoded.Scopes {
-		granted = append(granted, string(scope))
-	}
-	return &volumeToken{
-		token:      decoded.Token,
-		endpoint:   *decoded.BdnEndpoint,
-		expiresAt:  decoded.ExpiresAt,
-		scopes:     granted,
-		namespaces: decoded.Namespaces,
+	return VolumeToken{
+		Token:     decoded.Token,
+		Endpoint:  *decoded.BdnEndpoint,
+		ExpiresAt: decoded.ExpiresAt,
 	}, nil
 }
 
