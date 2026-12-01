@@ -88,7 +88,7 @@ type DriveCreateOptions struct {
 
 // Create creates a drive.
 func (c *DriveClient) Create(ctx context.Context, opts DriveCreateOptions) (*DriveInfo, error) {
-	drive, err := c.api.CreateDrive(ctx, managementapi.CreateDriveParams{TeamId: optional(opts.TeamID)}, managementapi.CreateSandboxDriveRequest{
+	drive, err := c.api.CreateDrive(ctx, managementapi.CreateDriveParams{TeamId: optional(opts.TeamID)}, managementapi.CreateDriveRequest{
 		Name:   optional(opts.Name),
 		Region: optional(opts.Region),
 		Labels: driveLabelsToAPI(opts.Labels),
@@ -151,9 +151,9 @@ func (c *DriveClient) List(ctx context.Context, opts DriveListOptions) iter.Seq2
 			Limit:  optional(opts.PageSize),
 		}
 		if opts.Statuses != nil {
-			statuses := make([]managementapi.SandboxDriveStatus, 0, len(opts.Statuses))
+			statuses := make([]managementapi.DriveStatus, 0, len(opts.Statuses))
 			for _, status := range opts.Statuses {
-				statuses = append(statuses, managementapi.SandboxDriveStatus(status))
+				statuses = append(statuses, managementapi.DriveStatus(status))
 			}
 			params.Status = &statuses
 		}
@@ -205,7 +205,7 @@ func (c *DriveClient) Update(ctx context.Context, opts DriveUpdateOptions) (*Dri
 	if opts.Name == "" {
 		return nil, errors.New("Name is required")
 	}
-	drive, err := c.api.UpdateDrive(ctx, opts.Name, managementapi.UpdateDriveParams{TeamId: optional(opts.TeamID)}, managementapi.UpdateSandboxDriveRequest{
+	drive, err := c.api.UpdateDrive(ctx, opts.Name, managementapi.UpdateDriveParams{TeamId: optional(opts.TeamID)}, managementapi.UpdateDriveRequest{
 		Labels: driveLabelsToAPI(opts.Labels),
 	})
 	if err != nil {
@@ -250,7 +250,7 @@ func newDriveClient(management *managementapi.Client) *DriveClient {
 	}}
 }
 
-func driveInfoFromAPI(drive *managementapi.SandboxDrive) DriveInfo {
+func driveInfoFromAPI(drive *managementapi.Drive) DriveInfo {
 	return DriveInfo{
 		Name:      deref(drive.Name),
 		Region:    drive.Region,

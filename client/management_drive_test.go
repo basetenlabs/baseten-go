@@ -268,6 +268,6 @@ func TestDriveInfoParity(t *testing.T) {
 		return names
 	}
 	require.Equal(t,
-		strings.Join(fieldNames(managementapi.SandboxDrive{}), ","),
+		strings.Join(fieldNames(managementapi.Drive{}), ","),
 		strings.Join(fieldNames(DriveInfo{}), ","))
 }

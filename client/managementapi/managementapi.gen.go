@@ -1008,6 +1008,30 @@ func (e DockerAuthType) Valid() bool {
 	}
 }
 
+// Defines values for DriveStatus.
+const (
+	DriveStatus_DELETING  DriveStatus = "DELETING"
+	DriveStatus_DEPLOYED  DriveStatus = "DEPLOYED"
+	DriveStatus_DEPLOYING DriveStatus = "DEPLOYING"
+	DriveStatus_FAILED    DriveStatus = "FAILED"
+)
+
+// Valid indicates whether the value is a known member of the DriveStatus enum.
+func (e DriveStatus) Valid() bool {
+	switch e {
+	case DriveStatus_DELETING:
+		return true
+	case DriveStatus_DEPLOYED:
+		return true
+	case DriveStatus_DEPLOYING:
+		return true
+	case DriveStatus_FAILED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GatewayEndpointProvider.
 const (
 	GatewayEndpointProvider_ANTHROPIC         GatewayEndpointProvider = "ANTHROPIC"
@@ -1875,30 +1899,6 @@ const (
 func (e SandboxDateExpirationPolicyType) Valid() bool {
 	switch e {
 	case SandboxDateExpirationPolicyType_DATE:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for SandboxDriveStatus.
-const (
-	SandboxDriveStatus_DELETING  SandboxDriveStatus = "DELETING"
-	SandboxDriveStatus_DEPLOYED  SandboxDriveStatus = "DEPLOYED"
-	SandboxDriveStatus_DEPLOYING SandboxDriveStatus = "DEPLOYING"
-	SandboxDriveStatus_FAILED    SandboxDriveStatus = "FAILED"
-)
-
-// Valid indicates whether the value is a known member of the SandboxDriveStatus enum.
-func (e SandboxDriveStatus) Valid() bool {
-	switch e {
-	case SandboxDriveStatus_DELETING:
-		return true
-	case SandboxDriveStatus_DEPLOYED:
-		return true
-	case SandboxDriveStatus_DEPLOYING:
-		return true
-	case SandboxDriveStatus_FAILED:
 		return true
 	default:
 		return false
@@ -4898,6 +4898,18 @@ type CreateDeploymentPatchResponse struct {
 	PatchPoint DeploymentPatchPointWithHash `json:"patch_point"`
 }
 
+// CreateDriveRequest Drive to create. Every field is optional.
+type CreateDriveRequest struct {
+	// Labels Key-value pairs for organizing and filtering resources. Labels can be used to categorize resources by environment, project, team, or any custom taxonomy.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Name Drive name, unique in the team. Generated when omitted.
+	Name *string `json:"name,omitempty"`
+
+	// Region Region of the drive. Defaults to the default sandbox region.
+	Region *string `json:"region,omitempty"`
+}
+
 // CreateEndpointRequest defines model for CreateEndpointRequest.
 type CreateEndpointRequest struct {
 	Region *SharedEndpointRegion `json:"region,omitempty"`
@@ -5347,18 +5359,6 @@ type CreatePredefinedIdentityProviderConfig struct {
 
 	// Kind An identity provider Baseten supports.
 	Kind PredefinedIdentityProviderKind `json:"kind"`
-}
-
-// CreateSandboxDriveRequest Drive to create. Every field is optional.
-type CreateSandboxDriveRequest struct {
-	// Labels Key-value pairs for organizing and filtering resources. Labels can be used to categorize resources by environment, project, team, or any custom taxonomy.
-	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
-
-	// Name Drive name, unique in the team. Generated when omitted.
-	Name *string `json:"name,omitempty"`
-
-	// Region Region of the drive. Defaults to the default sandbox region.
-	Region *string `json:"region,omitempty"`
 }
 
 // CreateSandboxPreviewRequest defines model for CreateSandboxPreviewRequest.
@@ -6519,6 +6519,33 @@ type DownloadTrainingJobResponse struct {
 	// ArtifactPresignedUrls Presigned URLs for the job's uploaded artifacts.
 	ArtifactPresignedUrls []string `json:"artifact_presigned_urls"`
 }
+
+// Drive Drive.
+type Drive struct {
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// CreatedBy User or service account that created the drive.
+	CreatedBy *string `json:"created_by,omitempty"`
+
+	// Labels Labels.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Name Drive name, used in drive_name path parameters.
+	Name *string `json:"name,omitempty"`
+
+	// Region Region of the drive.
+	Region string `json:"region"`
+
+	// Status Drive status, always uppercase.
+	Status    DriveStatus `json:"status"`
+	UpdatedAt *time.Time  `json:"updated_at,omitempty"`
+
+	// UpdatedBy User or service account that last updated the drive.
+	UpdatedBy *string `json:"updated_by,omitempty"`
+}
+
+// DriveStatus Drive status, always uppercase.
+type DriveStatus string
 
 // EffectiveAccess The roles a user or service account holds, and the permissions they grant it.
 type EffectiveAccess struct {
@@ -8371,6 +8398,15 @@ type ListAuditLogsResponse struct {
 	Pagination PaginationResponse `json:"pagination"`
 }
 
+// ListDrivesResponse One page of drives.
+type ListDrivesResponse struct {
+	// Items Resources on this page.
+	Items []Drive `json:"items"`
+
+	// Pagination Cursor pagination information. The cursor is present only when another page is available.
+	Pagination SandboxApiPagination `json:"pagination"`
+}
+
 // ListLoopsCheckpointsResponse Checkpoints matching the query filter.
 type ListLoopsCheckpointsResponse struct {
 	// Checkpoints Matching checkpoints.
@@ -8400,15 +8436,6 @@ type ListLoopsRunsResponse struct {
 type ListLoopsSamplersResponse struct {
 	// Samplers List of samplers.
 	Samplers []LoopsSampler `json:"samplers"`
-}
-
-// ListSandboxDrivesResponse One page of drives.
-type ListSandboxDrivesResponse struct {
-	// Items Resources on this page.
-	Items []SandboxDrive `json:"items"`
-
-	// Pagination Cursor pagination information. The cursor is present only when another page is available.
-	Pagination SandboxApiPagination `json:"pagination"`
 }
 
 // ListSandboxImageTagsResponse One page of image tags.
@@ -10335,33 +10362,6 @@ type SandboxDateExpirationPolicyAction string
 // SandboxDateExpirationPolicyType defines model for SandboxDateExpirationPolicy.Type.
 type SandboxDateExpirationPolicyType string
 
-// SandboxDrive Drive.
-type SandboxDrive struct {
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// CreatedBy User or service account that created the drive.
-	CreatedBy *string `json:"created_by,omitempty"`
-
-	// Labels Labels.
-	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
-
-	// Name Drive name, used in drive_name path parameters.
-	Name *string `json:"name,omitempty"`
-
-	// Region Region of the drive.
-	Region string `json:"region"`
-
-	// Status Drive status, always uppercase.
-	Status    SandboxDriveStatus `json:"status"`
-	UpdatedAt *time.Time         `json:"updated_at,omitempty"`
-
-	// UpdatedBy User or service account that last updated the drive.
-	UpdatedBy *string `json:"updated_by,omitempty"`
-}
-
-// SandboxDriveStatus Drive status, always uppercase.
-type SandboxDriveStatus string
-
 // SandboxDuration Duration using seconds, minutes, hours, or composite durations such as 1h30m. Whole days and weeks are also supported, for example 7d or 2w, where d is 24h and w is 7 × 24h. Days and weeks cannot be combined with other units, so 1d12h is rejected; use 36h instead. Values are returned exactly as sent, without normalization.
 type SandboxDuration = string
 
@@ -12003,6 +12003,12 @@ type UpdateDeploymentRequest struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// UpdateDriveRequest Drive fields to change. name and region cannot be changed.
+type UpdateDriveRequest struct {
+	// Labels Labels replacing all current labels, not merged with them.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+}
+
 // UpdateEndpointRequest PATCH body. Replaces the endpoint's full target list. The slug is immutable
 // after creation; to change it, create a new endpoint and delete this one.
 type UpdateEndpointRequest struct {
@@ -12286,12 +12292,6 @@ type UpdateRollingDeployConfig struct {
 
 	// StabilizationTimeSeconds The stabilization time in seconds for rolling deploys.
 	StabilizationTimeSeconds *int `json:"stabilization_time_seconds,omitempty"`
-}
-
-// UpdateSandboxDriveRequest Drive fields to change. name and region cannot be changed.
-type UpdateSandboxDriveRequest struct {
-	// Labels Labels replacing all current labels, not merged with them.
-	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
 }
 
 // UpdateSandboxPreviewRequest defines model for UpdateSandboxPreviewRequest.
@@ -13382,7 +13382,7 @@ type ListDrivesParams struct {
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
 	// Status Drive statuses. Repeat the query parameter for each status, for example status=DEPLOYED&status=FAILED. Unknown values are rejected.
-	Status *[]SandboxDriveStatus `form:"status,omitempty" json:"status,omitempty"`
+	Status *[]DriveStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // CreateDriveParams defines parameters for CreateDrive.
@@ -14505,10 +14505,10 @@ type PostV1ChainsChainIdEnvironmentsEnvNameChainletSettingsInstanceTypesUpdateJS
 type PostV1ChainsChainIdEnvironmentsEnvNamePromoteJSONRequestBody = PromoteToChainEnvironmentRequest
 
 // CreateDriveJSONRequestBody defines body for CreateDrive for application/json ContentType.
-type CreateDriveJSONRequestBody = CreateSandboxDriveRequest
+type CreateDriveJSONRequestBody = CreateDriveRequest
 
 // UpdateDriveJSONRequestBody defines body for UpdateDrive for application/json ContentType.
-type UpdateDriveJSONRequestBody = UpdateSandboxDriveRequest
+type UpdateDriveJSONRequestBody = UpdateDriveRequest
 
 // PatchV1EnvironmentGroupsEnvNameJSONRequestBody defines body for PatchV1EnvironmentGroupsEnvName for application/json ContentType.
 type PatchV1EnvironmentGroupsEnvNameJSONRequestBody = UpdateEnvironmentGroupRequest

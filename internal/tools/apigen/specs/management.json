@@ -15947,7 +15947,7 @@
                             "type": "array",
                             "minItems": 1,
                             "items": {
-                                "$ref": "#/components/schemas/SandboxDriveStatusV1"
+                                "$ref": "#/components/schemas/DriveStatusV1"
                             }
                         }
                     }
@@ -15964,11 +15964,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListSandboxDrivesResponseV1"
+                                    "$ref": "#/components/schemas/ListDrivesResponseV1"
                                 },
                                 "examples": {
                                     "page": {
-                                        "$ref": "#/components/examples/SandboxDrivesPage"
+                                        "$ref": "#/components/examples/DrivesPage"
                                     }
                                 }
                             }
@@ -16012,11 +16012,11 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/CreateSandboxDriveRequestV1"
+                                "$ref": "#/components/schemas/CreateDriveRequestV1"
                             },
                             "examples": {
                                 "complete": {
-                                    "$ref": "#/components/examples/CreateSandboxDrive"
+                                    "$ref": "#/components/examples/CreateDrive"
                                 }
                             }
                         }
@@ -16028,11 +16028,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SandboxDriveV1"
+                                    "$ref": "#/components/schemas/DriveV1"
                                 },
                                 "examples": {
                                     "complete": {
-                                        "$ref": "#/components/examples/SandboxDriveReady"
+                                        "$ref": "#/components/examples/DriveReady"
                                     }
                                 }
                             }
@@ -16087,11 +16087,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SandboxDriveV1"
+                                    "$ref": "#/components/schemas/DriveV1"
                                 },
                                 "examples": {
                                     "complete": {
-                                        "$ref": "#/components/examples/SandboxDriveReady"
+                                        "$ref": "#/components/examples/DriveReady"
                                     }
                                 }
                             }
@@ -16135,11 +16135,11 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/UpdateSandboxDriveRequestV1"
+                                "$ref": "#/components/schemas/UpdateDriveRequestV1"
                             },
                             "examples": {
                                 "complete": {
-                                    "$ref": "#/components/examples/UpdateSandboxDrive"
+                                    "$ref": "#/components/examples/UpdateDrive"
                                 }
                             }
                         }
@@ -16151,11 +16151,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SandboxDriveV1"
+                                    "$ref": "#/components/schemas/DriveV1"
                                 },
                                 "examples": {
                                     "complete": {
-                                        "$ref": "#/components/examples/SandboxDriveReady"
+                                        "$ref": "#/components/examples/DriveReady"
                                     }
                                 }
                             }
@@ -16203,11 +16203,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SandboxDriveV1"
+                                    "$ref": "#/components/schemas/DriveV1"
                                 },
                                 "examples": {
                                     "complete": {
-                                        "$ref": "#/components/examples/SandboxDriveDeleting"
+                                        "$ref": "#/components/examples/DriveDeleting"
                                     }
                                 }
                             }
@@ -52693,7 +52693,7 @@
                     "pagination"
                 ]
             },
-            "SandboxDriveStatusV1": {
+            "DriveStatusV1": {
                 "type": "string",
                 "description": "Drive status, always uppercase.",
                 "enum": [
@@ -52704,7 +52704,7 @@
                 ],
                 "example": "DEPLOYED"
             },
-            "CreateSandboxDriveRequestV1": {
+            "CreateDriveRequestV1": {
                 "type": "object",
                 "description": "Drive to create. Every field is optional.",
                 "properties": {
@@ -52726,7 +52726,7 @@
                     }
                 }
             },
-            "UpdateSandboxDriveRequestV1": {
+            "UpdateDriveRequestV1": {
                 "type": "object",
                 "description": "Drive fields to change. name and region cannot be changed.",
                 "properties": {
@@ -52741,7 +52741,7 @@
                 },
                 "minProperties": 1
             },
-            "SandboxDriveV1": {
+            "DriveV1": {
                 "type": "object",
                 "description": "Drive.",
                 "properties": {
@@ -52757,7 +52757,7 @@
                         "example": "us-pdx-1"
                     },
                     "status": {
-                        "$ref": "#/components/schemas/SandboxDriveStatusV1"
+                        "$ref": "#/components/schemas/DriveStatusV1"
                     },
                     "labels": {
                         "description": "Labels.",
@@ -52798,7 +52798,7 @@
                     "status"
                 ]
             },
-            "ListSandboxDrivesResponseV1": {
+            "ListDrivesResponseV1": {
                 "type": "object",
                 "description": "One page of drives.",
                 "properties": {
@@ -52806,7 +52806,7 @@
                         "type": "array",
                         "description": "Resources on this page.",
                         "items": {
-                            "$ref": "#/components/schemas/SandboxDriveV1"
+                            "$ref": "#/components/schemas/DriveV1"
                         }
                     },
                     "pagination": {
@@ -54127,7 +54127,7 @@
                     }
                 }
             },
-            "CreateSandboxDrive": {
+            "CreateDrive": {
                 "summary": "Drive with labels",
                 "value": {
                     "name": "shared-data",
@@ -54137,7 +54137,7 @@
                     }
                 }
             },
-            "UpdateSandboxDrive": {
+            "UpdateDrive": {
                 "summary": "Replace labels",
                 "value": {
                     "labels": {
@@ -54146,7 +54146,7 @@
                     }
                 }
             },
-            "SandboxDriveReady": {
+            "DriveReady": {
                 "summary": "Ready drive",
                 "value": {
                     "name": "shared-data",
@@ -54161,7 +54161,7 @@
                     "updated_by": "sandbox-automation"
                 }
             },
-            "SandboxDriveDeleting": {
+            "DriveDeleting": {
                 "summary": "Drive being deleted",
                 "value": {
                     "name": "shared-data",
@@ -54176,7 +54176,7 @@
                     "updated_by": "sandbox-automation"
                 }
             },
-            "SandboxDrivesPage": {
+            "DrivesPage": {
                 "summary": "Last page of drives",
                 "value": {
                     "items": [

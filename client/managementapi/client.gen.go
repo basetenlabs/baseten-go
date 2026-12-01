@@ -59,8 +59,8 @@ func (c *Client) CleanupImages(ctx context.Context, params CleanupImagesParams) 
 }
 
 // CreateDrive: Create a drive
-func (c *Client) CreateDrive(ctx context.Context, params CreateDriveParams, body CreateSandboxDriveRequest) (*SandboxDrive, error) {
-	return doJSON[SandboxDrive](c, ctx, apiRequest{
+func (c *Client) CreateDrive(ctx context.Context, params CreateDriveParams, body CreateDriveRequest) (*Drive, error) {
+	return doJSON[Drive](c, ctx, apiRequest{
 		method:       "POST",
 		pathFmt:      "/v1/drives/instances",
 		pathArgs:     nil,
@@ -201,8 +201,8 @@ func (c *Client) DeleteChainsDeployments(ctx context.Context, chainId string, ch
 }
 
 // DeleteDrive: Delete a drive
-func (c *Client) DeleteDrive(ctx context.Context, driveName string, params DeleteDriveParams) (*SandboxDrive, error) {
-	return doJSON[SandboxDrive](c, ctx, apiRequest{
+func (c *Client) DeleteDrive(ctx context.Context, driveName string, params DeleteDriveParams) (*Drive, error) {
+	return doJSON[Drive](c, ctx, apiRequest{
 		method:       "DELETE",
 		pathFmt:      "/v1/drives/instances/%s",
 		pathArgs:     []any{driveName},
@@ -817,8 +817,8 @@ func (c *Client) GetChainsEnvironmentsEnvName(ctx context.Context, chainId strin
 }
 
 // GetDrive: Get a drive
-func (c *Client) GetDrive(ctx context.Context, driveName string, params GetDriveParams) (*SandboxDrive, error) {
-	return doJSON[SandboxDrive](c, ctx, apiRequest{
+func (c *Client) GetDrive(ctx context.Context, driveName string, params GetDriveParams) (*Drive, error) {
+	return doJSON[Drive](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/drives/instances/%s",
 		pathArgs:     []any{driveName},
@@ -2209,8 +2209,8 @@ func (c *Client) GetVolumesVolumeName(ctx context.Context, volumeNamespace strin
 }
 
 // ListDrives: List drives
-func (c *Client) ListDrives(ctx context.Context, params ListDrivesParams) (*ListSandboxDrivesResponse, error) {
-	return doJSON[ListSandboxDrivesResponse](c, ctx, apiRequest{
+func (c *Client) ListDrives(ctx context.Context, params ListDrivesParams) (*ListDrivesResponse, error) {
+	return doJSON[ListDrivesResponse](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/drives/instances",
 		pathArgs:     nil,
@@ -3745,8 +3745,8 @@ func (c *Client) PutTrainingProjectsJobsCheckpointsTtl(ctx context.Context, trai
 }
 
 // UpdateDrive: Update a drive
-func (c *Client) UpdateDrive(ctx context.Context, driveName string, params UpdateDriveParams, body UpdateSandboxDriveRequest) (*SandboxDrive, error) {
-	return doJSON[SandboxDrive](c, ctx, apiRequest{
+func (c *Client) UpdateDrive(ctx context.Context, driveName string, params UpdateDriveParams, body UpdateDriveRequest) (*Drive, error) {
+	return doJSON[Drive](c, ctx, apiRequest{
 		method:       "PATCH",
 		pathFmt:      "/v1/drives/instances/%s",
 		pathArgs:     []any{driveName},
