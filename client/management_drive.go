@@ -6,7 +6,6 @@ import (
 	"io"
 	"iter"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/basetenlabs/baseten-go/client/managementapi"
@@ -245,7 +244,7 @@ func (c *DriveClient) Delete(ctx context.Context, opts DriveDeleteOptions) (*Dri
 func newDriveClient(management *managementapi.Client) *DriveClient {
 	return &DriveClient{api: &managementapi.Client{
 		BaseURL:    management.BaseURL,
-		HTTPClient: &drivePathRewriteDoer{inner: newDriveTokenDoer(management)},
+		HTTPClient: newDriveTokenDoer(management),
 		Headers:    management.Headers,
 	}}
 }
@@ -380,21 +379,4 @@ func (d *driveTokenDoer) Do(req *http.Request) (*http.Response, error) {
 // it again with a new token is safe even when it has side effects.
 func isDriveTokenRevoked(resp *http.Response) bool {
 	return resp.StatusCode == http.StatusUnauthorized && resp.Header.Get("x-blaxel-error-code") == "TOKEN_REVOKED"
-}
-
-// drivePathRewriteDoer sends drive requests to /v1/sandboxes/drives, the only
-// drive routes served so far.
-//
-// TODO: Remove before merge, once /v1/drives/instances is served.
-type drivePathRewriteDoer struct {
-	inner httpDoer
-}
-
-func (d *drivePathRewriteDoer) Do(req *http.Request) (*http.Response, error) {
-	if rest, ok := strings.CutPrefix(req.URL.Path, "/v1/drives/instances"); ok {
-		req = req.Clone(req.Context())
-		req.URL.Path = "/v1/sandboxes/drives" + rest
-		req.URL.RawPath = ""
-	}
-	return d.inner.Do(req)
 }

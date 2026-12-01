@@ -16,8 +16,7 @@ import (
 	"github.com/basetenlabs/baseten-go/internal/require"
 )
 
-// TODO: Change to /v1/drives/instances when drivePathRewriteDoer is removed.
-const driveRoute = "/v1/sandboxes/drives"
+const driveRoute = "/v1/drives/instances"
 
 const driveRecord = `{"name":"data","region":"us-was-1","status":"DEPLOYED","labels":{"k":"v"},` +
 	`"created_at":"2026-10-01T00:00:00Z","updated_at":"2026-10-02T00:00:00Z","created_by":"me","updated_by":"you"}`
