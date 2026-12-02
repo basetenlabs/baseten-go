@@ -12670,6 +12670,13 @@ type VolumeSync struct {
 	// Error Redacted failure details; null unless the sync failed.
 	Error *VolumeSyncError `json:"error,omitempty"`
 
+	// Hosting Where volumes are stored. The same name under two hostings is two different volumes.
+	//
+	// - ``BASETEN_CLOUD``: Baseten's shared fleet.
+	// - ``SINGLE_TENANT``: your organization's single-tenant workload planes.
+	// - ``SELF_HOSTED``: workload planes in your own cloud account.
+	Hosting VolumeHosting `json:"hosting"`
+
 	// Source Remote source being synced.
 	Source VolumeSync_Source `json:"source"`
 	Status VolumeSyncStatus  `json:"status"`
@@ -14299,6 +14306,9 @@ type GetV1VolumesNamespacesParams struct {
 
 // GetV1VolumesSyncsParams defines parameters for GetV1VolumesSyncs.
 type GetV1VolumesSyncsParams struct {
+	// Hosting Hosting to match; every hosting you can reach when omitted.
+	Hosting *VolumeHosting `form:"hosting,omitempty" json:"hosting,omitempty"`
+
 	// Cursor Opaque cursor returned by a previous page. Omit to fetch the first page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 

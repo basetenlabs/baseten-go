@@ -229,11 +229,28 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'ref': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None, 'cursor': None, 'ref': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Lists volume syncs in the active workspace, newest first. Results may be narrowed by an exact destination ref.",
+                "description": "Lists volume syncs in the active workspace, newest first. Results may be narrowed by an exact destination ref and by hosting. Syncs into a single-tenant or self-hosted hosting are listed only for members of a team in that hosting and organization admins.",
                 "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Hosting to match; every hosting you can reach when omitted.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
                     {
                         "name": "cursor",
                         "in": "query",
@@ -17592,6 +17609,10 @@
                         "$ref": "#/components/schemas/VolumeSyncDestinationV1",
                         "description": "BDN volume being populated."
                     },
+                    "hosting": {
+                        "$ref": "#/components/schemas/VolumeHostingV1",
+                        "description": "Where the destination volume is stored. The same destination ref under two hostings is two different volumes."
+                    },
                     "volume_version_id": {
                         "anyOf": [
                             {
@@ -17682,6 +17703,7 @@
                     "status",
                     "source",
                     "destination",
+                    "hosting",
                     "created_at"
                 ],
                 "title": "VolumeSyncV1",
@@ -17713,6 +17735,18 @@
             "VolumeSyncsRequestV1": {
                 "description": "Filters and pagination for listing volume syncs in the active workspace.",
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Hosting to match; every hosting you can reach when omitted."
+                    },
                     "cursor": {
                         "anyOf": [
                             {
