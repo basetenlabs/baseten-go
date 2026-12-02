@@ -72,7 +72,6 @@ const (
 	AccessResourceType_SANDBOX          AccessResourceType = "SANDBOX"
 	AccessResourceType_SECRET           AccessResourceType = "SECRET"
 	AccessResourceType_SERVICE_ACCOUNT  AccessResourceType = "SERVICE_ACCOUNT"
-	AccessResourceType_TRAINING_JOB     AccessResourceType = "TRAINING_JOB"
 	AccessResourceType_TRAINING_LOOP    AccessResourceType = "TRAINING_LOOP"
 	AccessResourceType_TRAINING_PROJECT AccessResourceType = "TRAINING_PROJECT"
 	AccessResourceType_VOLUME           AccessResourceType = "VOLUME"
@@ -107,8 +106,6 @@ func (e AccessResourceType) Valid() bool {
 	case AccessResourceType_SECRET:
 		return true
 	case AccessResourceType_SERVICE_ACCOUNT:
-		return true
-	case AccessResourceType_TRAINING_JOB:
 		return true
 	case AccessResourceType_TRAINING_LOOP:
 		return true
@@ -279,6 +276,60 @@ func (e AuditLogEventAutoscalingScheduleAction) Valid() bool {
 	case AuditLogEventAutoscalingScheduleAction_UNCHANGED:
 		return true
 	case AuditLogEventAutoscalingScheduleAction_UPDATED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogEventTelemetryExportCreatedExportType.
+const (
+	AuditLogEventTelemetryExportCreatedExportType_logs    AuditLogEventTelemetryExportCreatedExportType = "logs"
+	AuditLogEventTelemetryExportCreatedExportType_metrics AuditLogEventTelemetryExportCreatedExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportCreatedExportType enum.
+func (e AuditLogEventTelemetryExportCreatedExportType) Valid() bool {
+	switch e {
+	case AuditLogEventTelemetryExportCreatedExportType_logs:
+		return true
+	case AuditLogEventTelemetryExportCreatedExportType_metrics:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogEventTelemetryExportDeletedExportType.
+const (
+	AuditLogEventTelemetryExportDeletedExportType_logs    AuditLogEventTelemetryExportDeletedExportType = "logs"
+	AuditLogEventTelemetryExportDeletedExportType_metrics AuditLogEventTelemetryExportDeletedExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportDeletedExportType enum.
+func (e AuditLogEventTelemetryExportDeletedExportType) Valid() bool {
+	switch e {
+	case AuditLogEventTelemetryExportDeletedExportType_logs:
+		return true
+	case AuditLogEventTelemetryExportDeletedExportType_metrics:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogEventTelemetryExportUpdatedExportType.
+const (
+	AuditLogEventTelemetryExportUpdatedExportType_logs    AuditLogEventTelemetryExportUpdatedExportType = "logs"
+	AuditLogEventTelemetryExportUpdatedExportType_metrics AuditLogEventTelemetryExportUpdatedExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportUpdatedExportType enum.
+func (e AuditLogEventTelemetryExportUpdatedExportType) Valid() bool {
+	switch e {
+	case AuditLogEventTelemetryExportUpdatedExportType_logs:
+		return true
+	case AuditLogEventTelemetryExportUpdatedExportType_metrics:
 		return true
 	default:
 		return false
@@ -1002,6 +1053,30 @@ func (e DockerAuthType) Valid() bool {
 	case DockerAuthType_GCP_SERVICE_ACCOUNT_JSON:
 		return true
 	case DockerAuthType_REGISTRY_SECRET:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DriveStatus.
+const (
+	DriveStatus_DELETING  DriveStatus = "DELETING"
+	DriveStatus_DEPLOYED  DriveStatus = "DEPLOYED"
+	DriveStatus_DEPLOYING DriveStatus = "DEPLOYING"
+	DriveStatus_FAILED    DriveStatus = "FAILED"
+)
+
+// Valid indicates whether the value is a known member of the DriveStatus enum.
+func (e DriveStatus) Valid() bool {
+	switch e {
+	case DriveStatus_DELETING:
+		return true
+	case DriveStatus_DEPLOYED:
+		return true
+	case DriveStatus_DEPLOYING:
+		return true
+	case DriveStatus_FAILED:
 		return true
 	default:
 		return false
@@ -3369,6 +3444,9 @@ type AuditLogEventCustomRoleCreated struct {
 
 	// TeamId The only team a team role can be assigned in. Null when any team can use it.
 	TeamId *string `json:"team_id,omitempty"`
+
+	// TeamName Name of the team in `team_id`. Null when `team_id` is null.
+	TeamName *string `json:"team_name,omitempty"`
 }
 
 // AuditLogEventCustomRoleDeleted A custom role was deleted.
@@ -3853,27 +3931,40 @@ type AuditLogEventRoleAssignmentCreated struct {
 	// SubjectId ID of the user or directory group.
 	SubjectId string `json:"subject_id"`
 
+	// SubjectName Email of the user, or name of the service account or directory group, when the role was assigned.
+	SubjectName *string `json:"subject_name,omitempty"`
+
 	// SubjectType Who holds the role: `user` or `directory_group`.
 	SubjectType string `json:"subject_type"`
 
 	// TeamId The team the role applies in. Null for organization roles.
 	TeamId *string `json:"team_id,omitempty"`
+
+	// TeamName Name of the team in `team_id`. Null when `team_id` is null.
+	TeamName *string `json:"team_name,omitempty"`
 }
 
 // AuditLogEventRoleAssignmentDeleted A role assignment was removed.
 type AuditLogEventRoleAssignmentDeleted struct {
-	EventType        string `json:"event_type"`
-	RoleAssignmentId string `json:"role_assignment_id"`
-	RoleId           string `json:"role_id"`
+	EventType        string  `json:"event_type"`
+	RoleAssignmentId string  `json:"role_assignment_id"`
+	RoleId           string  `json:"role_id"`
+	RoleName         *string `json:"role_name,omitempty"`
 
 	// SubjectId ID of the user or directory group.
 	SubjectId string `json:"subject_id"`
+
+	// SubjectName Email of the user, or name of the service account or directory group, when the role was removed.
+	SubjectName *string `json:"subject_name,omitempty"`
 
 	// SubjectType Who held the role: `user` or `directory_group`.
 	SubjectType string `json:"subject_type"`
 
 	// TeamId The team the role applied in. Null for organization roles.
 	TeamId *string `json:"team_id,omitempty"`
+
+	// TeamName Name of the team in `team_id`. Null when `team_id` is null.
+	TeamName *string `json:"team_name,omitempty"`
 }
 
 // AuditLogEventRoleAssignmentResource A resource a role assignment is limited to. Not itself an event payload.
@@ -3915,10 +4006,9 @@ type AuditLogEventServiceAccountCreated struct {
 	// OwnerTeamId The team that owns the account. Null for an organization account.
 	OwnerTeamId *string `json:"owner_team_id,omitempty"`
 
-	// PresetPermissions A service account's access, as recorded on a service account event. Not itself an event
-	// payload.
-	PresetPermissions AuditLogEventServiceAccountPresetPermissions `json:"preset_permissions"`
-	ServiceAccountId  string                                       `json:"service_account_id"`
+	// PresetPermissions Null when the account's access comes from its role assignments.
+	PresetPermissions *AuditLogEventServiceAccountPresetPermissions `json:"preset_permissions,omitempty"`
+	ServiceAccountId  string                                        `json:"service_account_id"`
 }
 
 // AuditLogEventServiceAccountDeleted A service account was deleted.
@@ -3966,25 +4056,39 @@ type AuditLogEventSshCertificateSigned struct {
 
 // AuditLogEventTelemetryExportCreated A telemetry export configuration was created.
 type AuditLogEventTelemetryExportCreated struct {
-	EventType                      string `json:"event_type"`
-	TelemetryExportConfigurationId string `json:"telemetry_export_configuration_id"`
+	// EnrollExistingDeployments Whether this save asked to enroll the organization's existing deployments in metrics export. Enrollment runs in the background after the save.
+	EnrollExistingDeployments      bool                                           `json:"enroll_existing_deployments"`
+	EventType                      string                                         `json:"event_type"`
+	ExportType                     *AuditLogEventTelemetryExportCreatedExportType `json:"export_type"`
+	TelemetryExportConfigurationId string                                         `json:"telemetry_export_configuration_id"`
 }
+
+// AuditLogEventTelemetryExportCreatedExportType defines model for AuditLogEventTelemetryExportCreated.ExportType.
+type AuditLogEventTelemetryExportCreatedExportType string
 
 // AuditLogEventTelemetryExportDeleted A telemetry export configuration was deleted.
 type AuditLogEventTelemetryExportDeleted struct {
-	EventType                      string `json:"event_type"`
-	TelemetryExportConfigurationId string `json:"telemetry_export_configuration_id"`
+	EventType                      string                                         `json:"event_type"`
+	ExportType                     *AuditLogEventTelemetryExportDeletedExportType `json:"export_type"`
+	TelemetryExportConfigurationId string                                         `json:"telemetry_export_configuration_id"`
 }
+
+// AuditLogEventTelemetryExportDeletedExportType defines model for AuditLogEventTelemetryExportDeleted.ExportType.
+type AuditLogEventTelemetryExportDeletedExportType string
 
 // AuditLogEventTelemetryExportUpdated A telemetry export configuration was updated. `enabled` is the new value when this update
 // paused or resumed exporting and null when only the endpoint, protocol, headers, or credential
 // changed; a pause whose actor is the Baseten system was Baseten's own.
 type AuditLogEventTelemetryExportUpdated struct {
-	CredentialRotated              bool   `json:"credential_rotated"`
-	Enabled                        *bool  `json:"enabled"`
-	EventType                      string `json:"event_type"`
-	TelemetryExportConfigurationId string `json:"telemetry_export_configuration_id"`
+	CredentialRotated              bool                                           `json:"credential_rotated"`
+	Enabled                        *bool                                          `json:"enabled"`
+	EventType                      string                                         `json:"event_type"`
+	ExportType                     *AuditLogEventTelemetryExportUpdatedExportType `json:"export_type"`
+	TelemetryExportConfigurationId string                                         `json:"telemetry_export_configuration_id"`
 }
+
+// AuditLogEventTelemetryExportUpdatedExportType defines model for AuditLogEventTelemetryExportUpdated.ExportType.
+type AuditLogEventTelemetryExportUpdatedExportType string
 
 // AuditLogEventTrustRuleCreated A trust rule was created.
 type AuditLogEventTrustRuleCreated struct {
@@ -4874,6 +4978,18 @@ type CreateDeploymentPatchResponse struct {
 	PatchPoint DeploymentPatchPointWithHash `json:"patch_point"`
 }
 
+// CreateDriveRequest Drive to create. Every field is optional.
+type CreateDriveRequest struct {
+	// Labels Key-value pairs for organizing and filtering resources. Labels can be used to categorize resources by environment, project, team, or any custom taxonomy.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Name Drive name, unique in the team. Generated when omitted.
+	Name *string `json:"name,omitempty"`
+
+	// Region Region of the drive. Defaults to the default sandbox region.
+	Region *string `json:"region,omitempty"`
+}
+
 // CreateEndpointRequest defines model for CreateEndpointRequest.
 type CreateEndpointRequest struct {
 	Region *SharedEndpointRegion `json:"region,omitempty"`
@@ -5437,8 +5553,8 @@ type CreateServiceAccountRequest struct {
 	// Name Name, unique in the organization. Can be changed later.
 	Name string `json:"name"`
 
-	// PresetPermissions A service account's access, as sent. Omit a list for no restriction; never send it empty.
-	PresetPermissions ServiceAccountPresetPermissionsRequest `json:"preset_permissions"`
+	// PresetPermissions What the service account may do. Can be changed later. Omit to give the account access through role assignments instead, where custom roles are enabled; its preset then can't be set later. Temporary; may be removed once fine-grained access control is available.
+	PresetPermissions *ServiceAccountPresetPermissionsRequest `json:"preset_permissions,omitempty"`
 
 	// TeamId The team that owns the account. Omit for an organization account. Can't be changed.
 	TeamId *string `json:"team_id,omitempty"`
@@ -6483,6 +6599,33 @@ type DownloadTrainingJobResponse struct {
 	// ArtifactPresignedUrls Presigned URLs for the job's uploaded artifacts.
 	ArtifactPresignedUrls []string `json:"artifact_presigned_urls"`
 }
+
+// Drive Drive.
+type Drive struct {
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// CreatedBy User or service account that created the drive.
+	CreatedBy *string `json:"created_by,omitempty"`
+
+	// Labels Labels.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Name Drive name, used in drive_name path parameters.
+	Name *string `json:"name,omitempty"`
+
+	// Region Region of the drive.
+	Region string `json:"region"`
+
+	// Status Drive status, always uppercase.
+	Status    DriveStatus `json:"status"`
+	UpdatedAt *time.Time  `json:"updated_at,omitempty"`
+
+	// UpdatedBy User or service account that last updated the drive.
+	UpdatedBy *string `json:"updated_by,omitempty"`
+}
+
+// DriveStatus Drive status, always uppercase.
+type DriveStatus string
 
 // EffectiveAccess The roles a user or service account holds, and the permissions they grant it.
 type EffectiveAccess struct {
@@ -7619,7 +7762,7 @@ type GridRouteClassifiersResponse struct {
 
 // GridRouteMetadata defines model for GridRouteMetadata.
 type GridRouteMetadata struct {
-	// ApiFormats API formats the route supports, most preferred first: `chat_completions`, `messages`, `responses` for a BASETEN_MODEL_API target and `messages`, `responses`, `chat_completions`, `gemini` for any other target, keeping only the formats the route supports. Never empty.
+	// ApiFormats API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.
 	ApiFormats []GridRouteMetadataApiFormats `json:"api_formats"`
 
 	// ContextWindow Total context window in tokens.
@@ -8333,6 +8476,15 @@ type ListAuditLogsResponse struct {
 	// Items Items in this page.
 	Items      []AuditLogEntry    `json:"items"`
 	Pagination PaginationResponse `json:"pagination"`
+}
+
+// ListDrivesResponse One page of drives.
+type ListDrivesResponse struct {
+	// Items Resources on this page.
+	Items []Drive `json:"items"`
+
+	// Pagination Cursor pagination information. The cursor is present only when another page is available.
+	Pagination SandboxApiPagination `json:"pagination"`
 }
 
 // ListLoopsCheckpointsResponse Checkpoints matching the query filter.
@@ -9978,7 +10130,7 @@ type PushSandboxImageResponse struct {
 	// Status Image processing status. Only BUILT images are ready to use.
 	Status SandboxImageStatus `json:"status"`
 
-	// UploadHeaders Headers the source archive upload must send, in addition to Content-Type, with exactly these names and values. Present only with upload_url, when memory or volume was set. upload_url is signed for these headers, so storage rejects an upload that omits or changes them. Treat names and values as opaque.
+	// UploadHeaders Headers the source archive upload must send, in addition to Content-Type, with exactly these names and values. Always present with upload_url. upload_url is signed for these headers, so storage rejects an upload that omits or changes them. Treat names and values as opaque.
 	UploadHeaders *map[string]string `json:"upload_headers,omitempty"`
 
 	// UploadUrl Temporary signed URL for uploading the source ZIP archive with HTTP PUT. Present only when no source image was supplied. The uploaded ZIP archive must not exceed 5 GB. Uploading starts asynchronous processing. This storage upload is separate from the API endpoints.
@@ -10312,7 +10464,7 @@ type SandboxExpirationPolicy struct {
 
 // SandboxFilesystem Filesystem configuration of a sandbox. The sandbox filesystem is held in memory, so files written count against the sandbox memory.
 type SandboxFilesystem struct {
-	// MaxMemoryUsage Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. "80%"), a size (e.g. "2Gi") or a number of Mi (e.g. 2048). Defaults to 50%.
+	// MaxMemoryUsage Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. "80%"), a size (e.g. "2Gi") or a number of Mi (e.g. 2048). Defaults to 80%.
 	MaxMemoryUsage *SandboxFilesystem_MaxMemoryUsage `json:"max_memory_usage,omitempty"`
 }
 
@@ -10322,7 +10474,7 @@ type SandboxFilesystemMaxMemoryUsage0 = string
 // SandboxFilesystemMaxMemoryUsage1 defines model for .
 type SandboxFilesystemMaxMemoryUsage1 = int
 
-// SandboxFilesystem_MaxMemoryUsage Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. "80%"), a size (e.g. "2Gi") or a number of Mi (e.g. 2048). Defaults to 50%.
+// SandboxFilesystem_MaxMemoryUsage Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. "80%"), a size (e.g. "2Gi") or a number of Mi (e.g. 2048). Defaults to 80%.
 type SandboxFilesystem_MaxMemoryUsage struct {
 	union json.RawMessage
 }
@@ -10826,10 +10978,8 @@ type ServiceAccount struct {
 	// Name Name, unique in the organization
 	Name string `json:"name"`
 
-	// PresetPermissions A service account's access: one of the access types API keys have.
-	//
-	// Temporary: mirrors API key access until fine-grained access control is available, and may be removed.
-	PresetPermissions ServiceAccountPresetPermissions `json:"preset_permissions"`
+	// PresetPermissions What the service account may do. Null when its access comes from its role assignments instead. Temporary; may be removed once fine-grained access control is available.
+	PresetPermissions *ServiceAccountPresetPermissions `json:"preset_permissions,omitempty"`
 
 	// TeamId The team that owns the account. Null for an organization account.
 	TeamId *string `json:"team_id,omitempty"`
@@ -11931,6 +12081,12 @@ type UpdateDeploymentRequest struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// UpdateDriveRequest Drive fields to change. name and region cannot be changed.
+type UpdateDriveRequest struct {
+	// Labels Labels replacing all current labels, not merged with them.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+}
+
 // UpdateEndpointRequest PATCH body. Replaces the endpoint's full target list. The slug is immutable
 // after creation; to change it, create a new endpoint and delete this one.
 type UpdateEndpointRequest struct {
@@ -12280,7 +12436,7 @@ type UpdateServiceAccountRequest struct {
 	// Name Name, unique in the organization
 	Name *string `json:"name,omitempty"`
 
-	// PresetPermissions Replaces the account's access as a whole. Temporary; may be removed once fine-grained access control is available.
+	// PresetPermissions Replaces the account's access as a whole. Refused for an account whose access comes from its role assignments. Temporary; may be removed once fine-grained access control is available.
 	PresetPermissions *ServiceAccountPresetPermissionsRequest `json:"preset_permissions,omitempty"`
 }
 
@@ -12669,6 +12825,13 @@ type VolumeSync struct {
 
 	// Error Redacted failure details; null unless the sync failed.
 	Error *VolumeSyncError `json:"error,omitempty"`
+
+	// Hosting Where volumes are stored. The same name under two hostings is two different volumes.
+	//
+	// - ``BASETEN_CLOUD``: Baseten's shared fleet.
+	// - ``SINGLE_TENANT``: your organization's single-tenant workload planes.
+	// - ``SELF_HOSTED``: workload planes in your own cloud account.
+	Hosting VolumeHosting `json:"hosting"`
 
 	// Source Remote source being synced.
 	Source VolumeSync_Source `json:"source"`
@@ -13287,6 +13450,48 @@ type GetV1ChainsChainIdDeploymentsChainDeploymentIdChainletsChainletIdLogsParams
 
 	// Excludes Case-sensitive substrings; lines containing any of these are dropped.
 	Excludes *[]string `form:"excludes,omitempty" json:"excludes,omitempty"`
+}
+
+// ListDrivesParams defines parameters for ListDrives.
+type ListDrivesParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// Cursor Opaque cursor from the previous page; omit for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Q Search drive names. Search is applied before pagination.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Status Drive statuses. Repeat the query parameter for each status, for example status=DEPLOYED&status=FAILED. Unknown values are rejected.
+	Status *[]DriveStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// CreateDriveParams defines parameters for CreateDrive.
+type CreateDriveParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// DeleteDriveParams defines parameters for DeleteDrive.
+type DeleteDriveParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// GetDriveParams defines parameters for GetDrive.
+type GetDriveParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// UpdateDriveParams defines parameters for UpdateDrive.
+type UpdateDriveParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
 }
 
 // GetV1ExploreMetadataParams defines parameters for GetV1ExploreMetadata.
@@ -13998,9 +14203,6 @@ type DeleteSandboxParams struct {
 type GetSandboxParams struct {
 	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
 	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
-
-	// ShowSecrets Reveal environment variable values for workspace administrators. Defaults to false. Callers without the admin role receive masked values even when true.
-	ShowSecrets *bool `form:"show_secrets,omitempty" json:"show_secrets,omitempty"`
 }
 
 // UpdateSandboxParams defines parameters for UpdateSandbox.
@@ -14299,6 +14501,9 @@ type GetV1VolumesNamespacesParams struct {
 
 // GetV1VolumesSyncsParams defines parameters for GetV1VolumesSyncs.
 type GetV1VolumesSyncsParams struct {
+	// Hosting Hosting to match; every hosting you can reach when omitted.
+	Hosting *VolumeHosting `form:"hosting,omitempty" json:"hosting,omitempty"`
+
 	// Cursor Opaque cursor returned by a previous page. Omit to fetch the first page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -14383,6 +14588,12 @@ type PostV1ChainsChainIdEnvironmentsEnvNameChainletSettingsInstanceTypesUpdateJS
 
 // PostV1ChainsChainIdEnvironmentsEnvNamePromoteJSONRequestBody defines body for PostV1ChainsChainIdEnvironmentsEnvNamePromote for application/json ContentType.
 type PostV1ChainsChainIdEnvironmentsEnvNamePromoteJSONRequestBody = PromoteToChainEnvironmentRequest
+
+// CreateDriveJSONRequestBody defines body for CreateDrive for application/json ContentType.
+type CreateDriveJSONRequestBody = CreateDriveRequest
+
+// UpdateDriveJSONRequestBody defines body for UpdateDrive for application/json ContentType.
+type UpdateDriveJSONRequestBody = UpdateDriveRequest
 
 // PatchV1EnvironmentGroupsEnvNameJSONRequestBody defines body for PatchV1EnvironmentGroupsEnvName for application/json ContentType.
 type PatchV1EnvironmentGroupsEnvNameJSONRequestBody = UpdateEnvironmentGroupRequest
