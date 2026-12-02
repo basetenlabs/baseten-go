@@ -26,6 +26,17 @@ func (c *ManagementClient) Drives() *DriveClient {
 	return c.drives
 }
 
+// API returns the underlying generated management API client, authenticated
+// for drives, for operations this client does not wrap. The generated API
+// surface is not covered by Go compatibility guarantees and may change between
+// versions.
+//
+// WARNING: This may be removed in the near future. It exists because drives
+// currently authenticate differently from the rest of the management API.
+func (c *DriveClient) API() *managementapi.Client {
+	return c.api
+}
+
 // DriveStatus is the status of a drive. Other values may be added, so do not
 // treat the constants as exhaustive.
 type DriveStatus string
