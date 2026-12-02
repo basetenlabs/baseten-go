@@ -1,6 +1,7 @@
 package client
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -173,6 +174,81 @@ func TestDriveRevokedTokenResent(t *testing.T) {
 	require.Equal(t, "Bearer token-2", s.requests[1].authorization)
 	// The body is sent again with the new token.
 	require.Equal(t, `{"labels":{"k":"v"}}`, s.requests[1].body)
+}
+
+type driveTokenProviderFunc func(ctx context.Context, opts DriveTokenOptions) (DriveToken, error)
+
+func (f driveTokenProviderFunc) DriveToken(ctx context.Context, opts DriveTokenOptions) (DriveToken, error) {
+	return f(ctx, opts)
+}
+
+// recordingDriveTokenProvider returns "provided-1", "provided-2", and so on,
+// and records the options of every call.
+type recordingDriveTokenProvider struct {
+	mu    sync.Mutex
+	calls []DriveTokenOptions
+}
+
+func (p *recordingDriveTokenProvider) DriveToken(_ context.Context, opts DriveTokenOptions) (DriveToken, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.calls = append(p.calls, opts)
+	return DriveToken{Token: "provided-" + string(rune('0'+len(p.calls))), ExpiresAt: time.Now().Add(time.Hour)}, nil
+}
+
+func (s *driveServer) management(t *testing.T, provider DriveTokenProvider) *ManagementClient {
+	t.Helper()
+	management, err := NewManagementClient(ManagementClientOptions{APIKey: "key", BaseURL: s.URL, DriveTokenProvider: provider})
+	require.NoError(t, err)
+	return management
+}
+
+func TestDriveTokenProvider(t *testing.T) {
+	s := newDriveServer(t)
+	s.respond("GET", driveRoute+"/data", 200, driveRecord)
+	s.respond("GET", driveRoute+"/data", 200, driveRecord)
+	provider := &recordingDriveTokenProvider{}
+	management := s.management(t, provider)
+	for range 2 {
+		_, err := management.Drives().GetInfo(t.Context(), DriveGetInfoOptions{Name: "data"})
+		require.NoError(t, err)
+	}
+	// The provider is asked once, and its token serves both requests without
+	// a mint.
+	require.Len(t, provider.calls, 1)
+	require.True(t, provider.calls[0].Client == management, "provider got another client")
+	require.Equal(t, "sandboxes", strings.Join(provider.calls[0].Scopes, ","))
+	require.Equal(t, "", provider.calls[0].RevokedToken)
+	require.Len(t, s.mints, 0)
+	for _, request := range s.requests {
+		require.Equal(t, "Bearer provided-1", request.authorization)
+	}
+}
+
+func TestDriveTokenProviderRevokedToken(t *testing.T) {
+	s := newDriveServer(t)
+	s.respondWithHeader("GET", driveRoute+"/data", 401,
+		http.Header{"X-Blaxel-Error-Code": {"TOKEN_REVOKED"}}, `{"code":"TOKEN_REVOKED","message":"revoked"}`)
+	s.respond("GET", driveRoute+"/data", 200, driveRecord)
+	provider := &recordingDriveTokenProvider{}
+	_, err := s.management(t, provider).Drives().GetInfo(t.Context(), DriveGetInfoOptions{Name: "data"})
+	require.NoError(t, err)
+	// The provider is told which token was revoked when asked for its
+	// replacement.
+	require.Len(t, provider.calls, 2)
+	require.Equal(t, "", provider.calls[0].RevokedToken)
+	require.Equal(t, "provided-1", provider.calls[1].RevokedToken)
+	require.Equal(t, "Bearer provided-2", s.lastRequest(t).authorization)
+}
+
+func TestDriveTokenProviderEmptyToken(t *testing.T) {
+	s := newDriveServer(t)
+	provider := driveTokenProviderFunc(func(context.Context, DriveTokenOptions) (DriveToken, error) {
+		return DriveToken{}, nil
+	})
+	_, err := s.management(t, provider).Drives().GetInfo(t.Context(), DriveGetInfoOptions{Name: "data"})
+	require.Error(t, err)
+	require.Len(t, s.requests, 0)
 }
 
 func TestDriveGetInfo(t *testing.T) {

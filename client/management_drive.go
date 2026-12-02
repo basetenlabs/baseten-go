@@ -6,6 +6,8 @@ import (
 	"io"
 	"iter"
 	"net/http"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/basetenlabs/baseten-go/client/managementapi"
@@ -251,12 +253,13 @@ func (c *DriveClient) Delete(ctx context.Context, opts DriveDeleteOptions) (*Dri
 }
 
 // newDriveClient returns a DriveClient that calls the drive routes of the
-// management API with tokens minted through management.
-func newDriveClient(management *managementapi.Client) *DriveClient {
+// management API with tokens from provider, or minted through management when
+// provider is nil.
+func newDriveClient(management *ManagementClient, provider DriveTokenProvider) *DriveClient {
 	return &DriveClient{api: &managementapi.Client{
-		BaseURL:    management.BaseURL,
-		HTTPClient: newDriveTokenDoer(management),
-		Headers:    management.Headers,
+		BaseURL:    management.api.BaseURL,
+		HTTPClient: newDriveTokenDoer(management, provider),
+		Headers:    management.api.Headers,
 	}}
 }
 
@@ -281,9 +284,90 @@ func driveLabelsToAPI(labels map[string]string) *managementapi.SandboxMetadataLa
 	return &result
 }
 
-// The drive routes do not accept API keys directly, so their requests carry a
-// token minted through the management API. This mirrors the token source in
-// the sandbox package; keep the two in sync.
+// DriveTokenProvider supplies the tokens drive requests send. Set it with
+// [ManagementClientOptions.DriveTokenProvider].
+//
+// A client asks for a token when it holds none, when the one it holds is
+// within a minute of expiring, and with [DriveTokenOptions.RevokedToken] set
+// when the server rejected the one it holds as revoked. Each call runs under a
+// 30 second deadline, and requests needing a token wait for it to return.
+//
+// A provider that caches tokens may return any token minted with the same
+// credentials against the same Baseten environment as
+// [DriveTokenOptions.Client] that carries at least the requested scopes, but
+// never [DriveTokenOptions.RevokedToken]. On a miss a caching provider can
+// pass the options to [DefaultDriveTokenProvider].
+//
+// Unstable: drives currently authenticate differently from the rest of the
+// management API, so this may change or be removed in any version.
+type DriveTokenProvider interface {
+	DriveToken(ctx context.Context, opts DriveTokenOptions) (DriveToken, error)
+}
+
+// DriveTokenOptions is what a [DriveTokenProvider] is told about the token it
+// is asked for.
+//
+// Unstable: drives currently authenticate differently from the rest of the
+// management API, so this may change or be removed in any version.
+type DriveTokenOptions struct {
+	// Client is the management client the drive requests are made through.
+	// [DefaultDriveTokenProvider] mints the token with its credentials.
+	Client *ManagementClient
+
+	// Scopes are the token scopes the token must carry, as the management
+	// API's token endpoint names them.
+	Scopes []string
+
+	// RevokedToken is a token the server just rejected as revoked, set when a
+	// request is being sent again with a new one. Revocation can happen well
+	// before a token's expiry, for example when any API key of the token's
+	// user changes. Providers that cache tokens must not return it again.
+	RevokedToken string
+}
+
+// DriveToken is a token for drive requests.
+//
+// Unstable: drives currently authenticate differently from the rest of the
+// management API, so this may change or be removed in any version.
+type DriveToken struct {
+	// Token is sent as "Authorization: Bearer <Token>" on drive requests.
+	Token string
+
+	// ExpiresAt is when the token stops working.
+	ExpiresAt time.Time
+}
+
+// DefaultDriveTokenProvider returns the provider drive requests use when
+// [ManagementClientOptions.DriveTokenProvider] is nil. It mints a new token
+// with the credentials of [DriveTokenOptions.Client] on every call and caches
+// nothing. It ignores the client's configured provider, so a caching provider
+// can call it on a miss.
+//
+// Unstable: drives currently authenticate differently from the rest of the
+// management API, so this may change or be removed in any version.
+func DefaultDriveTokenProvider() DriveTokenProvider {
+	return defaultDriveTokenProvider{}
+}
+
+type defaultDriveTokenProvider struct{}
+
+func (defaultDriveTokenProvider) DriveToken(ctx context.Context, opts DriveTokenOptions) (DriveToken, error) {
+	if opts.Client == nil {
+		return DriveToken{}, errors.New("mint drive token: no management client")
+	}
+	scopes := make([]managementapi.TokenScope, 0, len(opts.Scopes))
+	for _, scope := range opts.Scopes {
+		scopes = append(scopes, managementapi.TokenScope(scope))
+	}
+	minted, err := opts.Client.api.PostToken(ctx, managementapi.CreateTokenRequest{Scopes: scopes})
+	if err != nil {
+		return DriveToken{}, err
+	}
+	return DriveToken{Token: minted.Token, ExpiresAt: minted.ExpiresAt}, nil
+}
+
+// driveTokenScopes are the scopes drive tokens are asked for with.
+var driveTokenScopes = []string{string(managementapi.TokenScope_sandboxes)}
 
 // Refresh this long before the token's stated expiry, to allow for clock skew
 // between this machine and the server, and for time spent in flight. Capped at
@@ -306,33 +390,51 @@ var driveTokenRevokedRetryDelay = time.Second
 // cancellation reaches. A variable so tests can shorten it.
 var driveTokenMintTimeout = 30 * time.Second
 
-// driveTokenDoer sends every request with a token minted through a management
-// client and cached until shortly before it expires, and sends it again with a
-// new one when the server rejects the token as revoked.
+// driveTokenDoer sends every request with a token from a provider, cached
+// until shortly before it expires, and sends it again with a new one when the
+// server rejects the token as revoked. The drive routes do not accept API keys
+// directly, which is why they need a token. This mirrors the token source in
+// the sandbox package; keep the two in sync.
 type driveTokenDoer struct {
 	inner httpDoer
 	cache *tokenauth.Cache
+
+	mu sync.Mutex
+	// revokedToken is the token the server last rejected as revoked, passed
+	// to the provider so a caching one does not return it again.
+	revokedToken string
 }
 
-// newDriveTokenDoer returns a doer that mints tokens through management and
-// sends requests with management's HTTP client.
-func newDriveTokenDoer(management *managementapi.Client) *driveTokenDoer {
-	return &driveTokenDoer{
-		inner: management.HTTPClient,
-		cache: tokenauth.NewCache(tokenauth.CacheOptions{
-			Mint: func(ctx context.Context) (tokenauth.Token, error) {
-				minted, err := management.PostToken(ctx, managementapi.CreateTokenRequest{
-					Scopes: []managementapi.TokenScope{managementapi.TokenScope_sandboxes},
-				})
-				if err != nil {
-					return tokenauth.Token{}, err
-				}
-				return tokenauth.Token{Value: minted.Token, ExpiresAt: minted.ExpiresAt}, nil
-			},
-			RefreshLeeway: driveTokenExpiryLeeway,
-			MintTimeout:   driveTokenMintTimeout,
-		}),
+// newDriveTokenDoer returns a doer that gets tokens from provider, or
+// [DefaultDriveTokenProvider] when nil, and sends requests with management's
+// HTTP client.
+func newDriveTokenDoer(management *ManagementClient, provider DriveTokenProvider) *driveTokenDoer {
+	if provider == nil {
+		provider = DefaultDriveTokenProvider()
 	}
+	d := &driveTokenDoer{inner: management.api.HTTPClient}
+	d.cache = tokenauth.NewCache(tokenauth.CacheOptions{
+		Mint: func(ctx context.Context) (tokenauth.Token, error) {
+			d.mu.Lock()
+			revokedToken := d.revokedToken
+			d.mu.Unlock()
+			token, err := provider.DriveToken(ctx, DriveTokenOptions{
+				Client:       management,
+				Scopes:       slices.Clone(driveTokenScopes),
+				RevokedToken: revokedToken,
+			})
+			if err != nil {
+				return tokenauth.Token{}, err
+			}
+			if token.Token == "" {
+				return tokenauth.Token{}, errors.New("drive token provider returned an empty token")
+			}
+			return tokenauth.Token{Value: token.Token, ExpiresAt: token.ExpiresAt}, nil
+		},
+		RefreshLeeway: driveTokenExpiryLeeway,
+		MintTimeout:   driveTokenMintTimeout,
+	})
+	return d
 }
 
 func (d *driveTokenDoer) Do(req *http.Request) (*http.Response, error) {
@@ -366,6 +468,9 @@ func (d *driveTokenDoer) Do(req *http.Request) (*http.Response, error) {
 		}
 		// Dropped even when the request is not sent again, so later requests
 		// do not reuse it.
+		d.mu.Lock()
+		d.revokedToken = token.Value
+		d.mu.Unlock()
 		d.cache.Invalidate(token.Value)
 		if !replayable || retry >= driveTokenInvalidationMaxRetries {
 			return resp, nil
