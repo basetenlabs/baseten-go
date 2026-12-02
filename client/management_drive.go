@@ -6,7 +6,6 @@ import (
 	"io"
 	"iter"
 	"net/http"
-	"slices"
 	"sync"
 	"time"
 
@@ -292,11 +291,10 @@ func driveLabelsToAPI(labels map[string]string) *managementapi.SandboxMetadataLa
 // when the server rejected the one it holds as revoked. Each call runs under a
 // 30 second deadline, and requests needing a token wait for it to return.
 //
-// A provider that caches tokens may return any token minted with the same
-// credentials against the same Baseten environment as
-// [DriveTokenOptions.Client] that carries at least the requested scopes, but
-// never [DriveTokenOptions.RevokedToken]. On a miss a caching provider can
-// pass the options to [DefaultDriveTokenProvider].
+// A provider that caches tokens may return any token [DefaultDriveTokenProvider]
+// minted with the same credentials against the same Baseten environment as
+// [DriveTokenOptions.Client], but never [DriveTokenOptions.RevokedToken]. On a
+// miss a caching provider can pass the options to [DefaultDriveTokenProvider].
 //
 // Unstable: drives currently authenticate differently from the rest of the
 // management API, so this may change or be removed in any version.
@@ -313,10 +311,6 @@ type DriveTokenOptions struct {
 	// Client is the management client the drive requests are made through.
 	// [DefaultDriveTokenProvider] mints the token with its credentials.
 	Client *ManagementClient
-
-	// Scopes are the token scopes the token must carry, as the management
-	// API's token endpoint names them.
-	Scopes []string
 
 	// RevokedToken is a token the server just rejected as revoked, set when a
 	// request is being sent again with a new one. Revocation can happen well
@@ -355,19 +349,14 @@ func (defaultDriveTokenProvider) DriveToken(ctx context.Context, opts DriveToken
 	if opts.Client == nil {
 		return DriveToken{}, errors.New("mint drive token: no management client")
 	}
-	scopes := make([]managementapi.TokenScope, 0, len(opts.Scopes))
-	for _, scope := range opts.Scopes {
-		scopes = append(scopes, managementapi.TokenScope(scope))
-	}
-	minted, err := opts.Client.api.PostToken(ctx, managementapi.CreateTokenRequest{Scopes: scopes})
+	minted, err := opts.Client.api.PostToken(ctx, managementapi.CreateTokenRequest{
+		Scopes: []managementapi.TokenScope{managementapi.TokenScope_sandboxes},
+	})
 	if err != nil {
 		return DriveToken{}, err
 	}
 	return DriveToken{Token: minted.Token, ExpiresAt: minted.ExpiresAt}, nil
 }
-
-// driveTokenScopes are the scopes drive tokens are asked for with.
-var driveTokenScopes = []string{string(managementapi.TokenScope_sandboxes)}
 
 // Refresh this long before the token's stated expiry, to allow for clock skew
 // between this machine and the server, and for time spent in flight. Capped at
@@ -418,11 +407,7 @@ func newDriveTokenDoer(management *ManagementClient, provider DriveTokenProvider
 			d.mu.Lock()
 			revokedToken := d.revokedToken
 			d.mu.Unlock()
-			token, err := provider.DriveToken(ctx, DriveTokenOptions{
-				Client:       management,
-				Scopes:       slices.Clone(driveTokenScopes),
-				RevokedToken: revokedToken,
-			})
+			token, err := provider.DriveToken(ctx, DriveTokenOptions{Client: management, RevokedToken: revokedToken})
 			if err != nil {
 				return tokenauth.Token{}, err
 			}

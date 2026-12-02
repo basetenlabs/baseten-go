@@ -217,7 +217,6 @@ func TestDriveTokenProvider(t *testing.T) {
 	// a mint.
 	require.Len(t, provider.calls, 1)
 	require.True(t, provider.calls[0].Client == management, "provider got another client")
-	require.Equal(t, "sandboxes", strings.Join(provider.calls[0].Scopes, ","))
 	require.Equal(t, "", provider.calls[0].RevokedToken)
 	require.Len(t, s.mints, 0)
 	for _, request := range s.requests {
