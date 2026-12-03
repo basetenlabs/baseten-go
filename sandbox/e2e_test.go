@@ -76,7 +76,7 @@ func deleteSharedSandbox() error {
 		log.Printf("BASETEN_E2E_TEST_KEEP_SANDBOX set; leaving sandbox %s in place", shared.name)
 		return nil
 	}
-	client, err := newE2EClient()
+	client, err := sharedE2EClient()
 	if err != nil {
 		return err
 	}
@@ -103,18 +103,20 @@ func skipOrFailE2E(t *testing.T) {
 	}
 }
 
-func newE2EClient() (*sandbox.Client, error) {
+// One client serves every e2e test, so a run mints one sandbox token instead of
+// one per test, staying under the token endpoint's rate limit.
+var sharedE2EClient = sync.OnceValues(func() (*sandbox.Client, error) {
 	opts := sandbox.ClientOptions{APIKey: e2eAPIKey, BaseURL: "https://api." + e2eDomain}
 	if e2eDebug {
 		opts.HTTPClient = debugClient{}
 	}
 	return sandbox.NewClient(opts)
-}
+})
 
 func e2eClient(t *testing.T) *sandbox.Client {
 	t.Helper()
 	skipOrFailE2E(t)
-	client, err := newE2EClient()
+	client, err := sharedE2EClient()
 	require.NoError(t, err)
 	return client
 }
