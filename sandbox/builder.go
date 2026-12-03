@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	defaultSandboxAPIImage = "ghcr.io/blaxel-ai/sandbox:latest"
+	defaultSandboxAPIImage = "docker.io/baseten/sandbox:main"
 	sandboxAPIPath         = "/usr/local/bin/sandbox-api"
 	defaultAddFileMode     = fs.FileMode(0o644)
 )
@@ -30,6 +30,8 @@ var (
 	shellSafe = regexp.MustCompile(`^[A-Za-z0-9._\-+=:/@~^*]+$`)
 
 	entrypointLine = regexp.MustCompile(`(?i)^\s*ENTRYPOINT\b`)
+
+	sandboxAPIBaseImage = regexp.MustCompile(`(?im)^\s*FROM\s+(?:--\S+\s+)*(?:\S+/)?(?:baseten|blaxel-ai)/sandbox(?:[:@]\S*)?(?:\s|$)`)
 )
 
 // ImageBuilder describes an image as a Dockerfile and the files it copies in,
@@ -81,7 +83,7 @@ type ImageBuilderOptions struct {
 
 	// SandboxAPIImage is the image to copy the sandbox API binary from, when
 	// the Dockerfile does not bring it in itself. Empty uses
-	// ghcr.io/blaxel-ai/sandbox:latest.
+	// docker.io/baseten/sandbox:main.
 	SandboxAPIImage string
 }
 
@@ -122,7 +124,7 @@ func (b *ImageBuilder) Dockerfile() (string, error) {
 	}
 	lines := append([]string{"FROM " + b.baseImage}, b.instructions...)
 	text := strings.Join(lines, "\n")
-	if !strings.Contains(text, "sandbox-api") && !strings.Contains(text, "blaxel-ai/sandbox") {
+	if !strings.Contains(text, "sandbox-api") && !sandboxAPIBaseImage.MatchString(text) {
 		lines = append(lines, "COPY --from="+b.sandboxAPIImage+" /sandbox-api "+sandboxAPIPath)
 	}
 	// Read from the lines rather than tracked by Entrypoint, so one written
