@@ -229,11 +229,28 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'ref': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/volumes/syncs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'hosting': None, 'cursor': None, 'ref': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Lists volume syncs in the active workspace, newest first. Results may be narrowed by an exact destination ref.",
+                "description": "Lists volume syncs in the active workspace, newest first. Results may be narrowed by an exact destination ref and by hosting. Syncs into a single-tenant or self-hosted hosting are listed only for members of a team in that hosting and organization admins.",
                 "parameters": [
+                    {
+                        "name": "hosting",
+                        "in": "query",
+                        "required": false,
+                        "description": "Hosting to match; every hosting you can reach when omitted.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/VolumeHostingV1"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null
+                        }
+                    },
                     {
                         "name": "cursor",
                         "in": "query",
@@ -14896,15 +14913,6 @@
                     },
                     {
                         "$ref": "#/components/parameters/TeamIdHeader"
-                    },
-                    {
-                        "name": "show_secrets",
-                        "in": "query",
-                        "description": "Reveal environment variable values for workspace administrators. Defaults to false. Callers without the admin role receive masked values even when true.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
                     }
                 ],
                 "responses": {
@@ -16428,7 +16436,7 @@
                 ],
                 "operationId": "CleanupImages",
                 "summary": "Clean up unused images",
-                "description": "Remove unused sandbox image versions. Versions referenced by active deployments are preserved. One call runs for a limited time; when has_more is true, only part of the unused versions were removed and the call should be repeated.",
+                "description": "Remove unused sandbox image versions. Versions referenced by active deployments are preserved. One call runs for a limited time; when has_more is true, only part of the unused versions were removed and the call should be repeated. Images are never removed automatically, only by this call or an explicit delete, so an image does not need a running sandbox to be kept.",
                 "tags": [
                     "Images"
                 ],
@@ -17913,6 +17921,10 @@
                         "$ref": "#/components/schemas/VolumeSyncDestinationV1",
                         "description": "BDN volume being populated."
                     },
+                    "hosting": {
+                        "$ref": "#/components/schemas/VolumeHostingV1",
+                        "description": "Where the destination volume is stored. The same destination ref under two hostings is two different volumes."
+                    },
                     "volume_version_id": {
                         "anyOf": [
                             {
@@ -18003,6 +18015,7 @@
                     "status",
                     "source",
                     "destination",
+                    "hosting",
                     "created_at"
                 ],
                 "title": "VolumeSyncV1",
@@ -18034,6 +18047,18 @@
             "VolumeSyncsRequestV1": {
                 "description": "Filters and pagination for listing volume syncs in the active workspace.",
                 "properties": {
+                    "hosting": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VolumeHostingV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Hosting to match; every hosting you can reach when omitted."
+                    },
                     "cursor": {
                         "anyOf": [
                             {
@@ -22780,6 +22805,19 @@
                         "description": "The only team a team role can be assigned in. Null when any team can use it.",
                         "title": "Team Id"
                     },
+                    "team_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the team in `team_id`. Null when `team_id` is null.",
+                        "title": "Team Name"
+                    },
                     "description": {
                         "anyOf": [
                             {
@@ -25426,6 +25464,19 @@
                         "title": "Subject Id",
                         "type": "string"
                     },
+                    "subject_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Email of the user, or name of the service account or directory group, when the role was assigned.",
+                        "title": "Subject Name"
+                    },
                     "team_id": {
                         "anyOf": [
                             {
@@ -25438,6 +25489,19 @@
                         "default": null,
                         "description": "The team the role applies in. Null for organization roles.",
                         "title": "Team Id"
+                    },
+                    "team_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the team in `team_id`. Null when `team_id` is null.",
+                        "title": "Team Name"
                     },
                     "resource_sets": {
                         "description": "When set, the role applies only to what any of these sets matches. A set matches what every resource in its `all_of` matches.",
@@ -25476,6 +25540,18 @@
                         "title": "Role Id",
                         "type": "string"
                     },
+                    "role_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Role Name"
+                    },
                     "subject_type": {
                         "description": "Who held the role: `user` or `directory_group`.",
                         "title": "Subject Type",
@@ -25485,6 +25561,19 @@
                         "description": "ID of the user or directory group.",
                         "title": "Subject Id",
                         "type": "string"
+                    },
+                    "subject_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Email of the user, or name of the service account or directory group, when the role was removed.",
+                        "title": "Subject Name"
                     },
                     "team_id": {
                         "anyOf": [
@@ -25498,6 +25587,19 @@
                         "default": null,
                         "description": "The team the role applied in. Null for organization roles.",
                         "title": "Team Id"
+                    },
+                    "team_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the team in `team_id`. Null when `team_id` is null.",
+                        "title": "Team Name"
                     }
                 },
                 "required": [
@@ -25642,14 +25744,22 @@
                         "title": "Owner Team Id"
                     },
                     "preset_permissions": {
-                        "$ref": "#/components/schemas/AuditLogEventServiceAccountPresetPermissionsV1"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventServiceAccountPresetPermissionsV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Null when the account's access comes from its role assignments."
                     }
                 },
                 "required": [
                     "event_type",
                     "service_account_id",
-                    "name",
-                    "preset_permissions"
+                    "name"
                 ],
                 "title": "AuditLogEventServiceAccountCreatedV1",
                 "type": "object"
@@ -25807,15 +25917,37 @@
                         "title": "Telemetry Export Configuration Id",
                         "type": "string"
                     },
+                    "export_type": {
+                        "anyOf": [
+                            {
+                                "enum": [
+                                    "logs",
+                                    "metrics"
+                                ],
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Export Type"
+                    },
                     "event_type": {
                         "const": "TELEMETRY_EXPORT_CREATED",
                         "title": "Event Type",
                         "type": "string"
+                    },
+                    "enroll_existing_deployments": {
+                        "description": "Whether this save asked to enroll the organization's existing deployments in metrics export. Enrollment runs in the background after the save.",
+                        "title": "Enroll Existing Deployments",
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "telemetry_export_configuration_id",
-                    "event_type"
+                    "export_type",
+                    "event_type",
+                    "enroll_existing_deployments"
                 ],
                 "title": "AuditLogEventTelemetryExportCreatedV1",
                 "type": "object"
@@ -25827,6 +25959,21 @@
                         "title": "Telemetry Export Configuration Id",
                         "type": "string"
                     },
+                    "export_type": {
+                        "anyOf": [
+                            {
+                                "enum": [
+                                    "logs",
+                                    "metrics"
+                                ],
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Export Type"
+                    },
                     "event_type": {
                         "const": "TELEMETRY_EXPORT_DELETED",
                         "title": "Event Type",
@@ -25835,6 +25982,7 @@
                 },
                 "required": [
                     "telemetry_export_configuration_id",
+                    "export_type",
                     "event_type"
                 ],
                 "title": "AuditLogEventTelemetryExportDeletedV1",
@@ -25846,6 +25994,21 @@
                     "telemetry_export_configuration_id": {
                         "title": "Telemetry Export Configuration Id",
                         "type": "string"
+                    },
+                    "export_type": {
+                        "anyOf": [
+                            {
+                                "enum": [
+                                    "logs",
+                                    "metrics"
+                                ],
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Export Type"
                     },
                     "event_type": {
                         "const": "TELEMETRY_EXPORT_UPDATED",
@@ -25870,6 +26033,7 @@
                 },
                 "required": [
                     "telemetry_export_configuration_id",
+                    "export_type",
                     "event_type",
                     "credential_rotated",
                     "enabled"
@@ -42637,7 +42801,6 @@
                     "SANDBOX",
                     "SECRET",
                     "SERVICE_ACCOUNT",
-                    "TRAINING_JOB",
                     "TRAINING_LOOP",
                     "TRAINING_PROJECT",
                     "VOLUME",
@@ -43079,8 +43242,16 @@
                         "title": "Team Id"
                     },
                     "preset_permissions": {
-                        "$ref": "#/components/schemas/ServiceAccountPresetPermissionsV1",
-                        "description": "What the service account may do. Temporary; may be removed once fine-grained access control is available."
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ServiceAccountPresetPermissionsV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "What the service account may do. Null when its access comes from its role assignments instead. Temporary; may be removed once fine-grained access control is available."
                     },
                     "disabled": {
                         "description": "Whether the account is disabled. A disabled account can't be used.",
@@ -43117,7 +43288,6 @@
                 "required": [
                     "id",
                     "name",
-                    "preset_permissions",
                     "disabled",
                     "created_at",
                     "updated_at"
@@ -43339,13 +43509,20 @@
                         "title": "Team Id"
                     },
                     "preset_permissions": {
-                        "$ref": "#/components/schemas/ServiceAccountPresetPermissionsRequestV1",
-                        "description": "What the service account may do. Can be changed later. Temporary; may be removed once fine-grained access control is available."
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ServiceAccountPresetPermissionsRequestV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "What the service account may do. Can be changed later. Omit to give the account access through role assignments instead, where custom roles are enabled; its preset then can't be set later. Temporary; may be removed once fine-grained access control is available."
                     }
                 },
                 "required": [
-                    "name",
-                    "preset_permissions"
+                    "name"
                 ],
                 "title": "CreateServiceAccountRequestV1",
                 "type": "object"
@@ -43427,7 +43604,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Replaces the account's access as a whole. Temporary; may be removed once fine-grained access control is available."
+                        "description": "Replaces the account's access as a whole. Refused for an account whose access comes from its role assignments. Temporary; may be removed once fine-grained access control is available."
                     }
                 },
                 "title": "UpdateServiceAccountRequestV1",
@@ -46418,7 +46595,7 @@
                         "description": "Provider list prices in USD per 1M tokens, when available."
                     },
                     "api_formats": {
-                        "description": "API formats the route supports, most preferred first: `chat_completions`, `messages`, `responses` for a BASETEN_MODEL_API target and `messages`, `responses`, `chat_completions`, `gemini` for any other target, keeping only the formats the route supports. Never empty.",
+                        "description": "API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.",
                         "items": {
                             "enum": [
                                 "messages",
@@ -50910,7 +51087,7 @@
                             }
                         ],
                         "x-go-type": "SandboxMemoryUsage",
-                        "description": "Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. \"80%\"), a size (e.g. \"2Gi\") or a number of Mi (e.g. 2048). Defaults to 50%.",
+                        "description": "Maximum memory the filesystem can use, as a percentage of the sandbox memory (e.g. \"80%\"), a size (e.g. \"2Gi\") or a number of Mi (e.g. 2048). Defaults to 80%.",
                         "example": "80%"
                     }
                 }
@@ -51999,7 +52176,7 @@
                     },
                     "upload_headers": {
                         "type": "object",
-                        "description": "Headers the source archive upload must send, in addition to Content-Type, with exactly these names and values. Present only with upload_url, when memory or volume was set. upload_url is signed for these headers, so storage rejects an upload that omits or changes them. Treat names and values as opaque.",
+                        "description": "Headers the source archive upload must send, in addition to Content-Type, with exactly these names and values. Always present with upload_url. upload_url is signed for these headers, so storage rejects an upload that omits or changes them. Treat names and values as opaque.",
                         "additionalProperties": {
                             "type": "string"
                         }
@@ -52184,7 +52361,7 @@
                     "message": {
                         "type": "string",
                         "description": "Human-readable cleanup result.",
-                        "example": "Removed 3 unused image versions. Image versions used by active sandboxes were retained."
+                        "example": "Successfully deleted 3 unused image(s)"
                     },
                     "remaining": {
                         "type": "integer",
@@ -52204,7 +52381,7 @@
                 ],
                 "example": {
                     "deleted": 3,
-                    "message": "Removed 3 unused image versions. Image versions used by active sandboxes were retained."
+                    "message": "Successfully deleted 3 unused image(s)"
                 }
             },
             "SandboxPreviewStatusV1": {
@@ -53901,7 +54078,7 @@
                     "status": "UPLOADING",
                     "upload_url": "https://uploads.b10.run/images/base-image/20260916212658/source.zip?expires=2026-09-16T22%3A26%3A58Z&signature=demo-not-a-valid-upload-signature"
                 },
-                "description": "The signed upload URL is illustrative, with a nonfunctional signature. image is unavailable until processing produces a registered image reference."
+                "description": "The signed upload URL is illustrative, with a nonfunctional signature. The real response also carries upload_headers, which the upload must send. image is unavailable until processing produces a registered image reference."
             },
             "PushRegistryAccepted": {
                 "summary": "Image import accepted",
@@ -53947,7 +54124,7 @@
                 "summary": "Unused image versions removed",
                 "value": {
                     "deleted": 3,
-                    "message": "Removed 3 unused image versions. Image versions used by active sandboxes were retained."
+                    "message": "Successfully deleted 3 unused image(s)"
                 }
             },
             "CreateSandboxPreviewPublic": {

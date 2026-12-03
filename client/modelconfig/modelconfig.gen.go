@@ -395,6 +395,16 @@ type GRPCOptions struct {
 	Kind string `json:"kind,omitempty,omitzero" yaml:"kind,omitempty"`
 }
 
+type GpuSnapshot struct {
+	// DisableRestore corresponds to the JSON schema field "disable_restore".
+	DisableRestore bool `json:"disable_restore,omitempty,omitzero" yaml:"disable_restore,omitempty"`
+
+	// Enabled corresponds to the JSON schema field "enabled".
+	Enabled bool `json:"enabled,omitempty,omitzero" yaml:"enabled,omitempty"`
+
+	AdditionalProperties interface{} `mapstructure:",remain"`
+}
+
 type HTTPOptions struct {
 	// Kind corresponds to the JSON schema field "kind".
 	Kind string `json:"kind,omitempty,omitzero" yaml:"kind,omitempty"`
@@ -976,6 +986,9 @@ type Runtime struct {
 	// If true, enables trace data export with built-in OTEL instrumentation. May add
 	// performance overhead.
 	EnableTracingData bool `json:"enable_tracing_data,omitempty,omitzero" yaml:"enable_tracing_data,omitempty"`
+
+	// GPU snapshot settings for this deployment.
+	GpuSnapshot *GpuSnapshot `json:"gpu_snapshot,omitempty,omitzero" yaml:"gpu_snapshot,omitempty"`
 
 	// HealthChecks corresponds to the JSON schema field "health_checks".
 	HealthChecks *HealthChecks `json:"health_checks,omitempty,omitzero" yaml:"health_checks,omitempty"`
