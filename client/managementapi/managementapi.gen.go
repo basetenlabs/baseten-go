@@ -397,6 +397,9 @@ const (
 	AuditLogEventType_SERVICE_ACCOUNT_DELETED                                AuditLogEventType = "SERVICE_ACCOUNT_DELETED"
 	AuditLogEventType_SERVICE_ACCOUNT_UPDATED                                AuditLogEventType = "SERVICE_ACCOUNT_UPDATED"
 	AuditLogEventType_SSH_CERTIFICATE_SIGNED                                 AuditLogEventType = "SSH_CERTIFICATE_SIGNED"
+	AuditLogEventType_TEAM_CREATED                                           AuditLogEventType = "TEAM_CREATED"
+	AuditLogEventType_TEAM_DELETED                                           AuditLogEventType = "TEAM_DELETED"
+	AuditLogEventType_TEAM_UPDATED                                           AuditLogEventType = "TEAM_UPDATED"
 	AuditLogEventType_TELEMETRY_EXPORT_CREATED                               AuditLogEventType = "TELEMETRY_EXPORT_CREATED"
 	AuditLogEventType_TELEMETRY_EXPORT_DELETED                               AuditLogEventType = "TELEMETRY_EXPORT_DELETED"
 	AuditLogEventType_TELEMETRY_EXPORT_UPDATED                               AuditLogEventType = "TELEMETRY_EXPORT_UPDATED"
@@ -406,6 +409,7 @@ const (
 	AuditLogEventType_USER_INVITED                                           AuditLogEventType = "USER_INVITED"
 	AuditLogEventType_USER_JOINED_ORGANIZATION                               AuditLogEventType = "USER_JOINED_ORGANIZATION"
 	AuditLogEventType_USER_REMOVED                                           AuditLogEventType = "USER_REMOVED"
+	AuditLogEventType_USER_REMOVED_FROM_TEAM                                 AuditLogEventType = "USER_REMOVED_FROM_TEAM"
 	AuditLogEventType_USER_ROLE_UPDATED                                      AuditLogEventType = "USER_ROLE_UPDATED"
 	AuditLogEventType_USER_TEAM_ROLE_UPDATED                                 AuditLogEventType = "USER_TEAM_ROLE_UPDATED"
 	AuditLogEventType_VOLUME_DELETED                                         AuditLogEventType = "VOLUME_DELETED"
@@ -540,6 +544,12 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_SSH_CERTIFICATE_SIGNED:
 		return true
+	case AuditLogEventType_TEAM_CREATED:
+		return true
+	case AuditLogEventType_TEAM_DELETED:
+		return true
+	case AuditLogEventType_TEAM_UPDATED:
+		return true
 	case AuditLogEventType_TELEMETRY_EXPORT_CREATED:
 		return true
 	case AuditLogEventType_TELEMETRY_EXPORT_DELETED:
@@ -557,6 +567,8 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_USER_JOINED_ORGANIZATION:
 		return true
 	case AuditLogEventType_USER_REMOVED:
+		return true
+	case AuditLogEventType_USER_REMOVED_FROM_TEAM:
 		return true
 	case AuditLogEventType_USER_ROLE_UPDATED:
 		return true
@@ -604,6 +616,7 @@ const (
 	AuditLogEventTypeGroup_REQUEST_BACKPRESSURE_SETTINGS AuditLogEventTypeGroup = "REQUEST_BACKPRESSURE_SETTINGS"
 	AuditLogEventTypeGroup_SECRETS                       AuditLogEventTypeGroup = "SECRETS"
 	AuditLogEventTypeGroup_SSH                           AuditLogEventTypeGroup = "SSH"
+	AuditLogEventTypeGroup_TEAM_MANAGEMENT               AuditLogEventTypeGroup = "TEAM_MANAGEMENT"
 	AuditLogEventTypeGroup_TELEMETRY_EXPORT              AuditLogEventTypeGroup = "TELEMETRY_EXPORT"
 	AuditLogEventTypeGroup_USER_MANAGEMENT               AuditLogEventTypeGroup = "USER_MANAGEMENT"
 	AuditLogEventTypeGroup_WEBHOOK_SIGNING_SECRETS       AuditLogEventTypeGroup = "WEBHOOK_SIGNING_SECRETS"
@@ -646,6 +659,8 @@ func (e AuditLogEventTypeGroup) Valid() bool {
 	case AuditLogEventTypeGroup_SECRETS:
 		return true
 	case AuditLogEventTypeGroup_SSH:
+		return true
+	case AuditLogEventTypeGroup_TEAM_MANAGEMENT:
 		return true
 	case AuditLogEventTypeGroup_TELEMETRY_EXPORT:
 		return true
@@ -2415,14 +2430,62 @@ func (e StartupSortField) Valid() bool {
 	}
 }
 
+// Defines values for TeamEffectiveRole.
+const (
+	TeamEffectiveRole_ADMIN       TeamEffectiveRole = "ADMIN"
+	TeamEffectiveRole_TEAM_ADMIN  TeamEffectiveRole = "TEAM_ADMIN"
+	TeamEffectiveRole_TEAM_MEMBER TeamEffectiveRole = "TEAM_MEMBER"
+	TeamEffectiveRole_TEAM_VIEWER TeamEffectiveRole = "TEAM_VIEWER"
+)
+
+// Valid indicates whether the value is a known member of the TeamEffectiveRole enum.
+func (e TeamEffectiveRole) Valid() bool {
+	switch e {
+	case TeamEffectiveRole_ADMIN:
+		return true
+	case TeamEffectiveRole_TEAM_ADMIN:
+		return true
+	case TeamEffectiveRole_TEAM_MEMBER:
+		return true
+	case TeamEffectiveRole_TEAM_VIEWER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TeamRole.
+const (
+	TeamRole_TEAM_ADMIN  TeamRole = "TEAM_ADMIN"
+	TeamRole_TEAM_MEMBER TeamRole = "TEAM_MEMBER"
+	TeamRole_TEAM_VIEWER TeamRole = "TEAM_VIEWER"
+)
+
+// Valid indicates whether the value is a known member of the TeamRole enum.
+func (e TeamRole) Valid() bool {
+	switch e {
+	case TeamRole_TEAM_ADMIN:
+		return true
+	case TeamRole_TEAM_MEMBER:
+		return true
+	case TeamRole_TEAM_VIEWER:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TokenScope.
 const (
+	TokenScope_drives    TokenScope = "drives"
 	TokenScope_sandboxes TokenScope = "sandboxes"
 )
 
 // Valid indicates whether the value is a known member of the TokenScope enum.
 func (e TokenScope) Valid() bool {
 	switch e {
+	case TokenScope_drives:
+		return true
 	case TokenScope_sandboxes:
 		return true
 	default:
@@ -4054,6 +4117,31 @@ type AuditLogEventSshCertificateSigned struct {
 	WorkloadType string `json:"workload_type"`
 }
 
+// AuditLogEventTeamCreated A team was created.
+type AuditLogEventTeamCreated struct {
+	EventType string `json:"event_type"`
+	TeamId    string `json:"team_id"`
+	TeamName  string `json:"team_name"`
+}
+
+// AuditLogEventTeamDeleted A team was deleted.
+type AuditLogEventTeamDeleted struct {
+	EventType string `json:"event_type"`
+	TeamId    string `json:"team_id"`
+	TeamName  string `json:"team_name"`
+}
+
+// AuditLogEventTeamUpdated A team was updated.
+type AuditLogEventTeamUpdated struct {
+	// Changes The fields the update changed, keyed by field name.
+	Changes   map[string]AuditFieldChange `json:"changes"`
+	EventType string                      `json:"event_type"`
+	TeamId    string                      `json:"team_id"`
+
+	// TeamName The team's name after the update.
+	TeamName string `json:"team_name"`
+}
+
 // AuditLogEventTelemetryExportCreated A telemetry export configuration was created.
 type AuditLogEventTelemetryExportCreated struct {
 	// EnrollExistingDeployments Whether this save asked to enroll the organization's existing deployments in metrics export. Enrollment runs in the background after the save.
@@ -4150,6 +4238,18 @@ type AuditLogEventUserJoinedOrganization struct {
 type AuditLogEventUserRemoved struct {
 	EventType        string `json:"event_type"`
 	RemovedUserEmail string `json:"removed_user_email"`
+}
+
+// AuditLogEventUserRemovedFromTeam A user was removed from a team.
+type AuditLogEventUserRemovedFromTeam struct {
+	EventType string `json:"event_type"`
+
+	// RoleName The team role the user held.
+	RoleName  string `json:"role_name"`
+	TeamId    string `json:"team_id"`
+	TeamName  string `json:"team_name"`
+	UserEmail string `json:"user_email"`
+	UserId    string `json:"user_id"`
 }
 
 // AuditLogEventUserRoleUpdated A user's organization role was updated.
@@ -5560,9 +5660,31 @@ type CreateServiceAccountRequest struct {
 	TeamId *string `json:"team_id,omitempty"`
 }
 
+// CreateTeamRequest Request to create a team.
+type CreateTeamRequest struct {
+	// Icon Emoji icon of the team, up to 10 characters
+	Icon *string `json:"icon,omitempty"`
+
+	// Name Name of the team, unique among the organization's teams
+	Name string `json:"name"`
+}
+
+// CreateTeamUserRequest Request to add a user to a team.
+//
+// Temporary; may be removed once fine-grained access control is available.
+type CreateTeamUserRequest struct {
+	// TeamRole A team role a user can be given.
+	//
+	// Temporary; may be removed once fine-grained access control is available.
+	TeamRole TeamRole `json:"team_role"`
+
+	// UserId ID of the user to add, from `GET /v1/users`
+	UserId string `json:"user_id"`
+}
+
 // CreateTokenRequest defines model for CreateTokenRequest.
 type CreateTokenRequest struct {
-	// Scopes What the token should grant access to. Only `sandboxes` is supported today; the token then authenticates against the sandbox API.
+	// Scopes What the token should grant access to: `sandboxes`, `drives`, or both.
 	Scopes []TokenScope `json:"scopes"`
 }
 
@@ -11358,10 +11480,32 @@ type Team struct {
 	// Default Whether this is the default team for the organization
 	Default bool `json:"default"`
 
+	// Icon Emoji icon of the team, if any
+	Icon *string `json:"icon,omitempty"`
+
 	// Id Unique identifier of the team
 	Id string `json:"id"`
 
 	// Name Name of the team
+	Name string `json:"name"`
+}
+
+// TeamEffectiveRole The team role that applies to a user, or `ADMIN` for an organization admin.
+//
+// Temporary; may be removed once fine-grained access control is available.
+type TeamEffectiveRole string
+
+// TeamRole A team role a user can be given.
+//
+// Temporary; may be removed once fine-grained access control is available.
+type TeamRole string
+
+// TeamTombstone A deleted team.
+type TeamTombstone struct {
+	// Id Unique identifier of the deleted team
+	Id string `json:"id"`
+
+	// Name Name of the deleted team
 	Name string `json:"name"`
 }
 
@@ -11390,6 +11534,57 @@ type TeamTrainingGpuCapacityItem struct {
 
 	// UsageCount GPUs currently in use by the team's active training jobs
 	UsageCount int `json:"usage_count"`
+}
+
+// TeamUser A user's access to a team.
+type TeamUser struct {
+	// DirectTeamRole Team role given to the user on this team; null when their access comes only from a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available.
+	DirectTeamRole *TeamRole `json:"direct_team_role"`
+
+	// EffectiveTeamRole The team role that applies to a user, or `ADMIN` for an organization admin.
+	//
+	// Temporary; may be removed once fine-grained access control is available.
+	EffectiveTeamRole TeamEffectiveRole `json:"effective_team_role"`
+
+	// TeamId Unique identifier of the team
+	TeamId string `json:"team_id"`
+
+	// TeamName Name of the team
+	TeamName string `json:"team_name"`
+
+	// UserEmail Email address of the user
+	UserEmail *string `json:"user_email"`
+
+	// UserId Unique identifier of the user
+	UserId string `json:"user_id"`
+
+	// UserName Name of the user, or their email address when they have no name
+	UserName *string `json:"user_name"`
+}
+
+// TeamUserTombstone A user removed from a team.
+type TeamUserTombstone struct {
+	// TeamId Unique identifier of the team
+	TeamId string `json:"team_id"`
+
+	// TeamName Name of the team
+	TeamName string `json:"team_name"`
+
+	// UserEmail Email address of the user
+	UserEmail *string `json:"user_email"`
+
+	// UserId Unique identifier of the user
+	UserId string `json:"user_id"`
+
+	// UserName Name of the user, or their email address when they have no name
+	UserName *string `json:"user_name"`
+}
+
+// TeamUsers A page of a team's users, ordered by user ID.
+type TeamUsers struct {
+	// Items Items in this page.
+	Items      []TeamUser         `json:"items"`
+	Pagination PaginationResponse `json:"pagination"`
 }
 
 // Teams A list of teams.
@@ -12438,6 +12633,25 @@ type UpdateServiceAccountRequest struct {
 
 	// PresetPermissions Replaces the account's access as a whole. Refused for an account whose access comes from its role assignments. Temporary; may be removed once fine-grained access control is available.
 	PresetPermissions *ServiceAccountPresetPermissionsRequest `json:"preset_permissions,omitempty"`
+}
+
+// UpdateTeamRequest Request to update a team. Only the fields sent change.
+type UpdateTeamRequest struct {
+	// Icon Emoji icon of the team, up to 10 characters; null clears it
+	Icon Optional[string] `json:"icon,omitzero"`
+
+	// Name Name of the team, unique among the organization's teams
+	Name *string `json:"name,omitempty"`
+}
+
+// UpdateTeamUserRequest Request to change a user's team role.
+//
+// Temporary; may be removed once fine-grained access control is available.
+type UpdateTeamUserRequest struct {
+	// TeamRole A team role a user can be given.
+	//
+	// Temporary; may be removed once fine-grained access control is available.
+	TeamRole TeamRole `json:"team_role"`
 }
 
 // UpdateTrafficRoutingSettings Partial update of an environment's traffic routing rules.
@@ -14400,6 +14614,18 @@ type GetV1TeamsTeamIdModelsParams struct {
 	Name *string `form:"name,omitempty" json:"name,omitempty"`
 }
 
+// GetV1TeamsTeamIdUsersParams defines parameters for GetV1TeamsTeamIdUsers.
+type GetV1TeamsTeamIdUsersParams struct {
+	// Cursor Opaque cursor returned by a previous page. Omit to fetch the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// DirectOnly When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin
+	DirectOnly *bool `form:"direct_only,omitempty" json:"direct_only,omitempty"`
+}
+
 // GetV1TrainingProjectsParams defines parameters for GetV1TrainingProjects.
 type GetV1TrainingProjectsParams struct {
 	// Name Return only the project with this exact name.
@@ -14781,6 +15007,12 @@ type PostV1ServiceAccountsJSONRequestBody = CreateServiceAccountRequest
 // PatchV1ServiceAccountsServiceAccountIdJSONRequestBody defines body for PatchV1ServiceAccountsServiceAccountId for application/json ContentType.
 type PatchV1ServiceAccountsServiceAccountIdJSONRequestBody = UpdateServiceAccountRequest
 
+// PostV1TeamsJSONRequestBody defines body for PostV1Teams for application/json ContentType.
+type PostV1TeamsJSONRequestBody = CreateTeamRequest
+
+// PatchV1TeamsTeamIdJSONRequestBody defines body for PatchV1TeamsTeamId for application/json ContentType.
+type PatchV1TeamsTeamIdJSONRequestBody = UpdateTeamRequest
+
 // PostV1TeamsTeamIdApiKeysJSONRequestBody defines body for PostV1TeamsTeamIdApiKeys for application/json ContentType.
 type PostV1TeamsTeamIdApiKeysJSONRequestBody = CreateAPIKeyRequest
 
@@ -14807,6 +15039,12 @@ type PostV1TeamsTeamIdSecretsJSONRequestBody = UpsertSecretRequest
 
 // PostV1TeamsTeamIdTrainingProjectsJSONRequestBody defines body for PostV1TeamsTeamIdTrainingProjects for application/json ContentType.
 type PostV1TeamsTeamIdTrainingProjectsJSONRequestBody = UpsertTrainingProjectRequest
+
+// PostV1TeamsTeamIdUsersJSONRequestBody defines body for PostV1TeamsTeamIdUsers for application/json ContentType.
+type PostV1TeamsTeamIdUsersJSONRequestBody = CreateTeamUserRequest
+
+// PatchV1TeamsTeamIdUsersUserIdJSONRequestBody defines body for PatchV1TeamsTeamIdUsersUserId for application/json ContentType.
+type PatchV1TeamsTeamIdUsersUserIdJSONRequestBody = UpdateTeamUserRequest
 
 // PostV1TokenJSONRequestBody defines body for PostV1Token for application/json ContentType.
 type PostV1TokenJSONRequestBody = CreateTokenRequest
@@ -15718,6 +15956,21 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventUserTeamRoleUpdated(v AuditLo
 	return err
 }
 
+// AsAuditLogEventUserRemovedFromTeam returns the union data inside the AuditLogEntry_EventData as a AuditLogEventUserRemovedFromTeam
+func (t AuditLogEntry_EventData) AsAuditLogEventUserRemovedFromTeam() (AuditLogEventUserRemovedFromTeam, error) {
+	var body AuditLogEventUserRemovedFromTeam
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventUserRemovedFromTeam overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventUserRemovedFromTeam
+func (t *AuditLogEntry_EventData) FromAuditLogEventUserRemovedFromTeam(v AuditLogEventUserRemovedFromTeam) error {
+	v.EventType = "USER_REMOVED_FROM_TEAM"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventUserRemoved returns the union data inside the AuditLogEntry_EventData as a AuditLogEventUserRemoved
 func (t AuditLogEntry_EventData) AsAuditLogEventUserRemoved() (AuditLogEventUserRemoved, error) {
 	var body AuditLogEventUserRemoved
@@ -15728,6 +15981,51 @@ func (t AuditLogEntry_EventData) AsAuditLogEventUserRemoved() (AuditLogEventUser
 // FromAuditLogEventUserRemoved overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventUserRemoved
 func (t *AuditLogEntry_EventData) FromAuditLogEventUserRemoved(v AuditLogEventUserRemoved) error {
 	v.EventType = "USER_REMOVED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTeamCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTeamCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventTeamCreated() (AuditLogEventTeamCreated, error) {
+	var body AuditLogEventTeamCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTeamCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTeamCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTeamCreated(v AuditLogEventTeamCreated) error {
+	v.EventType = "TEAM_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTeamUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTeamUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventTeamUpdated() (AuditLogEventTeamUpdated, error) {
+	var body AuditLogEventTeamUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTeamUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTeamUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTeamUpdated(v AuditLogEventTeamUpdated) error {
+	v.EventType = "TEAM_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTeamDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTeamDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventTeamDeleted() (AuditLogEventTeamDeleted, error) {
+	var body AuditLogEventTeamDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTeamDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTeamDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventTeamDeleted(v AuditLogEventTeamDeleted) error {
+	v.EventType = "TEAM_DELETED"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16345,6 +16643,12 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventServiceAccountUpdated()
 	case "SSH_CERTIFICATE_SIGNED":
 		return t.AsAuditLogEventSshCertificateSigned()
+	case "TEAM_CREATED":
+		return t.AsAuditLogEventTeamCreated()
+	case "TEAM_DELETED":
+		return t.AsAuditLogEventTeamDeleted()
+	case "TEAM_UPDATED":
+		return t.AsAuditLogEventTeamUpdated()
 	case "TELEMETRY_EXPORT_CREATED":
 		return t.AsAuditLogEventTelemetryExportCreated()
 	case "TELEMETRY_EXPORT_DELETED":
@@ -16363,6 +16667,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventUserJoinedOrganization()
 	case "USER_REMOVED":
 		return t.AsAuditLogEventUserRemoved()
+	case "USER_REMOVED_FROM_TEAM":
+		return t.AsAuditLogEventUserRemovedFromTeam()
 	case "USER_ROLE_UPDATED":
 		return t.AsAuditLogEventUserRoleUpdated()
 	case "USER_TEAM_ROLE_UPDATED":

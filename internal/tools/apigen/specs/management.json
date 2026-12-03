@@ -849,7 +849,7 @@
         },
         "/v1/token": {
             "post": {
-                "summary": "Creates a sandbox access token",
+                "summary": "Creates a sandbox or drive access token",
                 "x-codeSamples": [
                     {
                         "lang": "bash",
@@ -860,7 +860,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/token\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'scopes': ['sandboxes']}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Exchanges your Baseten credentials for a short-lived token that authenticates against the sandbox API. The token carries every team you belong to. Tokens expire after two hours, or when the workload identity access token that requested them expires, whichever is sooner. They cannot be renewed, so request a new one when needed. This endpoint is experimental and may change or be removed without notice.",
+                "description": "Exchanges your Baseten credentials for a short-lived token that authenticates against the sandbox API. The token carries every team you belong to and grants only the requested scopes. Tokens expire after two hours, or when the workload identity access token that requested them expires, whichever is sooner. They cannot be renewed, so request a new one when needed. This endpoint is experimental and may change or be removed without notice.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -962,7 +962,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/secrets/{secret_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Deletes a secret by name in the specified team, or in the caller's organization default team when no team is specified.",
+                "description": "Deletes a secret by name in the specified team. When no team is specified, credentials scoped to a team delete from that team and other callers from the organization's default team.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -1063,7 +1063,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/secrets/{secret_name}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Deletes a secret by name in the specified team, or in the caller's organization default team when no team is specified.",
+                "description": "Deletes a secret by name in the specified team. When no team is specified, credentials scoped to a team delete from that team and other callers from the organization's default team.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -1334,9 +1334,78 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "summary": "Creates a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": \"ml-platform\",\n  \"icon\": \"\\ud83d\\ude80\"\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'name': 'ml-platform', 'icon': '\ud83d\ude80'}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Creates a team. Requires an organization admin, who has access to the new team without being added to it. By default, an organization can have up to 25 teams; contact support to raise the limit. Creating a team past the limit returns 403. Creating a team isn't idempotent: if a request times out, look the team up by name before retrying.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateTeamRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
             }
         },
         "/v1/teams/{team_id}": {
+            "delete": {
+                "summary": "Deletes a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/teams/{team_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Deletes a team, its inactive models, chains, and training projects, its secrets and service accounts, and revokes its team API keys. This can't be undone. Deactivate the team's deployments and stop its training jobs first. The default team can't be deleted. Requires an organization admin.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamTombstoneV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/team_id"
+                }
+            ],
             "get": {
                 "summary": "Gets a team by ID",
                 "x-codeSamples": [
@@ -1363,11 +1432,259 @@
                     }
                 }
             },
+            "patch": {
+                "summary": "Updates a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/teams/{team_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": \"ml-platform\",\n  \"icon\": \"\\ud83d\\ude80\"\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'name': 'ml-platform', 'icon': '\ud83d\ude80'}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Updates the fields you send. Renaming a team keeps its ID. Requires an organization admin.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTeamRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            }
+        },
+        "/v1/teams/{team_id}/users": {
+            "get": {
+                "summary": "Lists a team's users",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/teams/{team_id}/users \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Lists the users with access to the team and their team roles, including users whose access comes only from a directory group or from being an organization admin. Pass `direct_only=true` to list only users given a team role. Service accounts and invited users aren't listed. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "Opaque cursor returned by a previous page. Omit to fetch the first page.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Cursor"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "Maximum number of items to return.",
+                        "schema": {
+                            "default": 100,
+                            "maximum": 1000,
+                            "minimum": 1,
+                            "title": "Limit",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "direct_only",
+                        "in": "query",
+                        "required": false,
+                        "description": "When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin",
+                        "schema": {
+                            "default": false,
+                            "title": "Direct Only",
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamUsersV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
             "parameters": [
                 {
                     "$ref": "#/components/parameters/team_id"
                 }
-            ]
+            ],
+            "post": {
+                "summary": "Adds a user to a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams/{team_id}/users \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"user_id\": \"4kq2v9p\",\n  \"team_role\": \"TEAM_VIEWER\"\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'user_id': '4kq2v9p', 'team_role': 'TEAM_VIEWER'}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Gives the user a team role. Returns 409 when the user already has a team role on the team; to change it, update their team role instead. Organization admins have access to every team and can't be given a team role. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateTeamUserRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamUserV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            }
+        },
+        "/v1/teams/{team_id}/users/{user_id}": {
+            "delete": {
+                "summary": "Removes a user from a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/teams/{team_id}/users/{user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Removes the team role the user was given, which removes them from the team, and reassigns their models, chains, and training projects in the team to an organization admin. Access through a directory group or from being an organization admin remains. Returns 404 when the user wasn't given a team role. Users can't be removed from the default team. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamUserTombstoneV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/team_id"
+                },
+                {
+                    "$ref": "#/components/parameters/user_id"
+                }
+            ],
+            "get": {
+                "summary": "Gets a user on a team",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/teams/{team_id}/users/{user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Returns a user's team roles. Returns 404 when the user has no access to the team. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamUserV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "patch": {
+                "summary": "Changes a user's team role",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/teams/{team_id}/users/{user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"team_role\": \"TEAM_VIEWER\"\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'team_role': 'TEAM_VIEWER'}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Replaces the team role the user was given. Setting the team role they already have changes nothing. Returns 404 when the user wasn't given a team role; to give them one, add them to the team instead. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTeamUserRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamUserV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            }
         },
         "/v1/regions": {
             "get": {
@@ -19024,7 +19341,8 @@
             "TokenScopeV1": {
                 "description": "What a token minted by POST /v1/token grants access to.",
                 "enum": [
-                    "sandboxes"
+                    "sandboxes",
+                    "drives"
                 ],
                 "title": "TokenScopeV1",
                 "type": "string"
@@ -19032,7 +19350,7 @@
             "CreateTokenRequestV1": {
                 "properties": {
                     "scopes": {
-                        "description": "What the token should grant access to. Only `sandboxes` is supported today; the token then authenticates against the sandbox API.",
+                        "description": "What the token should grant access to: `sandboxes`, `drives`, or both.",
                         "examples": [
                             [
                                 "sandboxes"
@@ -19346,6 +19664,22 @@
                         "title": "Name",
                         "type": "string"
                     },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Emoji icon of the team, if any",
+                        "examples": [
+                            "\ud83d\ude80"
+                        ],
+                        "title": "Icon"
+                    },
                     "default": {
                         "type": "boolean",
                         "description": "Whether this is the default team for the organization",
@@ -19403,6 +19737,351 @@
                     }
                 },
                 "title": "TeamsRequestV1",
+                "type": "object"
+            },
+            "CreateTeamRequestV1": {
+                "additionalProperties": false,
+                "description": "Request to create a team.",
+                "properties": {
+                    "name": {
+                        "description": "Name of the team, unique among the organization's teams",
+                        "examples": [
+                            "ml-platform"
+                        ],
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "maxLength": 10,
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Emoji icon of the team, up to 10 characters",
+                        "examples": [
+                            "\ud83d\ude80"
+                        ],
+                        "title": "Icon"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "CreateTeamRequestV1",
+                "type": "object"
+            },
+            "TeamTombstoneV1": {
+                "description": "A deleted team.",
+                "properties": {
+                    "id": {
+                        "description": "Unique identifier of the deleted team",
+                        "title": "Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Name of the deleted team",
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "TeamTombstoneV1",
+                "type": "object"
+            },
+            "UpdateTeamRequestV1": {
+                "additionalProperties": false,
+                "description": "Request to update a team. Only the fields sent change.",
+                "properties": {
+                    "name": {
+                        "anyOf": [
+                            {
+                                "maxLength": 255,
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the team, unique among the organization's teams",
+                        "examples": [
+                            "ml-platform"
+                        ],
+                        "title": "Name"
+                    },
+                    "icon": {
+                        "anyOf": [
+                            {
+                                "maxLength": 10,
+                                "minLength": 1,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Emoji icon of the team, up to 10 characters; null clears it",
+                        "examples": [
+                            "\ud83d\ude80"
+                        ],
+                        "title": "Icon",
+                        "x-null-distinct": true
+                    }
+                },
+                "title": "UpdateTeamRequestV1",
+                "type": "object"
+            },
+            "TeamEffectiveRoleV1": {
+                "description": "The team role that applies to a user, or `ADMIN` for an organization admin.\n\nTemporary; may be removed once fine-grained access control is available.",
+                "enum": [
+                    "TEAM_VIEWER",
+                    "TEAM_MEMBER",
+                    "TEAM_ADMIN",
+                    "ADMIN"
+                ],
+                "title": "TeamEffectiveRoleV1",
+                "type": "string"
+            },
+            "TeamRoleV1": {
+                "description": "A team role a user can be given.\n\nTemporary; may be removed once fine-grained access control is available.",
+                "enum": [
+                    "TEAM_VIEWER",
+                    "TEAM_MEMBER",
+                    "TEAM_ADMIN"
+                ],
+                "title": "TeamRoleV1",
+                "type": "string"
+            },
+            "TeamUserV1": {
+                "description": "A user's access to a team.",
+                "properties": {
+                    "team_id": {
+                        "description": "Unique identifier of the team",
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "description": "Name of the team",
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "description": "Unique identifier of the user",
+                        "title": "User Id",
+                        "type": "string"
+                    },
+                    "user_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Name of the user, or their email address when they have no name",
+                        "title": "User Name"
+                    },
+                    "user_email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Email address of the user",
+                        "title": "User Email"
+                    },
+                    "direct_team_role": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/TeamRoleV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Team role given to the user on this team; null when their access comes only from a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available."
+                    },
+                    "effective_team_role": {
+                        "$ref": "#/components/schemas/TeamEffectiveRoleV1",
+                        "description": "Team role that applies: the strongest of the direct team role and the user's directory groups' team roles on this team, or `ADMIN` for an organization admin. Temporary; may be removed once fine-grained access control is available."
+                    }
+                },
+                "required": [
+                    "team_id",
+                    "team_name",
+                    "user_id",
+                    "user_name",
+                    "user_email",
+                    "direct_team_role",
+                    "effective_team_role"
+                ],
+                "title": "TeamUserV1",
+                "type": "object"
+            },
+            "TeamUsersV1": {
+                "description": "A page of a team's users, ordered by user ID.",
+                "properties": {
+                    "items": {
+                        "description": "Items in this page.",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamUserV1"
+                        },
+                        "title": "Items",
+                        "type": "array"
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationResponseV1",
+                        "description": "Pagination metadata for the page."
+                    }
+                },
+                "required": [
+                    "items",
+                    "pagination"
+                ],
+                "title": "TeamUsersV1",
+                "type": "object"
+            },
+            "TeamUsersRequestV1": {
+                "description": "Request parameters for listing a team's users.",
+                "properties": {
+                    "cursor": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Opaque cursor returned by a previous page. Omit to fetch the first page.",
+                        "title": "Cursor"
+                    },
+                    "limit": {
+                        "default": 100,
+                        "description": "Maximum number of items to return.",
+                        "maximum": 1000,
+                        "minimum": 1,
+                        "title": "Limit",
+                        "type": "integer"
+                    },
+                    "direct_only": {
+                        "default": false,
+                        "description": "When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin",
+                        "title": "Direct Only",
+                        "type": "boolean"
+                    }
+                },
+                "title": "TeamUsersRequestV1",
+                "type": "object"
+            },
+            "CreateTeamUserRequestV1": {
+                "additionalProperties": false,
+                "description": "Request to add a user to a team.\n\nTemporary; may be removed once fine-grained access control is available.",
+                "properties": {
+                    "user_id": {
+                        "description": "ID of the user to add, from `GET /v1/users`",
+                        "examples": [
+                            "4kq2v9p"
+                        ],
+                        "title": "User Id",
+                        "type": "string"
+                    },
+                    "team_role": {
+                        "$ref": "#/components/schemas/TeamRoleV1",
+                        "description": "Team role to give the user"
+                    }
+                },
+                "required": [
+                    "user_id",
+                    "team_role"
+                ],
+                "title": "CreateTeamUserRequestV1",
+                "type": "object"
+            },
+            "TeamUserTombstoneV1": {
+                "description": "A user removed from a team.",
+                "properties": {
+                    "team_id": {
+                        "description": "Unique identifier of the team",
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "description": "Name of the team",
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "description": "Unique identifier of the user",
+                        "title": "User Id",
+                        "type": "string"
+                    },
+                    "user_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Name of the user, or their email address when they have no name",
+                        "title": "User Name"
+                    },
+                    "user_email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Email address of the user",
+                        "title": "User Email"
+                    }
+                },
+                "required": [
+                    "team_id",
+                    "team_name",
+                    "user_id",
+                    "user_name",
+                    "user_email"
+                ],
+                "title": "TeamUserTombstoneV1",
+                "type": "object"
+            },
+            "UpdateTeamUserRequestV1": {
+                "additionalProperties": false,
+                "description": "Request to change a user's team role.\n\nTemporary; may be removed once fine-grained access control is available.",
+                "properties": {
+                    "team_role": {
+                        "$ref": "#/components/schemas/TeamRoleV1",
+                        "description": "Team role to give the user"
+                    }
+                },
+                "required": [
+                    "team_role"
+                ],
+                "title": "UpdateTeamUserRequestV1",
                 "type": "object"
             },
             "RegionV1": {
@@ -20982,6 +21661,9 @@
                                 "SERVICE_ACCOUNT_DELETED": "#/components/schemas/AuditLogEventServiceAccountDeletedV1",
                                 "SERVICE_ACCOUNT_UPDATED": "#/components/schemas/AuditLogEventServiceAccountUpdatedV1",
                                 "SSH_CERTIFICATE_SIGNED": "#/components/schemas/AuditLogEventSshCertificateSignedV1",
+                                "TEAM_CREATED": "#/components/schemas/AuditLogEventTeamCreatedV1",
+                                "TEAM_DELETED": "#/components/schemas/AuditLogEventTeamDeletedV1",
+                                "TEAM_UPDATED": "#/components/schemas/AuditLogEventTeamUpdatedV1",
                                 "TELEMETRY_EXPORT_CREATED": "#/components/schemas/AuditLogEventTelemetryExportCreatedV1",
                                 "TELEMETRY_EXPORT_DELETED": "#/components/schemas/AuditLogEventTelemetryExportDeletedV1",
                                 "TELEMETRY_EXPORT_UPDATED": "#/components/schemas/AuditLogEventTelemetryExportUpdatedV1",
@@ -20991,6 +21673,7 @@
                                 "USER_INVITED": "#/components/schemas/AuditLogEventUserInvitedV1",
                                 "USER_JOINED_ORGANIZATION": "#/components/schemas/AuditLogEventUserJoinedOrganizationV1",
                                 "USER_REMOVED": "#/components/schemas/AuditLogEventUserRemovedV1",
+                                "USER_REMOVED_FROM_TEAM": "#/components/schemas/AuditLogEventUserRemovedFromTeamV1",
                                 "USER_ROLE_UPDATED": "#/components/schemas/AuditLogEventUserRoleUpdatedV1",
                                 "USER_TEAM_ROLE_UPDATED": "#/components/schemas/AuditLogEventUserTeamRoleUpdatedV1",
                                 "VOLUME_DELETED": "#/components/schemas/AuditLogEventVolumeDeletedV1",
@@ -21145,7 +21828,19 @@
                                 "$ref": "#/components/schemas/AuditLogEventUserTeamRoleUpdatedV1"
                             },
                             {
+                                "$ref": "#/components/schemas/AuditLogEventUserRemovedFromTeamV1"
+                            },
+                            {
                                 "$ref": "#/components/schemas/AuditLogEventUserRemovedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTeamCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTeamUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTeamDeletedV1"
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventDirectoryGroupRoleUpdatedV1"
@@ -25910,6 +26605,91 @@
                 "title": "AuditLogEventSshCertificateSignedV1",
                 "type": "object"
             },
+            "AuditLogEventTeamCreatedV1": {
+                "description": "A team was created.",
+                "properties": {
+                    "event_type": {
+                        "const": "TEAM_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "team_id",
+                    "team_name"
+                ],
+                "title": "AuditLogEventTeamCreatedV1",
+                "type": "object"
+            },
+            "AuditLogEventTeamDeletedV1": {
+                "description": "A team was deleted.",
+                "properties": {
+                    "event_type": {
+                        "const": "TEAM_DELETED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "team_id",
+                    "team_name"
+                ],
+                "title": "AuditLogEventTeamDeletedV1",
+                "type": "object"
+            },
+            "AuditLogEventTeamUpdatedV1": {
+                "description": "A team was updated.",
+                "properties": {
+                    "event_type": {
+                        "const": "TEAM_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "description": "The team's name after the update.",
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "changes": {
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/AuditFieldChangeV1"
+                        },
+                        "description": "The fields the update changed, keyed by field name.",
+                        "title": "Changes",
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "team_id",
+                    "team_name",
+                    "changes"
+                ],
+                "title": "AuditLogEventTeamUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventTelemetryExportCreatedV1": {
                 "description": "A telemetry export configuration was created.",
                 "properties": {
@@ -26214,7 +26994,11 @@
                     "WEBHOOK_SIGNING_SECRET_DELETED",
                     "USER_ROLE_UPDATED",
                     "USER_TEAM_ROLE_UPDATED",
+                    "USER_REMOVED_FROM_TEAM",
                     "USER_REMOVED",
+                    "TEAM_CREATED",
+                    "TEAM_UPDATED",
+                    "TEAM_DELETED",
                     "DIRECTORY_GROUP_ROLE_UPDATED",
                     "REQUIRE_GROUP_BASED_ADMINS_ENABLED",
                     "ENVIRONMENT_CREATED",
@@ -26300,6 +27084,47 @@
                     "user_id"
                 ],
                 "title": "AuditLogEventUserJoinedOrganizationV1",
+                "type": "object"
+            },
+            "AuditLogEventUserRemovedFromTeamV1": {
+                "description": "A user was removed from a team.",
+                "properties": {
+                    "event_type": {
+                        "const": "USER_REMOVED_FROM_TEAM",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "title": "User Id",
+                        "type": "string"
+                    },
+                    "user_email": {
+                        "title": "User Email",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "role_name": {
+                        "description": "The team role the user held.",
+                        "title": "Role Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "user_id",
+                    "user_email",
+                    "team_id",
+                    "team_name",
+                    "role_name"
+                ],
+                "title": "AuditLogEventUserRemovedFromTeamV1",
                 "type": "object"
             },
             "AuditLogEventUserRemovedV1": {
@@ -26775,6 +27600,7 @@
                     "GRID",
                     "WEBHOOK_SIGNING_SECRETS",
                     "USER_MANAGEMENT",
+                    "TEAM_MANAGEMENT",
                     "DIRECTORY_GROUP_MANAGEMENT",
                     "SSH",
                     "TELEMETRY_EXPORT",
@@ -53061,6 +53887,14 @@
                 "in": "path",
                 "required": true
             },
+            "user_id": {
+                "schema": {
+                    "type": "string"
+                },
+                "name": "user_id",
+                "in": "path",
+                "required": true
+            },
             "model_id": {
                 "schema": {
                     "type": "string"
@@ -53186,14 +54020,6 @@
                     "type": "string"
                 },
                 "name": "version_tag",
-                "in": "path",
-                "required": true
-            },
-            "user_id": {
-                "schema": {
-                    "type": "string"
-                },
-                "name": "user_id",
                 "in": "path",
                 "required": true
             },

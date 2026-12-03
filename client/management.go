@@ -53,11 +53,20 @@ type ManagementClientOptions struct {
 	// accepting Baseten access tokens directly, so this may change or be
 	// removed in any version.
 	VolumeTokenProvider VolumeTokenProvider
+
+	// DriveTokenProvider supplies the tokens drive requests send, for example
+	// to reuse tokens across processes. If nil, [DefaultDriveTokenProvider] is
+	// used.
+	//
+	// Unstable: drives currently authenticate differently from the rest of
+	// the management API, so this may change or be removed in any version.
+	DriveTokenProvider DriveTokenProvider
 }
 
 // ManagementClient provides access to the Baseten management API.
 type ManagementClient struct {
-	api *managementapi.Client
+	api    *managementapi.Client
+	drives *DriveClient
 
 	// volumeTokenProvider is the configured provider, nil for the default.
 	volumeTokenProvider VolumeTokenProvider
@@ -95,14 +104,17 @@ func NewManagementClient(opts ManagementClientOptions) (*ManagementClient, error
 	}
 	ApplyUserAgentHeader(headers)
 
-	return &ManagementClient{
-		api: &managementapi.Client{
-			BaseURL:    baseURL,
-			HTTPClient: httpClient,
-			Headers:    headers,
-		},
+	api := &managementapi.Client{
+		BaseURL:    baseURL,
+		HTTPClient: httpClient,
+		Headers:    headers,
+	}
+	c := &ManagementClient{
+		api:                 api,
 		volumeTokenProvider: opts.VolumeTokenProvider,
-	}, nil
+	}
+	c.drives = newDriveClient(c, opts.DriveTokenProvider)
+	return c, nil
 }
 
 // API returns the underlying generated management API client. The generated
