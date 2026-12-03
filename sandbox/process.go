@@ -122,10 +122,12 @@ type ProcessExecOptions struct {
 	Name string
 
 	// Timeout kills the process after this long, rounded up to whole
-	// seconds. Zero means never.
+	// seconds. Zero uses the sandbox's default: no limit, or 10 minutes when
+	// KeepAlive is set. A negative value means no limit.
 	Timeout time.Duration
 
 	// KeepAlive keeps the sandbox from going idle while the process runs.
+	// Unless Timeout is set, the process is then killed after 10 minutes.
 	KeepAlive bool
 
 	// RestartOnFailure restarts the process when it fails.
@@ -194,10 +196,12 @@ type ProcessExecStreamOptions struct {
 	Name string
 
 	// Timeout kills the process after this long, rounded up to whole
-	// seconds. Zero means never.
+	// seconds. Zero uses the sandbox's default: no limit, or 10 minutes when
+	// KeepAlive is set. A negative value means no limit.
 	Timeout time.Duration
 
 	// KeepAlive keeps the sandbox from going idle while the process runs.
+	// Unless Timeout is set, the process is then killed after 10 minutes.
 	KeepAlive bool
 
 	// RestartOnFailure restarts the process when it fails.
@@ -620,7 +624,11 @@ func processRequestToAPI(opts ProcessExecStreamOptions) sandboxapi.ProcessReques
 		Stdin:            optional(opts.Stdin),
 		WaitForPorts:     optionalSlice(opts.WaitForPorts),
 	}
-	if opts.Timeout > 0 {
+	switch {
+	case opts.Timeout < 0:
+		noLimit := 0
+		request.Timeout = &noLimit
+	case opts.Timeout > 0:
 		request.Timeout = optional(int((opts.Timeout + time.Second - 1) / time.Second))
 	}
 	return request
