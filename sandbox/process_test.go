@@ -90,6 +90,15 @@ func TestExec(t *testing.T) {
 		require.ErrorAs[*GatewayError](t, err)
 		require.Equal(t, int32(1), calls.Load())
 	})
+
+	t.Run("NegativeTimeoutSendsNoLimit", func(t *testing.T) {
+		sb, lastRequest := execSandbox(t, func(w http.ResponseWriter, _ *http.Request) {
+			respondJSON(w, http.StatusOK, processRecord)
+		})
+		_, err := sb.Process().Exec(t.Context(), ProcessExecOptions{Command: "sleep 900", KeepAlive: true, Timeout: -1})
+		require.NoError(t, err)
+		require.Equal(t, `{"command":"sleep 900","keepAlive":true,"timeout":0}`, lastRequest().body)
+	})
 }
 
 func TestExecStream(t *testing.T) {
@@ -190,6 +199,35 @@ func TestExecStream(t *testing.T) {
 		}
 		require.Equal(t, 1, count)
 	})
+
+	t.Run("NegativeTimeoutSendsNoLimit", func(t *testing.T) {
+		sb, lastRequest := streamSandbox(t, resultRecord)
+		for _, err := range sb.Process().ExecStream(t.Context(), ProcessExecStreamOptions{Command: "sleep 900", KeepAlive: true, Timeout: -1}) {
+			require.NoError(t, err)
+		}
+		require.Equal(t, `{"command":"sleep 900","keepAlive":true,"timeout":0,"waitForCompletion":true}`, lastRequest().body)
+	})
+}
+
+func TestProcessRequestTimeout(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		timeout time.Duration
+		body    string
+	}{
+		{"ZeroLeavesServerDefault", 0, `{"command":"sleep 900","keepAlive":true}`},
+		{"NegativeMeansNoLimit", -time.Nanosecond, `{"command":"sleep 900","keepAlive":true,"timeout":0}`},
+		{"LargeNegativeMeansNoLimit", -time.Hour, `{"command":"sleep 900","keepAlive":true,"timeout":0}`},
+		{"SubSecondRoundsUpToOneSecond", time.Millisecond, `{"command":"sleep 900","keepAlive":true,"timeout":1}`},
+		{"FractionRoundsUp", 1500 * time.Millisecond, `{"command":"sleep 900","keepAlive":true,"timeout":2}`},
+		{"WholeSecondsKept", 2 * time.Minute, `{"command":"sleep 900","keepAlive":true,"timeout":120}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body, err := json.Marshal(processRequestToAPI(ProcessExecStreamOptions{Command: "sleep 900", KeepAlive: true, Timeout: tc.timeout}))
+			require.NoError(t, err)
+			require.Equal(t, tc.body, string(body))
+		})
+	}
 }
 
 func TestProcessList(t *testing.T) {
