@@ -350,7 +350,7 @@ func (defaultDriveTokenProvider) DriveToken(ctx context.Context, opts DriveToken
 		return DriveToken{}, errors.New("mint drive token: no management client")
 	}
 	minted, err := opts.Client.api.PostToken(ctx, managementapi.CreateTokenRequest{
-		Scopes: []managementapi.TokenScope{managementapi.TokenScope_sandboxes},
+		Scopes: []managementapi.TokenScope{managementapi.TokenScope_drives},
 	})
 	if err != nil {
 		return DriveToken{}, err

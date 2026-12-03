@@ -460,12 +460,34 @@ func (c *Client) DeleteServiceAccounts(ctx context.Context, serviceAccountId str
 	})
 }
 
+// DeleteTeams: Deletes a team
+func (c *Client) DeleteTeams(ctx context.Context, teamId string) (*TeamTombstone, error) {
+	return doJSON[TeamTombstone](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/teams/%s",
+		pathArgs:     []any{teamId},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // DeleteTeamsSecrets: Deletes a secret by name
 func (c *Client) DeleteTeamsSecrets(ctx context.Context, teamId string, secretName string) (*SecretTombstone, error) {
 	return doJSON[SecretTombstone](c, ctx, apiRequest{
 		method:       "DELETE",
 		pathFmt:      "/v1/teams/%s/secrets/%s",
 		pathArgs:     []any{teamId, secretName},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// DeleteTeamsUsers: Removes a user from a team
+func (c *Client) DeleteTeamsUsers(ctx context.Context, teamId string, userId string) (*TeamUserTombstone, error) {
+	return doJSON[TeamUserTombstone](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/teams/%s/users/%s",
+		pathArgs:     []any{teamId, userId},
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})
@@ -1921,6 +1943,29 @@ func (c *Client) GetTeamsTeamId(ctx context.Context, teamId string) (*Team, erro
 	})
 }
 
+// GetTeamsUsers: Lists a team's users
+func (c *Client) GetTeamsUsers(ctx context.Context, teamId string, params GetV1TeamsTeamIdUsersParams) (*TeamUsers, error) {
+	return doJSON[TeamUsers](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/teams/%s/users",
+		pathArgs:     []any{teamId},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// GetTeamsUsersUserId: Gets a user on a team
+func (c *Client) GetTeamsUsersUserId(ctx context.Context, teamId string, userId string) (*TeamUser, error) {
+	return doJSON[TeamUser](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/teams/%s/users/%s",
+		pathArgs:     []any{teamId, userId},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // GetTrainingCapacity: Gets training GPU capacity
 func (c *Client) GetTrainingCapacity(ctx context.Context) (*GetTrainingGpuCapacityResponse, error) {
 	return doJSON[GetTrainingGpuCapacityResponse](c, ctx, apiRequest{
@@ -2603,12 +2648,36 @@ func (c *Client) PatchServiceAccounts(ctx context.Context, serviceAccountId stri
 	})
 }
 
+// PatchTeams: Updates a team
+func (c *Client) PatchTeams(ctx context.Context, teamId string, body UpdateTeamRequest) (*Team, error) {
+	return doJSON[Team](c, ctx, apiRequest{
+		method:       "PATCH",
+		pathFmt:      "/v1/teams/%s",
+		pathArgs:     []any{teamId},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // PatchTeamsEnvironmentGroups: Updates an environment group's restriction settings
 func (c *Client) PatchTeamsEnvironmentGroups(ctx context.Context, teamId string, envName string, body UpdateEnvironmentGroupRequest) (*EnvironmentGroup, error) {
 	return doJSON[EnvironmentGroup](c, ctx, apiRequest{
 		method:       "PATCH",
 		pathFmt:      "/v1/teams/%s/environment_groups/%s",
 		pathArgs:     []any{teamId, envName},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PatchTeamsUsers: Changes a user's team role
+func (c *Client) PatchTeamsUsers(ctx context.Context, teamId string, userId string, body UpdateTeamUserRequest) (*TeamUser, error) {
+	return doJSON[TeamUser](c, ctx, apiRequest{
+		method:       "PATCH",
+		pathFmt:      "/v1/teams/%s/users/%s",
+		pathArgs:     []any{teamId, userId},
 		body:         body,
 		successCodes: []int{200},
 		errorCodes:   nil,
@@ -3434,6 +3503,18 @@ func (c *Client) PostServiceAccounts(ctx context.Context, body CreateServiceAcco
 	})
 }
 
+// PostTeams: Creates a team
+func (c *Client) PostTeams(ctx context.Context, body CreateTeamRequest) (*Team, error) {
+	return doJSON[Team](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/teams",
+		pathArgs:     nil,
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // PostTeamsApiKeys: Creates a team API key
 func (c *Client) PostTeamsApiKeys(ctx context.Context, teamId string, body CreateAPIKeyRequest) (*APIKey, error) {
 	return doJSON[APIKey](c, ctx, apiRequest{
@@ -3541,7 +3622,19 @@ func (c *Client) PostTeamsTrainingProjects(ctx context.Context, teamId string, b
 	})
 }
 
-// PostToken: Creates a sandbox access token
+// PostTeamsUsers: Adds a user to a team
+func (c *Client) PostTeamsUsers(ctx context.Context, teamId string, body CreateTeamUserRequest) (*TeamUser, error) {
+	return doJSON[TeamUser](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/teams/%s/users",
+		pathArgs:     []any{teamId},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PostToken: Creates a sandbox or drive access token
 func (c *Client) PostToken(ctx context.Context, body CreateTokenRequest) (*Token, error) {
 	return doJSON[Token](c, ctx, apiRequest{
 		method:       "POST",

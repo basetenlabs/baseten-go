@@ -151,11 +151,11 @@ func TestDriveAuthentication(t *testing.T) {
 		_, err := drives.GetInfo(t.Context(), DriveGetInfoOptions{Name: "data"})
 		require.NoError(t, err)
 	}
-	// One token, minted with the API key for the sandboxes scope, serves
+	// One token, minted with the API key for the drives scope, serves
 	// both requests in place of the API key.
 	require.Len(t, s.mints, 1)
 	require.Equal(t, "Bearer key", s.mints[0].authorization)
-	require.Equal(t, `{"scopes":["sandboxes"]}`, s.mints[0].body)
+	require.Equal(t, `{"scopes":["drives"]}`, s.mints[0].body)
 	for _, request := range s.requests {
 		require.Equal(t, "Bearer token-1", request.authorization)
 	}
