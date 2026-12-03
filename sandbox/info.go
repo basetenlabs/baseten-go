@@ -191,7 +191,7 @@ type FileSystem struct {
 	// MaxMemoryUsage is the most memory the filesystem can use, as a
 	// percentage of the sandbox's memory such as "80%" or a size such as
 	// "2Gi". Cannot be combined with MaxMemoryUsageMegabytes. Both empty
-	// uses the server's default of 50%.
+	// uses the server's default of 80%.
 	MaxMemoryUsage string
 
 	// MaxMemoryUsageMegabytes is the most memory the filesystem can use, in
