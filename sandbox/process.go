@@ -626,8 +626,7 @@ func processRequestToAPI(opts ProcessExecStreamOptions) sandboxapi.ProcessReques
 	}
 	switch {
 	case opts.Timeout < 0:
-		noLimit := 0
-		request.Timeout = &noLimit
+		request.Timeout = new(0)
 	case opts.Timeout > 0:
 		request.Timeout = optional(int((opts.Timeout + time.Second - 1) / time.Second))
 	}
