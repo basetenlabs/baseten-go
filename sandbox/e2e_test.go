@@ -1140,7 +1140,7 @@ func TestE2EImagePushAndCreate(t *testing.T) {
 	dockerfile, err := builder.Dockerfile()
 	require.NoError(t, err)
 	require.True(t, strings.HasSuffix(dockerfile,
-		"COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api\n"+
+		"COPY --from=docker.io/baseten/sandbox:main /sandbox-api /usr/local/bin/sandbox-api\n"+
 			`ENTRYPOINT ["/usr/local/bin/sandbox-api"]`+"\n"), "no injected lines in %s", dockerfile)
 	pushed, err := client.Images().Push(ctx, sandbox.ImagePushOptions{Name: imageName, SourceBuilder: builder})
 	require.NoError(t, err)

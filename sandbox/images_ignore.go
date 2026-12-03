@@ -44,7 +44,7 @@ type ImageIgnoreFileProcessorOptions struct {
 
 // defaultIgnoredNames are left out at any depth by [DefaultImageIgnoreFile].
 var defaultIgnoredNames = []string{
-	".blaxel", ".env.build", ".docker", ".git", "dist", ".venv", "venv",
+	".baseten", ".blaxel", ".env.build", ".docker", ".git", "dist", ".venv", "venv",
 	"node_modules", ".env", ".next", "__pycache__",
 }
 
@@ -52,6 +52,7 @@ var defaultIgnoredNames = []string{
 // context by the default rules, applied when the directory has no
 // .dockerignore. Its result is the same as this .dockerignore:
 //
+//	**/.baseten
 //	**/.blaxel
 //	**/.env.build
 //	**/.docker

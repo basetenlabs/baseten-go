@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	defaultSandboxAPIImage = "ghcr.io/blaxel-ai/sandbox:latest"
+	defaultSandboxAPIImage = "docker.io/baseten/sandbox:main"
 	sandboxAPIPath         = "/usr/local/bin/sandbox-api"
 	defaultAddFileMode     = fs.FileMode(0o644)
 )
@@ -81,7 +81,7 @@ type ImageBuilderOptions struct {
 
 	// SandboxAPIImage is the image to copy the sandbox API binary from, when
 	// the Dockerfile does not bring it in itself. Empty uses
-	// ghcr.io/blaxel-ai/sandbox:latest.
+	// docker.io/baseten/sandbox:main.
 	SandboxAPIImage string
 }
 
@@ -122,7 +122,7 @@ func (b *ImageBuilder) Dockerfile() (string, error) {
 	}
 	lines := append([]string{"FROM " + b.baseImage}, b.instructions...)
 	text := strings.Join(lines, "\n")
-	if !strings.Contains(text, "sandbox-api") && !strings.Contains(text, "blaxel-ai/sandbox") {
+	if !strings.Contains(text, "sandbox-api") && !strings.Contains(text, "baseten/sandbox") && !strings.Contains(text, "blaxel-ai/sandbox") {
 		lines = append(lines, "COPY --from="+b.sandboxAPIImage+" /sandbox-api "+sandboxAPIPath)
 	}
 	// Read from the lines rather than tracked by Entrypoint, so one written
