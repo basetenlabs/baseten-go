@@ -149,6 +149,18 @@ func TestImageBuilder(t *testing.T) {
 			"sandbox API copy injected")
 		require.False(t, strings.Contains(requireDockerfile(t, NewImageBuilder("ghcr.io/blaxel-ai/sandbox:v1")), injectedSandboxAPI[0]),
 			"sandbox API copy injected")
+		require.False(t, strings.Contains(requireDockerfile(t, NewImageBuilder("debian:bookworm-slim").DockerfileLines("FROM --platform=linux/amd64 baseten/sandbox:main AS api")), injectedSandboxAPI[0]),
+			"sandbox API copy injected")
+	})
+
+	t.Run("SandboxAPICopyKeptWhenImageNameIsOnlyMentioned", func(t *testing.T) {
+		for _, builder := range []*ImageBuilder{
+			baseBuilder().RunCommands("mkdir -p /opt/baseten/sandbox"),
+			baseBuilder().Label(map[string]string{"source": "docker.io/baseten/sandbox:main"}),
+			NewImageBuilder("example.com/baseten/sandbox-tools:v1"),
+		} {
+			require.True(t, strings.Contains(requireDockerfile(t, builder), injectedSandboxAPI[0]), "sandbox API copy missing")
+		}
 	})
 
 	t.Run("SandboxAPIFromGivenImage", func(t *testing.T) {

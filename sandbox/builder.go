@@ -30,6 +30,8 @@ var (
 	shellSafe = regexp.MustCompile(`^[A-Za-z0-9._\-+=:/@~^*]+$`)
 
 	entrypointLine = regexp.MustCompile(`(?i)^\s*ENTRYPOINT\b`)
+
+	sandboxAPIBaseImage = regexp.MustCompile(`(?im)^\s*FROM\s+(?:--\S+\s+)*(?:\S+/)?(?:baseten|blaxel-ai)/sandbox(?:[:@]\S*)?(?:\s|$)`)
 )
 
 // ImageBuilder describes an image as a Dockerfile and the files it copies in,
@@ -122,7 +124,7 @@ func (b *ImageBuilder) Dockerfile() (string, error) {
 	}
 	lines := append([]string{"FROM " + b.baseImage}, b.instructions...)
 	text := strings.Join(lines, "\n")
-	if !strings.Contains(text, "sandbox-api") && !strings.Contains(text, "baseten/sandbox") && !strings.Contains(text, "blaxel-ai/sandbox") {
+	if !strings.Contains(text, "sandbox-api") && !sandboxAPIBaseImage.MatchString(text) {
 		lines = append(lines, "COPY --from="+b.sandboxAPIImage+" /sandbox-api "+sandboxAPIPath)
 	}
 	// Read from the lines rather than tracked by Entrypoint, so one written
