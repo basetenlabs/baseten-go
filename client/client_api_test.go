@@ -200,6 +200,43 @@ func TestManagementOptionalUnmarshal(t *testing.T) {
 	}
 }
 
+func TestGridRouteMetadataAutoCompactTokenLimit(t *testing.T) {
+	limit := 12345
+	tests := []struct {
+		name string
+		body string
+		want *int
+	}{
+		{name: "value", body: `{"context_window":100000,"auto_compact_token_limit":12345}`, want: &limit},
+		{name: "null", body: `{"context_window":100000,"auto_compact_token_limit":null}`},
+		{name: "absent", body: `{"context_window":100000}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var metadata managementapi.GridRouteMetadata
+			require.NoError(t, json.Unmarshal([]byte(tt.body), &metadata))
+			require.True(t, metadata.ContextWindow != nil, "expected context window")
+			require.Equal(t, 100000, *metadata.ContextWindow)
+			if tt.want == nil {
+				require.Nil(t, metadata.AutoCompactTokenLimit)
+			} else {
+				require.True(t, metadata.AutoCompactTokenLimit != nil, "expected auto-compaction limit")
+				require.Equal(t, *tt.want, *metadata.AutoCompactTokenLimit)
+			}
+
+			encoded, err := json.Marshal(metadata)
+			require.NoError(t, err)
+			var fields map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal(encoded, &fields))
+			value, present := fields["auto_compact_token_limit"]
+			require.Equal(t, tt.want != nil, present)
+			if present {
+				require.Equal(t, "12345", string(value))
+			}
+		})
+	}
+}
+
 func TestManagementGetAuditLogs(t *testing.T) {
 	var cap requestCapture
 	srv := newTestServer(t, 200, map[string]any{
