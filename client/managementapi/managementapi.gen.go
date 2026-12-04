@@ -7918,7 +7918,8 @@ type GridRouteClassifiersResponse struct {
 // GridRouteMetadata defines model for GridRouteMetadata.
 type GridRouteMetadata struct {
 	// ApiFormats API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.
-	ApiFormats []GridRouteMetadataApiFormats `json:"api_formats"`
+	ApiFormats            []GridRouteMetadataApiFormats `json:"api_formats"`
+	AutoCompactTokenLimit *int                          `json:"auto_compact_token_limit,omitempty"`
 
 	// ContextWindow Total context window in tokens.
 	ContextWindow *int `json:"context_window"`

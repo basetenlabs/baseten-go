@@ -47358,6 +47358,18 @@
             },
             "GridRouteMetadataV1": {
                 "properties": {
+                    "auto_compact_token_limit": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Auto Compact Token Limit"
+                    },
                     "slug": {
                         "anyOf": [
                             {
