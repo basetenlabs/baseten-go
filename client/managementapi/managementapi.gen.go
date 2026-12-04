@@ -413,6 +413,8 @@ const (
 	AuditLogEventType_USER_ROLE_UPDATED                                      AuditLogEventType = "USER_ROLE_UPDATED"
 	AuditLogEventType_USER_TEAM_ROLE_UPDATED                                 AuditLogEventType = "USER_TEAM_ROLE_UPDATED"
 	AuditLogEventType_VOLUME_DELETED                                         AuditLogEventType = "VOLUME_DELETED"
+	AuditLogEventType_VOLUME_SYNC_CANCELED                                   AuditLogEventType = "VOLUME_SYNC_CANCELED"
+	AuditLogEventType_VOLUME_SYNC_CREATED                                    AuditLogEventType = "VOLUME_SYNC_CREATED"
 	AuditLogEventType_VOLUME_TAG_DELETED                                     AuditLogEventType = "VOLUME_TAG_DELETED"
 	AuditLogEventType_VOLUME_TAG_SET                                         AuditLogEventType = "VOLUME_TAG_SET"
 	AuditLogEventType_VOLUME_UPDATED                                         AuditLogEventType = "VOLUME_UPDATED"
@@ -575,6 +577,10 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_USER_TEAM_ROLE_UPDATED:
 		return true
 	case AuditLogEventType_VOLUME_DELETED:
+		return true
+	case AuditLogEventType_VOLUME_SYNC_CANCELED:
+		return true
+	case AuditLogEventType_VOLUME_SYNC_CREATED:
 		return true
 	case AuditLogEventType_VOLUME_TAG_DELETED:
 		return true
@@ -4282,6 +4288,30 @@ type AuditLogEventVolumeDeleted struct {
 	VolumeRef       string  `json:"volume_ref"`
 }
 
+// AuditLogEventVolumeSyncCanceled A volume sync was canceled.
+type AuditLogEventVolumeSyncCanceled struct {
+	EventType string `json:"event_type"`
+
+	// Hosting Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.
+	Hosting *string `json:"hosting,omitempty"`
+
+	// SyncId ID of the volume sync, as the volume syncs API returns it.
+	SyncId    string `json:"sync_id"`
+	VolumeRef string `json:"volume_ref"`
+}
+
+// AuditLogEventVolumeSyncCreated A volume sync was started into a volume.
+type AuditLogEventVolumeSyncCreated struct {
+	EventType string `json:"event_type"`
+
+	// Hosting Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.
+	Hosting *string `json:"hosting,omitempty"`
+
+	// SyncId ID of the volume sync, as the volume syncs API returns it.
+	SyncId    string `json:"sync_id"`
+	VolumeRef string `json:"volume_ref"`
+}
+
 // AuditLogEventVolumeTagDeleted Deleting a volume tag succeeded. `deleted` is false if the tag was already absent.
 type AuditLogEventVolumeTagDeleted struct {
 	Deleted   bool   `json:"deleted"`
@@ -6434,6 +6464,9 @@ type DeploymentArchivePayload struct {
 
 	// CreateEnvironmentIfMissing Create the environment named by `environment_name` if it does not exist yet. If false, a push to an environment that does not exist is rejected. Only meaningful when `environment_name` is set to something other than `production`, which always exists. This field currently defaults to true, but that default will change to false in a future release. Set it explicitly to avoid a behavior change.
 	CreateEnvironmentIfMissing *bool `json:"create_environment_if_missing,omitempty"`
+
+	// Deactivated If true, create the deployment deactivated: its model and deployment IDs are returned, but nothing is built or started until it is activated with `POST /v1/models/{model_id}/deployments/{deployment_id}/activate`. Cannot be set with `is_development` or `environment_name`.
+	Deactivated *bool `json:"deactivated,omitempty"`
 
 	// DeployTimeoutMinutes Deploy timeout in minutes; allowed range 10 to 1440. Server default applies if unset.
 	DeployTimeoutMinutes *int `json:"deploy_timeout_minutes,omitempty"`
@@ -16241,6 +16274,36 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeUpdated(v AuditLogEvent
 	return err
 }
 
+// AsAuditLogEventVolumeSyncCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventVolumeSyncCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventVolumeSyncCreated() (AuditLogEventVolumeSyncCreated, error) {
+	var body AuditLogEventVolumeSyncCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventVolumeSyncCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventVolumeSyncCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeSyncCreated(v AuditLogEventVolumeSyncCreated) error {
+	v.EventType = "VOLUME_SYNC_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventVolumeSyncCanceled returns the union data inside the AuditLogEntry_EventData as a AuditLogEventVolumeSyncCanceled
+func (t AuditLogEntry_EventData) AsAuditLogEventVolumeSyncCanceled() (AuditLogEventVolumeSyncCanceled, error) {
+	var body AuditLogEventVolumeSyncCanceled
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventVolumeSyncCanceled overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventVolumeSyncCanceled
+func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeSyncCanceled(v AuditLogEventVolumeSyncCanceled) error {
+	v.EventType = "VOLUME_SYNC_CANCELED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventTelemetryExportCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTelemetryExportCreated
 func (t AuditLogEntry_EventData) AsAuditLogEventTelemetryExportCreated() (AuditLogEventTelemetryExportCreated, error) {
 	var body AuditLogEventTelemetryExportCreated
@@ -16675,6 +16738,10 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventUserTeamRoleUpdated()
 	case "VOLUME_DELETED":
 		return t.AsAuditLogEventVolumeDeleted()
+	case "VOLUME_SYNC_CANCELED":
+		return t.AsAuditLogEventVolumeSyncCanceled()
+	case "VOLUME_SYNC_CREATED":
+		return t.AsAuditLogEventVolumeSyncCreated()
 	case "VOLUME_TAG_DELETED":
 		return t.AsAuditLogEventVolumeTagDeleted()
 	case "VOLUME_TAG_SET":

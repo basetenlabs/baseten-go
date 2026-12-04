@@ -124,6 +124,11 @@ type PushModelOptions struct {
 	// EnvironmentName, and PreserveEnvInstanceType must be left unset.
 	IsDevelopment bool
 
+	// Deactivated creates the deployment without building or starting any
+	// replicas until it is activated. Cannot be combined with IsDevelopment or
+	// EnvironmentName.
+	Deactivated bool
+
 	// UserEnv is client environment metadata (for example client version,
 	// Python version), validated server-side.
 	UserEnv map[string]any
@@ -333,6 +338,7 @@ func (o PushModelOptions) basePayloadOptionFields() []string {
 		{"Labels", b.Labels != nil},
 		{"DeployTimeoutMinutes", b.DeployTimeoutMinutes != nil},
 		{"IsDevelopment", b.IsDevelopment != nil},
+		{"Deactivated", b.Deactivated != nil},
 		{"UserEnv", b.UserEnv != nil},
 		{"InstanceTypeID", b.InstanceTypeId != nil},
 	} {
@@ -373,6 +379,9 @@ func pushModelPayload(opts PushModelOptions) managementapi.DeploymentArchivePayl
 	}
 	if opts.IsDevelopment {
 		payload.IsDevelopment = &opts.IsDevelopment
+	}
+	if opts.Deactivated {
+		payload.Deactivated = &opts.Deactivated
 	}
 	if opts.InstanceTypeID != "" {
 		payload.InstanceTypeId = &opts.InstanceTypeID

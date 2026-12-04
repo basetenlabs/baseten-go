@@ -174,6 +174,10 @@ func TestPushModelValidation(t *testing.T) {
 			instanceType := "A10Gx4x16"
 			o.BasePayload.InstanceTypeId = &instanceType
 		},
+		"BasePayloadDeactivated": func(o *client.PushModelOptions) {
+			deactivated := true
+			o.BasePayload.Deactivated = &deactivated
+		},
 		"ConfigYAMLWithExternalDirs": func(o *client.PushModelOptions) {
 			o.Archive = modelarchive.BuildModelArchiveOptions{ExternalPackageDirs: []string{"lib"}}
 			o.ArchiveFromConfigYAML = []byte("model_name: my-model\n")
@@ -296,6 +300,35 @@ func TestPushModelCreateInTeam(t *testing.T) {
 	source, ok := commit["source"].(map[string]any)
 	require.True(t, ok, "expected a source, got %T", commit["source"])
 	require.Equal(t, true, source["disable_archive_download"])
+}
+
+func TestPushModelDeactivated(t *testing.T) {
+	srv := &pushTestServer{responses: map[string]any{
+		"/v1/prepare_model_upload": pushPrepareResponse,
+		"/v1/models":               pushCommitResponse,
+	}}
+	cl := newPushTestServer(t, srv)
+
+	result, err := cl.PushModel(context.Background(), client.PushModelOptions{
+		Config:        map[string]any{"model_name": "my-model"},
+		Archive:       modelarchive.BuildModelArchiveOptions{Dir: newPushModelDir(t)},
+		Deactivated:   true,
+		ModelUploader: func(_ context.Context, u client.ModelUpload) error { _, _ = collectUpload(t, u); return nil },
+	})
+	require.NoError(t, err)
+	require.True(t, result.ModelCreated, "expected a created model")
+
+	prepare := pushRequestBody(t, requestByPath(t, srv, "/v1/prepare_model_upload"))
+	prepDep, ok := prepare["deployment"].(map[string]any)
+	require.True(t, ok, "expected prepare deployment, got %T", prepare["deployment"])
+	require.Equal(t, true, prepDep["deactivated"])
+
+	commit := pushRequestBody(t, requestByPath(t, srv, "/v1/models"))
+	source, ok := commit["source"].(map[string]any)
+	require.True(t, ok, "expected a source, got %T", commit["source"])
+	commitDep, ok := source["deployment"].(map[string]any)
+	require.True(t, ok, "expected commit deployment, got %T", source["deployment"])
+	require.Equal(t, true, commitDep["deactivated"])
 }
 
 func TestPushModelExisting(t *testing.T) {
