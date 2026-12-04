@@ -20712,6 +20712,12 @@
                         "title": "Is Development",
                         "type": "boolean"
                     },
+                    "deactivated": {
+                        "default": false,
+                        "description": "If true, create the deployment deactivated: its model and deployment IDs are returned, but nothing is built or started until it is activated with `POST /v1/models/{model_id}/deployments/{deployment_id}/activate`. Cannot be set with `is_development` or `environment_name`.",
+                        "title": "Deactivated",
+                        "type": "boolean"
+                    },
                     "autoscaling_settings": {
                         "anyOf": [
                             {
@@ -21677,6 +21683,8 @@
                                 "USER_ROLE_UPDATED": "#/components/schemas/AuditLogEventUserRoleUpdatedV1",
                                 "USER_TEAM_ROLE_UPDATED": "#/components/schemas/AuditLogEventUserTeamRoleUpdatedV1",
                                 "VOLUME_DELETED": "#/components/schemas/AuditLogEventVolumeDeletedV1",
+                                "VOLUME_SYNC_CANCELED": "#/components/schemas/AuditLogEventVolumeSyncCanceledV1",
+                                "VOLUME_SYNC_CREATED": "#/components/schemas/AuditLogEventVolumeSyncCreatedV1",
                                 "VOLUME_TAG_DELETED": "#/components/schemas/AuditLogEventVolumeTagDeletedV1",
                                 "VOLUME_TAG_SET": "#/components/schemas/AuditLogEventVolumeTagSetV1",
                                 "VOLUME_UPDATED": "#/components/schemas/AuditLogEventVolumeUpdatedV1",
@@ -21883,6 +21891,12 @@
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventVolumeUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventVolumeSyncCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventVolumeSyncCanceledV1"
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventTelemetryExportCreatedV1"
@@ -27013,6 +27027,8 @@
                     "VOLUME_TAG_SET",
                     "VOLUME_TAG_DELETED",
                     "VOLUME_UPDATED",
+                    "VOLUME_SYNC_CREATED",
+                    "VOLUME_SYNC_CANCELED",
                     "TELEMETRY_EXPORT_CREATED",
                     "TELEMETRY_EXPORT_UPDATED",
                     "TELEMETRY_EXPORT_DELETED",
@@ -27256,6 +27272,70 @@
                     "versions_deleted"
                 ],
                 "title": "AuditLogEventVolumeDeletedV1",
+                "type": "object"
+            },
+            "AuditLogEventVolumeSyncCanceledV1": {
+                "description": "A volume sync was canceled.",
+                "properties": {
+                    "volume_ref": {
+                        "title": "Volume Ref",
+                        "type": "string"
+                    },
+                    "hosting": {
+                        "default": "BASETEN_CLOUD",
+                        "description": "Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.",
+                        "title": "Hosting",
+                        "type": "string"
+                    },
+                    "event_type": {
+                        "const": "VOLUME_SYNC_CANCELED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "sync_id": {
+                        "description": "ID of the volume sync, as the volume syncs API returns it.",
+                        "title": "Sync Id",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "volume_ref",
+                    "event_type",
+                    "sync_id"
+                ],
+                "title": "AuditLogEventVolumeSyncCanceledV1",
+                "type": "object"
+            },
+            "AuditLogEventVolumeSyncCreatedV1": {
+                "description": "A volume sync was started into a volume.",
+                "properties": {
+                    "volume_ref": {
+                        "title": "Volume Ref",
+                        "type": "string"
+                    },
+                    "hosting": {
+                        "default": "BASETEN_CLOUD",
+                        "description": "Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.",
+                        "title": "Hosting",
+                        "type": "string"
+                    },
+                    "event_type": {
+                        "const": "VOLUME_SYNC_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "sync_id": {
+                        "description": "ID of the volume sync, as the volume syncs API returns it.",
+                        "title": "Sync Id",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "volume_ref",
+                    "event_type",
+                    "sync_id"
+                ],
+                "title": "AuditLogEventVolumeSyncCreatedV1",
                 "type": "object"
             },
             "AuditLogEventVolumeTagDeletedV1": {
