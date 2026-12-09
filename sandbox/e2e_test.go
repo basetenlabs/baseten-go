@@ -1244,18 +1244,23 @@ func TestE2EImagePushAndCreate(t *testing.T) {
 	info, err := client.Images().GetInfo(ctx, sandbox.ImageGetInfoOptions{Name: imageName})
 	require.NoError(t, err)
 	require.Equal(t, sandbox.ImageStatusBuilt, info.Status)
+	require.True(t, info.TagCount > 0, "no tags")
 	var listed []string
 	for image, err := range client.Images().List(ctx, sandbox.ImageListOptions{NamePrefix: imageName}) {
 		require.NoError(t, err)
 		listed = append(listed, image.Name)
 	}
 	require.Equal(t, imageName, strings.Join(listed, ","))
-	tags := 0
-	for _, err := range client.Images().ListTags(ctx, sandbox.ImageListTagsOptions{Name: imageName}) {
-		require.NoError(t, err)
-		tags++
-	}
-	require.True(t, tags > 0, "no tags")
+	// The tag list is eventually consistent, so right after a build it can
+	// briefly have fewer tags than the image.
+	require.Eventually(t, 30*time.Second, 200*time.Millisecond, func(attempt require.T) {
+		tags := 0
+		for _, err := range client.Images().ListTags(ctx, sandbox.ImageListTagsOptions{Name: imageName}) {
+			require.NoError(t, err)
+			tags++
+		}
+		require.Equal(attempt, info.TagCount, tags)
+	})
 
 	sandboxCreated = true
 	_, err = client.Create(ctx, sandbox.CreateOptions{

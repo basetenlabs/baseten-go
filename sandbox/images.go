@@ -368,7 +368,8 @@ type ImageListTagsOptions struct {
 
 // ListTags lists an image's versions, fetching further pages as iteration
 // reaches them. An error is yielded as the second value and ends the
-// iteration.
+// iteration. The listing is eventually consistent, so right after a push it
+// may briefly be missing versions that [ImageInfo.TagCount] already counts.
 func (c *ImageClient) ListTags(ctx context.Context, opts ImageListTagsOptions) iter.Seq2[*ImageTagInfo, error] {
 	return func(yield func(*ImageTagInfo, error) bool) {
 		if opts.Name == "" {
