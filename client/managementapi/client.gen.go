@@ -1966,6 +1966,18 @@ func (c *Client) GetTeamsUsersUserId(ctx context.Context, teamId string, userId 
 	})
 }
 
+// GetTelemetryExportConfig: Gets the telemetry export configuration
+func (c *Client) GetTelemetryExportConfig(ctx context.Context, params GetV1TelemetryExportConfigParams) (*TelemetryExportConfig, error) {
+	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/telemetry_export_config",
+		pathArgs:     nil,
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // GetTrainingCapacity: Gets training GPU capacity
 func (c *Client) GetTrainingCapacity(ctx context.Context) (*GetTrainingGpuCapacityResponse, error) {
 	return doJSON[GetTrainingGpuCapacityResponse](c, ctx, apiRequest{
@@ -2678,6 +2690,18 @@ func (c *Client) PatchTeamsUsers(ctx context.Context, teamId string, userId stri
 		method:       "PATCH",
 		pathFmt:      "/v1/teams/%s/users/%s",
 		pathArgs:     []any{teamId, userId},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PatchTelemetryExportConfig: Partially updates a telemetry export configuration
+func (c *Client) PatchTelemetryExportConfig(ctx context.Context, id string, body PatchTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
+	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
+		method:       "PATCH",
+		pathFmt:      "/v1/telemetry_export_config/%s",
+		pathArgs:     []any{id},
 		body:         body,
 		successCodes: []int{200},
 		errorCodes:   nil,
@@ -3628,6 +3652,18 @@ func (c *Client) PostTeamsUsers(ctx context.Context, teamId string, body CreateT
 		method:       "POST",
 		pathFmt:      "/v1/teams/%s/users",
 		pathArgs:     []any{teamId},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PostTelemetryExportConfig: Creates a telemetry export configuration
+func (c *Client) PostTelemetryExportConfig(ctx context.Context, body CreateTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
+	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/telemetry_export_config",
+		pathArgs:     nil,
 		body:         body,
 		successCodes: []int{200},
 		errorCodes:   nil,
