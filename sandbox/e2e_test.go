@@ -93,9 +93,10 @@ func TestMain(m *testing.M) {
 		}
 	}
 	// Stopped only once the shared sandbox is deleted, so the watchdog still
-	// covers a delete that hangs.
-	if watchdog != nil {
-		watchdog.Stop()
+	// covers a delete that hangs. If it already fired, its panic ends the run
+	// once its cleanups finish.
+	if watchdog != nil && !watchdog.Stop() {
+		select {}
 	}
 	os.Exit(code)
 }
