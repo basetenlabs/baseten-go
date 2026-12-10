@@ -73,6 +73,8 @@ var timeoutCleanups struct {
 	sync.Mutex
 	next int
 	fns  map[int]func(context.Context) error
+	// Set once the cleanups have started, after which none can be added.
+	stopping bool
 }
 
 func TestMain(m *testing.M) {
@@ -84,14 +86,16 @@ func TestMain(m *testing.M) {
 		watchdog = time.AfterFunc(timeout-timeoutCleanupMargin, runTimeoutCleanups)
 	}
 	code := m.Run()
-	if watchdog != nil {
-		watchdog.Stop()
-	}
 	if shared.name != "" {
 		if err := deleteSharedSandbox(); err != nil {
 			log.Print(err)
 			code = 1
 		}
+	}
+	// Stopped only once the shared sandbox is deleted, so the watchdog still
+	// covers a delete that hangs.
+	if watchdog != nil {
+		watchdog.Stop()
 	}
 	os.Exit(code)
 }
@@ -123,6 +127,13 @@ func deleteSharedSandbox() error {
 func addTimeoutCleanup(cleanup func(context.Context) error) int {
 	timeoutCleanups.Lock()
 	defer timeoutCleanups.Unlock()
+	if timeoutCleanups.stopping {
+		// Registration comes before creating, so parking here keeps the test
+		// from creating anything the cleanups would miss. The watchdog's panic
+		// ends it.
+		timeoutCleanups.Unlock()
+		select {}
+	}
 	if timeoutCleanups.fns == nil {
 		timeoutCleanups.fns = map[int]func(context.Context) error{}
 	}
@@ -147,18 +158,23 @@ func cleanupOnTimeout(t *testing.T, cleanup func(context.Context) error) {
 // -timeout would, so no test goes on to create more.
 func runTimeoutCleanups() {
 	timeoutCleanups.Lock()
+	timeoutCleanups.stopping = true
 	var cleanups []func(context.Context) error
 	for _, key := range slices.Backward(slices.Sorted(maps.Keys(timeoutCleanups.fns))) {
 		cleanups = append(cleanups, timeoutCleanups.fns[key])
 	}
 	timeoutCleanups.Unlock()
-	// All of them must finish before -timeout's own panic.
-	ctx, cancel := context.WithTimeout(context.Background(), timeoutCleanupMargin*3/4)
-	defer cancel()
-	for _, cleanup := range cleanups {
+	// All of them must finish before -timeout's own panic. Each gets an even
+	// share of what is left, so one that stalls cannot take the others' time,
+	// and what one leaves unused goes to the rest.
+	deadline := time.Now().Add(timeoutCleanupMargin * 3 / 4)
+	for i, cleanup := range cleanups {
+		share := time.Until(deadline) / time.Duration(len(cleanups)-i)
+		ctx, cancel := context.WithTimeout(context.Background(), share)
 		if err := cleanup(ctx); err != nil {
 			log.Printf("cleanup before -timeout failed: %v", err)
 		}
+		cancel()
 	}
 	debug.SetTraceback("all")
 	panic(fmt.Sprintf("test run within %v of -timeout; deleted its resources first", timeoutCleanupMargin))
@@ -411,17 +427,9 @@ func TestE2EVolume(t *testing.T) {
 	}
 
 	// Cleanups run last-registered first, so sandboxes are deleted before the
-	// volume, which cannot be deleted while mounted.
-	t.Cleanup(func() {
-		require.Eventually(t, e2eVolumeWait, e2eVolumePoll, func(attempt require.T) {
-			_, err := volumes.Delete(context.Background(), sandbox.VolumeDeleteOptions{Name: volumeName})
-			if err == nil || apiErrorStatus(err) == http.StatusNotFound {
-				return
-			}
-			require.Equal(t, http.StatusConflict, apiErrorStatus(err))
-			require.NoError(attempt, err)
-		})
-	})
+	// volume, which cannot be deleted while mounted. Each timeout cleanup is
+	// registered before its normal one, so it stays registered until the normal
+	// one is done.
 	cleanupOnTimeout(t, func(ctx context.Context) error {
 		// Retries until the deleted sandboxes have let go of the volume.
 		deadline := time.Now().Add(e2eVolumeWait)
@@ -435,18 +443,28 @@ func TestE2EVolume(t *testing.T) {
 			time.Sleep(e2eVolumePoll)
 		}
 	})
-	deleteSandboxOnCleanup := func(name string) {
-		t.Cleanup(func() {
-			_, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: name})
-			if apiErrorStatus(err) != http.StatusNotFound {
-				require.NoError(t, err)
+	t.Cleanup(func() {
+		require.Eventually(t, e2eVolumeWait, e2eVolumePoll, func(attempt require.T) {
+			_, err := volumes.Delete(context.Background(), sandbox.VolumeDeleteOptions{Name: volumeName})
+			if err == nil || apiErrorStatus(err) == http.StatusNotFound {
+				return
 			}
+			require.Equal(t, http.StatusConflict, apiErrorStatus(err))
+			require.NoError(attempt, err)
 		})
+	})
+	deleteSandboxOnCleanup := func(name string) {
 		cleanupOnTimeout(t, func(ctx context.Context) error {
 			if _, err := client.Delete(ctx, sandbox.DeleteOptions{Name: name}); err != nil && !isNotFound(err) {
 				return fmt.Errorf("deleting sandbox %s: %w", name, err)
 			}
 			return nil
+		})
+		t.Cleanup(func() {
+			_, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: name})
+			if apiErrorStatus(err) != http.StatusNotFound {
+				require.NoError(t, err)
+			}
 		})
 	}
 	var writerName string
@@ -578,13 +596,8 @@ func TestE2EDrive(t *testing.T) {
 		require.True(t, t.Run(name, run), "step %s failed", name)
 	}
 
-	t.Cleanup(func() {
-		_, err := drives.Delete(context.Background(), client.DriveDeleteOptions{Name: driveName})
-		var responseErr *managementapi.ResponseError
-		if !errors.As(err, &responseErr) || responseErr.StatusCode != http.StatusNotFound {
-			require.NoError(t, err)
-		}
-	})
+	// Registered before the normal cleanup, so it stays registered until that
+	// is done.
 	cleanupOnTimeout(t, func(ctx context.Context) error {
 		_, err := drives.Delete(ctx, client.DriveDeleteOptions{Name: driveName})
 		var responseErr *managementapi.ResponseError
@@ -592,6 +605,13 @@ func TestE2EDrive(t *testing.T) {
 			return fmt.Errorf("deleting drive %s: %w", driveName, err)
 		}
 		return nil
+	})
+	t.Cleanup(func() {
+		_, err := drives.Delete(context.Background(), client.DriveDeleteOptions{Name: driveName})
+		var responseErr *managementapi.ResponseError
+		if !errors.As(err, &responseErr) || responseErr.StatusCode != http.StatusNotFound {
+			require.NoError(t, err)
+		}
 	})
 
 	step("CRUD", func(t *testing.T) {
@@ -1311,6 +1331,18 @@ func TestE2EImagePushAndCreate(t *testing.T) {
 	imageName := uniqueName()
 	sandboxName := uniqueName()
 	sandboxCreated := false
+	// Registered before the normal cleanup, so it stays registered until that
+	// is done.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		// The image cannot be deleted while a sandbox uses it.
+		if err := deleteSandboxAndWait(ctx, client, sandboxName); err != nil {
+			return fmt.Errorf("deleting sandbox %s: %w", sandboxName, err)
+		}
+		if _, err := client.Images().Delete(ctx, sandbox.ImageDeleteOptions{Name: imageName}); err != nil && !isNotFound(err) {
+			return fmt.Errorf("deleting image %s: %w", imageName, err)
+		}
+		return nil
+	})
 	t.Cleanup(func() {
 		// The image cannot be deleted while a sandbox uses it. Cleanup errors
 		// are logged rather than failing, so they never hide the test's own
@@ -1324,16 +1356,6 @@ func TestE2EImagePushAndCreate(t *testing.T) {
 		if _, err := client.Images().Delete(ctx, sandbox.ImageDeleteOptions{Name: imageName}); err != nil && !isNotFound(err) {
 			t.Errorf("cleanup of image %s failed: %v", imageName, err)
 		}
-	})
-	cleanupOnTimeout(t, func(ctx context.Context) error {
-		// The image cannot be deleted while a sandbox uses it.
-		if err := deleteSandboxAndWait(ctx, client, sandboxName); err != nil {
-			return fmt.Errorf("deleting sandbox %s: %w", sandboxName, err)
-		}
-		if _, err := client.Images().Delete(ctx, sandbox.ImageDeleteOptions{Name: imageName}); err != nil && !isNotFound(err) {
-			return fmt.Errorf("deleting image %s: %w", imageName, err)
-		}
-		return nil
 	})
 
 	// A pullable base, since the default sandbox image name only resolves on
