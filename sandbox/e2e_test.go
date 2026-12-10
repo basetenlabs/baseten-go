@@ -6,12 +6,14 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
 	"maps"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -60,13 +62,41 @@ var shared struct {
 	err     error
 }
 
+// timeoutCleanupMargin is how long before go test's -timeout the resources in
+// use are deleted. The timeout's panic ends the process without running any
+// defer, t.Cleanup, or TestMain's code after m.Run, so nothing else would.
+const timeoutCleanupMargin = 2 * time.Minute
+
+// timeoutCleanups delete the resources in use if the run nears -timeout, by
+// registration.
+var timeoutCleanups struct {
+	sync.Mutex
+	next int
+	fns  map[int]func(context.Context) error
+	// Set once the cleanups have started, after which none can be added.
+	stopping bool
+}
+
 func TestMain(m *testing.M) {
+	// Parsed here rather than by m.Run, to read -timeout.
+	flag.Parse()
+	var watchdog *time.Timer
+	timeout := flag.Lookup("test.timeout").Value.(flag.Getter).Get().(time.Duration)
+	if timeout > timeoutCleanupMargin {
+		watchdog = time.AfterFunc(timeout-timeoutCleanupMargin, runTimeoutCleanups)
+	}
 	code := m.Run()
 	if shared.name != "" {
 		if err := deleteSharedSandbox(); err != nil {
 			log.Print(err)
 			code = 1
 		}
+	}
+	// Stopped only once the shared sandbox is deleted, so the watchdog still
+	// covers a delete that hangs. If it already fired, its panic ends the run
+	// once its cleanups finish.
+	if watchdog != nil && !watchdog.Stop() {
+		select {}
 	}
 	os.Exit(code)
 }
@@ -91,6 +121,64 @@ func deleteSharedSandbox() error {
 		return fmt.Errorf("deleting sandbox %s returned %s as %s", shared.name, deleted.Name, deleted.Status)
 	}
 	return nil
+}
+
+// addTimeoutCleanup registers cleanup to run if the run nears -timeout,
+// returning its key.
+func addTimeoutCleanup(cleanup func(context.Context) error) int {
+	timeoutCleanups.Lock()
+	defer timeoutCleanups.Unlock()
+	if timeoutCleanups.stopping {
+		// Registration comes before creating, so parking here keeps the test
+		// from creating anything the cleanups would miss. The watchdog's panic
+		// ends it.
+		timeoutCleanups.Unlock()
+		select {}
+	}
+	if timeoutCleanups.fns == nil {
+		timeoutCleanups.fns = map[int]func(context.Context) error{}
+	}
+	key := timeoutCleanups.next
+	timeoutCleanups.next++
+	timeoutCleanups.fns[key] = cleanup
+	return key
+}
+
+// cleanupOnTimeout runs cleanup if the run nears -timeout while t is running.
+func cleanupOnTimeout(t *testing.T, cleanup func(context.Context) error) {
+	key := addTimeoutCleanup(cleanup)
+	t.Cleanup(func() {
+		timeoutCleanups.Lock()
+		defer timeoutCleanups.Unlock()
+		delete(timeoutCleanups.fns, key)
+	})
+}
+
+// runTimeoutCleanups runs the registered cleanups, most recent first, so
+// sandboxes go before the images and volumes they use. Then it ends the run as
+// -timeout would, so no test goes on to create more.
+func runTimeoutCleanups() {
+	timeoutCleanups.Lock()
+	timeoutCleanups.stopping = true
+	var cleanups []func(context.Context) error
+	for _, key := range slices.Backward(slices.Sorted(maps.Keys(timeoutCleanups.fns))) {
+		cleanups = append(cleanups, timeoutCleanups.fns[key])
+	}
+	timeoutCleanups.Unlock()
+	// All of them must finish before -timeout's own panic. Each gets an even
+	// share of what is left, so one that stalls cannot take the others' time,
+	// and what one leaves unused goes to the rest.
+	deadline := time.Now().Add(timeoutCleanupMargin * 3 / 4)
+	for i, cleanup := range cleanups {
+		share := time.Until(deadline) / time.Duration(len(cleanups)-i)
+		ctx, cancel := context.WithTimeout(context.Background(), share)
+		if err := cleanup(ctx); err != nil {
+			log.Printf("cleanup before -timeout failed: %v", err)
+		}
+		cancel()
+	}
+	debug.SetTraceback("all")
+	panic(fmt.Sprintf("test run within %v of -timeout; deleted its resources first", timeoutCleanupMargin))
 }
 
 func skipOrFailE2E(t *testing.T) {
@@ -129,8 +217,16 @@ func sharedSandbox(t *testing.T) (string, *sandbox.Info) {
 	shared.once.Do(func() {
 		shared.started = time.Now()
 		// The name is known before creating, so even a partial create is
-		// removed by TestMain.
+		// removed by TestMain, or before -timeout if the run nears it.
 		shared.name = uniqueName()
+		if os.Getenv("BASETEN_E2E_TEST_KEEP_SANDBOX") == "" {
+			addTimeoutCleanup(func(ctx context.Context) error {
+				if _, err := client.Delete(ctx, sandbox.DeleteOptions{Name: shared.name}); err != nil && !isNotFound(err) {
+					return fmt.Errorf("deleting sandbox %s: %w", shared.name, err)
+				}
+				return nil
+			})
+		}
 		_, shared.err = client.Create(context.Background(), sandbox.CreateOptions{
 			Name:   shared.name,
 			Region: e2eRegion,
@@ -332,7 +428,22 @@ func TestE2EVolume(t *testing.T) {
 	}
 
 	// Cleanups run last-registered first, so sandboxes are deleted before the
-	// volume, which cannot be deleted while mounted.
+	// volume, which cannot be deleted while mounted. Each timeout cleanup is
+	// registered before its normal one, so it stays registered until the normal
+	// one is done.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		// Retries until the deleted sandboxes have let go of the volume.
+		deadline := time.Now().Add(e2eVolumeWait)
+		for {
+			_, err := volumes.Delete(ctx, sandbox.VolumeDeleteOptions{Name: volumeName})
+			if err == nil || isNotFound(err) {
+				return nil
+			} else if apiErrorStatus(err) != http.StatusConflict || time.Now().After(deadline) {
+				return fmt.Errorf("deleting volume %s: %w", volumeName, err)
+			}
+			time.Sleep(e2eVolumePoll)
+		}
+	})
 	t.Cleanup(func() {
 		require.Eventually(t, e2eVolumeWait, e2eVolumePoll, func(attempt require.T) {
 			_, err := volumes.Delete(context.Background(), sandbox.VolumeDeleteOptions{Name: volumeName})
@@ -344,6 +455,12 @@ func TestE2EVolume(t *testing.T) {
 		})
 	})
 	deleteSandboxOnCleanup := func(name string) {
+		cleanupOnTimeout(t, func(ctx context.Context) error {
+			if _, err := client.Delete(ctx, sandbox.DeleteOptions{Name: name}); err != nil && !isNotFound(err) {
+				return fmt.Errorf("deleting sandbox %s: %w", name, err)
+			}
+			return nil
+		})
 		t.Cleanup(func() {
 			_, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: name})
 			if apiErrorStatus(err) != http.StatusNotFound {
@@ -480,6 +597,16 @@ func TestE2EDrive(t *testing.T) {
 		require.True(t, t.Run(name, run), "step %s failed", name)
 	}
 
+	// Registered before the normal cleanup, so it stays registered until that
+	// is done.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		_, err := drives.Delete(ctx, client.DriveDeleteOptions{Name: driveName})
+		var responseErr *managementapi.ResponseError
+		if err != nil && (!errors.As(err, &responseErr) || responseErr.StatusCode != http.StatusNotFound) {
+			return fmt.Errorf("deleting drive %s: %w", driveName, err)
+		}
+		return nil
+	})
 	t.Cleanup(func() {
 		_, err := drives.Delete(context.Background(), client.DriveDeleteOptions{Name: driveName})
 		var responseErr *managementapi.ResponseError
@@ -1205,6 +1332,18 @@ func TestE2EImagePushAndCreate(t *testing.T) {
 	imageName := uniqueName()
 	sandboxName := uniqueName()
 	sandboxCreated := false
+	// Registered before the normal cleanup, so it stays registered until that
+	// is done.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		// The image cannot be deleted while a sandbox uses it.
+		if err := deleteSandboxAndWait(ctx, client, sandboxName); err != nil {
+			return fmt.Errorf("deleting sandbox %s: %w", sandboxName, err)
+		}
+		if _, err := client.Images().Delete(ctx, sandbox.ImageDeleteOptions{Name: imageName}); err != nil && !isNotFound(err) {
+			return fmt.Errorf("deleting image %s: %w", imageName, err)
+		}
+		return nil
+	})
 	t.Cleanup(func() {
 		// The image cannot be deleted while a sandbox uses it. Cleanup errors
 		// are logged rather than failing, so they never hide the test's own
@@ -1484,7 +1623,8 @@ func deleteSandboxAndWait(ctx context.Context, client *sandbox.Client, name stri
 		}
 		return err
 	}
-	deadline := time.Now().Add(2 * time.Minute)
+	// Short enough to fit, with the other cleanups, within timeoutCleanupMargin.
+	deadline := time.Now().Add(30 * time.Second)
 	for {
 		info, err := client.GetInfo(ctx, sandbox.GetInfoOptions{Name: name})
 		if isNotFound(err) {
