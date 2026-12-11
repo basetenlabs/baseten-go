@@ -1,5 +1,11 @@
 # Contributing
 
+## Contribution policy
+
+We only accept contributions from users of the Baseten Go SDK (in practice, Baseten users) whose changes come from their own use of the project. Given the cost of review and maintenance, we don't accept unsolicited contributions from non-users, such as changes found by scanning the codebase with AI or other tools. We may ask how you use the Baseten Go SDK and close pull requests that don't meet this policy.
+
+Report security issues through our [vulnerability disclosure policy](https://www.baseten.co/security/vdp/), not GitHub issues or pull requests.
+
 ## Regenerating API Clients
 
 Generated code lives in `client/managementapi/`, `client/inferenceapi/`, and `client/sandboxapi/`. To regenerate from the checked-in OpenAPI specs:

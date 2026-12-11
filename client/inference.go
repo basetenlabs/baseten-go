@@ -3,6 +3,7 @@ package client
 import (
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/basetenlabs/baseten-go/client/inferenceapi"
@@ -57,12 +58,34 @@ type InferenceClient struct {
 	api *inferenceapi.Client
 }
 
+// hostLabelPart matches what may be joined into a DNS label of the inference
+// host.
+var hostLabelPart = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$`)
+
+// hostNameWithPort matches a host name with an optional port.
+var hostNameWithPort = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*(:[0-9]{1,5})?$`)
+
+const maxHostLabelLength = 63
+
+// checkHostLabelPart rejects a model ID, chain ID or environment that holds
+// anything a DNS label may not. The three are joined into one label of the
+// inference host, so a ".", "/", "?", "#", "@" or ":" in one of them could
+// move the request, and the credential sent with it, to another host.
+func checkHostLabelPart(name, value string) error {
+	if !hostLabelPart.MatchString(value) {
+		return fmt.Errorf("%s must contain only letters, digits and hyphens, and must not start or end with a hyphen: %q", name, value)
+	}
+	return nil
+}
+
 // InferenceClientHost computes the inference API host (no scheme) from the
 // given options. Exactly one of modelID or chainID must be non-empty.
-// environment is the optional regional environment slug (e.g. "prod-us")
+// modelID, chainID and environment may contain only letters, digits and
+// hyphens. environment is the optional regional environment slug (e.g. "prod-us")
 // that selects a regional deployment; leave empty for the default region.
 // See https://docs.baseten.co/deployment/environments#regional-environments.
-// rootApiHost defaults to "api.baseten.co" when empty.
+// rootApiHost defaults to "api.baseten.co" when empty; otherwise it must be a
+// host name, optionally followed by a port.
 func InferenceClientHost(modelID, chainID, environment, rootApiHost string) (string, error) {
 	if modelID == "" && chainID == "" {
 		return "", fmt.Errorf("one of model ID or chain ID must be set")
@@ -72,13 +95,26 @@ func InferenceClientHost(modelID, chainID, environment, rootApiHost string) (str
 	}
 	if rootApiHost == "" {
 		rootApiHost = "api.baseten.co"
+	} else if !hostNameWithPort.MatchString(rootApiHost) {
+		return "", fmt.Errorf("root API host must be a host name, optionally followed by a port: %q", rootApiHost)
 	}
 	entity := "model-" + modelID
 	if chainID != "" {
 		entity = "chain-" + chainID
+		if err := checkHostLabelPart("chain ID", chainID); err != nil {
+			return "", err
+		}
+	} else if err := checkHostLabelPart("model ID", modelID); err != nil {
+		return "", err
 	}
 	if environment != "" {
+		if err := checkHostLabelPart("environment", environment); err != nil {
+			return "", err
+		}
 		entity += "-" + environment
+	}
+	if len(entity) > maxHostLabelLength {
+		return "", fmt.Errorf("host label %q is longer than %d characters", entity, maxHostLabelLength)
 	}
 	return entity + "." + rootApiHost, nil
 }

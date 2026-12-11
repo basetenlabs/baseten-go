@@ -13,6 +13,7 @@ import (
 const (
 	APIKeyCategory_GRID                      APIKeyCategory = "GRID"
 	APIKeyCategory_PERSONAL                  APIKeyCategory = "PERSONAL"
+	APIKeyCategory_SERVICE_ACCOUNT           APIKeyCategory = "SERVICE_ACCOUNT"
 	APIKeyCategory_WORKSPACE_EXPORT_METRICS  APIKeyCategory = "WORKSPACE_EXPORT_METRICS"
 	APIKeyCategory_WORKSPACE_INVOKE          APIKeyCategory = "WORKSPACE_INVOKE"
 	APIKeyCategory_WORKSPACE_MANAGE_ALL      APIKeyCategory = "WORKSPACE_MANAGE_ALL"
@@ -25,6 +26,8 @@ func (e APIKeyCategory) Valid() bool {
 	case APIKeyCategory_GRID:
 		return true
 	case APIKeyCategory_PERSONAL:
+		return true
+	case APIKeyCategory_SERVICE_ACCOUNT:
 		return true
 	case APIKeyCategory_WORKSPACE_EXPORT_METRICS:
 		return true
@@ -69,10 +72,9 @@ const (
 	AccessResourceType_LIBRARY_LISTING  AccessResourceType = "LIBRARY_LISTING"
 	AccessResourceType_MODEL            AccessResourceType = "MODEL"
 	AccessResourceType_MODEL_API        AccessResourceType = "MODEL_API"
-	AccessResourceType_SANDBOX          AccessResourceType = "SANDBOX"
 	AccessResourceType_SECRET           AccessResourceType = "SECRET"
 	AccessResourceType_SERVICE_ACCOUNT  AccessResourceType = "SERVICE_ACCOUNT"
-	AccessResourceType_TRAINING_LOOP    AccessResourceType = "TRAINING_LOOP"
+	AccessResourceType_TRAINING_LOOPS   AccessResourceType = "TRAINING_LOOPS"
 	AccessResourceType_TRAINING_PROJECT AccessResourceType = "TRAINING_PROJECT"
 	AccessResourceType_VOLUME           AccessResourceType = "VOLUME"
 	AccessResourceType_WEBHOOK_SECRET   AccessResourceType = "WEBHOOK_SECRET"
@@ -101,13 +103,11 @@ func (e AccessResourceType) Valid() bool {
 		return true
 	case AccessResourceType_MODEL_API:
 		return true
-	case AccessResourceType_SANDBOX:
-		return true
 	case AccessResourceType_SECRET:
 		return true
 	case AccessResourceType_SERVICE_ACCOUNT:
 		return true
-	case AccessResourceType_TRAINING_LOOP:
+	case AccessResourceType_TRAINING_LOOPS:
 		return true
 	case AccessResourceType_TRAINING_PROJECT:
 		return true
@@ -223,6 +223,7 @@ const (
 	AuditLogApiKeyType_INVOKE_ALL_SHARED_ENDPOINTS_SERVICE_ACCOUNT     AuditLogApiKeyType = "INVOKE_ALL_SHARED_ENDPOINTS_SERVICE_ACCOUNT"
 	AuditLogApiKeyType_INVOKE_SCOPED_ENVS_AND_MODELS_SERVICE_ACCOUNT   AuditLogApiKeyType = "INVOKE_SCOPED_ENVS_AND_MODELS_SERVICE_ACCOUNT"
 	AuditLogApiKeyType_MANAGE_API_KEYS_SERVICE_ACCOUNT                 AuditLogApiKeyType = "MANAGE_API_KEYS_SERVICE_ACCOUNT"
+	AuditLogApiKeyType_NAMED_SERVICE_ACCOUNT                           AuditLogApiKeyType = "NAMED_SERVICE_ACCOUNT"
 	AuditLogApiKeyType_PERSONAL                                        AuditLogApiKeyType = "PERSONAL"
 )
 
@@ -250,6 +251,8 @@ func (e AuditLogApiKeyType) Valid() bool {
 	case AuditLogApiKeyType_INVOKE_SCOPED_ENVS_AND_MODELS_SERVICE_ACCOUNT:
 		return true
 	case AuditLogApiKeyType_MANAGE_API_KEYS_SERVICE_ACCOUNT:
+		return true
+	case AuditLogApiKeyType_NAMED_SERVICE_ACCOUNT:
 		return true
 	case AuditLogApiKeyType_PERSONAL:
 		return true
@@ -284,13 +287,16 @@ func (e AuditLogEventAutoscalingScheduleAction) Valid() bool {
 
 // Defines values for AuditLogEventTelemetryExportCreatedExportType.
 const (
-	AuditLogEventTelemetryExportCreatedExportType_logs    AuditLogEventTelemetryExportCreatedExportType = "logs"
-	AuditLogEventTelemetryExportCreatedExportType_metrics AuditLogEventTelemetryExportCreatedExportType = "metrics"
+	AuditLogEventTelemetryExportCreatedExportType_genai_traces AuditLogEventTelemetryExportCreatedExportType = "genai_traces"
+	AuditLogEventTelemetryExportCreatedExportType_logs         AuditLogEventTelemetryExportCreatedExportType = "logs"
+	AuditLogEventTelemetryExportCreatedExportType_metrics      AuditLogEventTelemetryExportCreatedExportType = "metrics"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportCreatedExportType enum.
 func (e AuditLogEventTelemetryExportCreatedExportType) Valid() bool {
 	switch e {
+	case AuditLogEventTelemetryExportCreatedExportType_genai_traces:
+		return true
 	case AuditLogEventTelemetryExportCreatedExportType_logs:
 		return true
 	case AuditLogEventTelemetryExportCreatedExportType_metrics:
@@ -302,13 +308,16 @@ func (e AuditLogEventTelemetryExportCreatedExportType) Valid() bool {
 
 // Defines values for AuditLogEventTelemetryExportDeletedExportType.
 const (
-	AuditLogEventTelemetryExportDeletedExportType_logs    AuditLogEventTelemetryExportDeletedExportType = "logs"
-	AuditLogEventTelemetryExportDeletedExportType_metrics AuditLogEventTelemetryExportDeletedExportType = "metrics"
+	AuditLogEventTelemetryExportDeletedExportType_genai_traces AuditLogEventTelemetryExportDeletedExportType = "genai_traces"
+	AuditLogEventTelemetryExportDeletedExportType_logs         AuditLogEventTelemetryExportDeletedExportType = "logs"
+	AuditLogEventTelemetryExportDeletedExportType_metrics      AuditLogEventTelemetryExportDeletedExportType = "metrics"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportDeletedExportType enum.
 func (e AuditLogEventTelemetryExportDeletedExportType) Valid() bool {
 	switch e {
+	case AuditLogEventTelemetryExportDeletedExportType_genai_traces:
+		return true
 	case AuditLogEventTelemetryExportDeletedExportType_logs:
 		return true
 	case AuditLogEventTelemetryExportDeletedExportType_metrics:
@@ -320,13 +329,16 @@ func (e AuditLogEventTelemetryExportDeletedExportType) Valid() bool {
 
 // Defines values for AuditLogEventTelemetryExportUpdatedExportType.
 const (
-	AuditLogEventTelemetryExportUpdatedExportType_logs    AuditLogEventTelemetryExportUpdatedExportType = "logs"
-	AuditLogEventTelemetryExportUpdatedExportType_metrics AuditLogEventTelemetryExportUpdatedExportType = "metrics"
+	AuditLogEventTelemetryExportUpdatedExportType_genai_traces AuditLogEventTelemetryExportUpdatedExportType = "genai_traces"
+	AuditLogEventTelemetryExportUpdatedExportType_logs         AuditLogEventTelemetryExportUpdatedExportType = "logs"
+	AuditLogEventTelemetryExportUpdatedExportType_metrics      AuditLogEventTelemetryExportUpdatedExportType = "metrics"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportUpdatedExportType enum.
 func (e AuditLogEventTelemetryExportUpdatedExportType) Valid() bool {
 	switch e {
+	case AuditLogEventTelemetryExportUpdatedExportType_genai_traces:
+		return true
 	case AuditLogEventTelemetryExportUpdatedExportType_logs:
 		return true
 	case AuditLogEventTelemetryExportUpdatedExportType_metrics:
@@ -413,6 +425,8 @@ const (
 	AuditLogEventType_USER_ROLE_UPDATED                                      AuditLogEventType = "USER_ROLE_UPDATED"
 	AuditLogEventType_USER_TEAM_ROLE_UPDATED                                 AuditLogEventType = "USER_TEAM_ROLE_UPDATED"
 	AuditLogEventType_VOLUME_DELETED                                         AuditLogEventType = "VOLUME_DELETED"
+	AuditLogEventType_VOLUME_SYNC_CANCELED                                   AuditLogEventType = "VOLUME_SYNC_CANCELED"
+	AuditLogEventType_VOLUME_SYNC_CREATED                                    AuditLogEventType = "VOLUME_SYNC_CREATED"
 	AuditLogEventType_VOLUME_TAG_DELETED                                     AuditLogEventType = "VOLUME_TAG_DELETED"
 	AuditLogEventType_VOLUME_TAG_SET                                         AuditLogEventType = "VOLUME_TAG_SET"
 	AuditLogEventType_VOLUME_UPDATED                                         AuditLogEventType = "VOLUME_UPDATED"
@@ -575,6 +589,10 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_USER_TEAM_ROLE_UPDATED:
 		return true
 	case AuditLogEventType_VOLUME_DELETED:
+		return true
+	case AuditLogEventType_VOLUME_SYNC_CANCELED:
+		return true
+	case AuditLogEventType_VOLUME_SYNC_CREATED:
 		return true
 	case AuditLogEventType_VOLUME_TAG_DELETED:
 		return true
@@ -912,6 +930,45 @@ func (e CheckpointSyncStatus) Valid() bool {
 	case CheckpointSyncStatus_COMPLETED:
 		return true
 	case CheckpointSyncStatus_SYNCING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTelemetryExportConfigRequestExportType.
+const (
+	CreateTelemetryExportConfigRequestExportType_genai_traces CreateTelemetryExportConfigRequestExportType = "genai_traces"
+	CreateTelemetryExportConfigRequestExportType_logs         CreateTelemetryExportConfigRequestExportType = "logs"
+	CreateTelemetryExportConfigRequestExportType_metrics      CreateTelemetryExportConfigRequestExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the CreateTelemetryExportConfigRequestExportType enum.
+func (e CreateTelemetryExportConfigRequestExportType) Valid() bool {
+	switch e {
+	case CreateTelemetryExportConfigRequestExportType_genai_traces:
+		return true
+	case CreateTelemetryExportConfigRequestExportType_logs:
+		return true
+	case CreateTelemetryExportConfigRequestExportType_metrics:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTelemetryExportConfigRequestMetricsTemporality.
+const (
+	CreateTelemetryExportConfigRequestMetricsTemporality_cumulative CreateTelemetryExportConfigRequestMetricsTemporality = "cumulative"
+	CreateTelemetryExportConfigRequestMetricsTemporality_delta      CreateTelemetryExportConfigRequestMetricsTemporality = "delta"
+)
+
+// Valid indicates whether the value is a known member of the CreateTelemetryExportConfigRequestMetricsTemporality enum.
+func (e CreateTelemetryExportConfigRequestMetricsTemporality) Valid() bool {
+	switch e {
+	case CreateTelemetryExportConfigRequestMetricsTemporality_cumulative:
+		return true
+	case CreateTelemetryExportConfigRequestMetricsTemporality_delta:
 		return true
 	default:
 		return false
@@ -1803,6 +1860,24 @@ func (e Name) Valid() bool {
 	}
 }
 
+// Defines values for PatchTelemetryExportConfigRequestMetricsTemporality.
+const (
+	PatchTelemetryExportConfigRequestMetricsTemporality_cumulative PatchTelemetryExportConfigRequestMetricsTemporality = "cumulative"
+	PatchTelemetryExportConfigRequestMetricsTemporality_delta      PatchTelemetryExportConfigRequestMetricsTemporality = "delta"
+)
+
+// Valid indicates whether the value is a known member of the PatchTelemetryExportConfigRequestMetricsTemporality enum.
+func (e PatchTelemetryExportConfigRequestMetricsTemporality) Valid() bool {
+	switch e {
+	case PatchTelemetryExportConfigRequestMetricsTemporality_cumulative:
+		return true
+	case PatchTelemetryExportConfigRequestMetricsTemporality_delta:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PredefinedIdentityProviderKind.
 const (
 	PredefinedIdentityProviderKind_AWS_EKS                   PredefinedIdentityProviderKind = "AWS_EKS"
@@ -2475,6 +2550,45 @@ func (e TeamRole) Valid() bool {
 	}
 }
 
+// Defines values for TelemetryExportConfigExportType.
+const (
+	TelemetryExportConfigExportType_genai_traces TelemetryExportConfigExportType = "genai_traces"
+	TelemetryExportConfigExportType_logs         TelemetryExportConfigExportType = "logs"
+	TelemetryExportConfigExportType_metrics      TelemetryExportConfigExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the TelemetryExportConfigExportType enum.
+func (e TelemetryExportConfigExportType) Valid() bool {
+	switch e {
+	case TelemetryExportConfigExportType_genai_traces:
+		return true
+	case TelemetryExportConfigExportType_logs:
+		return true
+	case TelemetryExportConfigExportType_metrics:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TelemetryExportConfigMetricsTemporality.
+const (
+	TelemetryExportConfigMetricsTemporality_cumulative TelemetryExportConfigMetricsTemporality = "cumulative"
+	TelemetryExportConfigMetricsTemporality_delta      TelemetryExportConfigMetricsTemporality = "delta"
+)
+
+// Valid indicates whether the value is a known member of the TelemetryExportConfigMetricsTemporality enum.
+func (e TelemetryExportConfigMetricsTemporality) Valid() bool {
+	switch e {
+	case TelemetryExportConfigMetricsTemporality_cumulative:
+		return true
+	case TelemetryExportConfigMetricsTemporality_delta:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TokenScope.
 const (
 	TokenScope_drives    TokenScope = "drives"
@@ -2538,6 +2652,42 @@ func (e TrainerCheckpointTarget) Valid() bool {
 	case TrainerCheckpointTarget_sampler:
 		return true
 	case TrainerCheckpointTarget_trainer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountUpdatePolicy.
+const (
+	TrainingBDNMountUpdatePolicy_pinned TrainingBDNMountUpdatePolicy = "pinned"
+	TrainingBDNMountUpdatePolicy_watch  TrainingBDNMountUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountUpdatePolicy enum.
+func (e TrainingBDNMountUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountUpdatePolicy_watch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountResponseUpdatePolicy.
+const (
+	TrainingBDNMountResponseUpdatePolicy_pinned TrainingBDNMountResponseUpdatePolicy = "pinned"
+	TrainingBDNMountResponseUpdatePolicy_watch  TrainingBDNMountResponseUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountResponseUpdatePolicy enum.
+func (e TrainingBDNMountResponseUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountResponseUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountResponseUpdatePolicy_watch:
 		return true
 	default:
 		return false
@@ -2757,6 +2907,27 @@ func (e VolumeTokenScope) Valid() bool {
 	}
 }
 
+// Defines values for GetV1TelemetryExportConfigParamsExportType.
+const (
+	GetV1TelemetryExportConfigParamsExportType_genai_traces GetV1TelemetryExportConfigParamsExportType = "genai_traces"
+	GetV1TelemetryExportConfigParamsExportType_logs         GetV1TelemetryExportConfigParamsExportType = "logs"
+	GetV1TelemetryExportConfigParamsExportType_metrics      GetV1TelemetryExportConfigParamsExportType = "metrics"
+)
+
+// Valid indicates whether the value is a known member of the GetV1TelemetryExportConfigParamsExportType enum.
+func (e GetV1TelemetryExportConfigParamsExportType) Valid() bool {
+	switch e {
+	case GetV1TelemetryExportConfigParamsExportType_genai_traces:
+		return true
+	case GetV1TelemetryExportConfigParamsExportType_logs:
+		return true
+	case GetV1TelemetryExportConfigParamsExportType_metrics:
+		return true
+	default:
+		return false
+	}
+}
+
 // APIKey Represents an API key.
 type APIKey struct {
 	// ApiKey The API key string
@@ -2770,6 +2941,12 @@ type APIKeyCategory string
 type APIKeyInfo struct {
 	// CreatedAt Creation time in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
+
+	// CreatedBy ID of the user who created the key. Only present for SERVICE_ACCOUNT keys.
+	CreatedBy *string `json:"created_by,omitempty"`
+
+	// CreatedByName Name of the user who created the key. Only present for SERVICE_ACCOUNT keys.
+	CreatedByName *string `json:"created_by_name,omitempty"`
 
 	// ExpiresAt Expiry time in ISO 8601 format, or null if the key never expires.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
@@ -2788,6 +2965,12 @@ type APIKeyInfo struct {
 
 	// Prefix The prefix of the API key
 	Prefix string `json:"prefix"`
+
+	// ServiceAccountId ID of the service account the key acts as. Only present for SERVICE_ACCOUNT keys.
+	ServiceAccountId *string `json:"service_account_id,omitempty"`
+
+	// ServiceAccountName Name of the service account the key acts as. Only present for SERVICE_ACCOUNT keys.
+	ServiceAccountName *string `json:"service_account_name,omitempty"`
 
 	// TeamName The name of the team associated with the API key
 	TeamName *string `json:"team_name,omitempty"`
@@ -4282,6 +4465,30 @@ type AuditLogEventVolumeDeleted struct {
 	VolumeRef       string  `json:"volume_ref"`
 }
 
+// AuditLogEventVolumeSyncCanceled A volume sync was canceled.
+type AuditLogEventVolumeSyncCanceled struct {
+	EventType string `json:"event_type"`
+
+	// Hosting Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.
+	Hosting *string `json:"hosting,omitempty"`
+
+	// SyncId ID of the volume sync, as the volume syncs API returns it.
+	SyncId    string `json:"sync_id"`
+	VolumeRef string `json:"volume_ref"`
+}
+
+// AuditLogEventVolumeSyncCreated A volume sync was started into a volume.
+type AuditLogEventVolumeSyncCreated struct {
+	EventType string `json:"event_type"`
+
+	// Hosting Where the volume is stored: BASETEN_CLOUD, SINGLE_TENANT, or SELF_HOSTED. The same volume_ref under two hostings names two different volumes.
+	Hosting *string `json:"hosting,omitempty"`
+
+	// SyncId ID of the volume sync, as the volume syncs API returns it.
+	SyncId    string `json:"sync_id"`
+	VolumeRef string `json:"volume_ref"`
+}
+
 // AuditLogEventVolumeTagDeleted Deleting a volume tag succeeded. `deleted` is false if the tag was already absent.
 type AuditLogEventVolumeTagDeleted struct {
 	Deleted   bool   `json:"deleted"`
@@ -4930,7 +5137,10 @@ type CreateAPIKeyRequest struct {
 	// Name Optional name for the API key
 	Name *string `json:"name,omitempty"`
 
-	// TeamId Team ID for a team-scoped key. When omitted, uses the team in the URL if present, otherwise your organization's default team. Must match the URL team when both are provided. Not supported for PERSONAL or WORKSPACE_MANAGE_API_KEYS keys.
+	// ServiceAccountId ID of the service account the key acts as. Required for SERVICE_ACCOUNT keys and not allowed for other types. The key has no access of its own: it has the service account's.
+	ServiceAccountId *string `json:"service_account_id,omitempty"`
+
+	// TeamId Team ID for a team-scoped key. When omitted, uses the team in the URL if present, otherwise your organization's default team. Must match the URL team when both are provided. Not supported for PERSONAL, WORKSPACE_MANAGE_API_KEYS, or SERVICE_ACCOUNT keys.
 	TeamId *string `json:"team_id,omitempty"`
 
 	// Type Enum representing the category of an API key.
@@ -5086,7 +5296,7 @@ type CreateDriveRequest struct {
 	// Name Drive name, unique in the team. Generated when omitted.
 	Name *string `json:"name,omitempty"`
 
-	// Region Region of the drive. Defaults to the default sandbox region.
+	// Region Region of the drive, or auto. Defaults to auto, the closest region where drives are available (us-was-1 when the caller's location is unknown).
 	Region *string `json:"region,omitempty"`
 }
 
@@ -5274,8 +5484,22 @@ type CreateLLMModelRequest struct {
 	// Runtime Runtime configuration for the deployment
 	Runtime *LLMRuntime `json:"runtime,omitempty"`
 
+	// Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
+	Secrets *CreateLLMModelRequest_Secrets `json:"secrets,omitempty"`
+
 	// Weights Weight configurations for BDN model weight distribution
 	Weights *[]map[string]interface{} `json:"weights,omitempty"`
+}
+
+// CreateLLMModelRequestSecrets0 defines model for .
+type CreateLLMModelRequestSecrets0 map[string]interface{}
+
+// CreateLLMModelRequestSecrets1 defines model for .
+type CreateLLMModelRequestSecrets1 = []string
+
+// CreateLLMModelRequest_Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
+type CreateLLMModelRequest_Secrets struct {
+	union json.RawMessage
 }
 
 // CreateLLMModelVersionRequest A request to create a BIS-LLM model version
@@ -5319,8 +5543,22 @@ type CreateLLMModelVersionRequest struct {
 	// Runtime Runtime configuration for the deployment
 	Runtime *LLMRuntime `json:"runtime,omitempty"`
 
+	// Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
+	Secrets *CreateLLMModelVersionRequest_Secrets `json:"secrets,omitempty"`
+
 	// Weights Weight configurations for BDN model weight distribution
 	Weights *[]map[string]interface{} `json:"weights,omitempty"`
+}
+
+// CreateLLMModelVersionRequestSecrets0 defines model for .
+type CreateLLMModelVersionRequestSecrets0 map[string]interface{}
+
+// CreateLLMModelVersionRequestSecrets1 defines model for .
+type CreateLLMModelVersionRequestSecrets1 = []string
+
+// CreateLLMModelVersionRequest_Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
+type CreateLLMModelVersionRequest_Secrets struct {
+	union json.RawMessage
 }
 
 // CreateLibraryListingRequest Request to create a new library listing.
@@ -5612,7 +5850,7 @@ type CreateSandboxRequest struct {
 	// Ports Set of ports for a resource
 	Ports *SandboxPorts `json:"ports,omitempty"`
 
-	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1). When omitted at creation, the default sandbox region is used.
+	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1), or auto. When omitted or auto at creation, the closest available region is used (us-was-1 when the caller's location is unknown); a sandbox mounting a volume goes to the volume's region.
 	Region *string `json:"region,omitempty"`
 
 	// Volumes Volumes mounted in the sandbox. Set at creation only.
@@ -5627,7 +5865,7 @@ type CreateSandboxVolumeRequest struct {
 	// Name Volume name, unique in the team. Generated when omitted.
 	Name *string `json:"name,omitempty"`
 
-	// Region Region of the volume. Defaults to the default sandbox region. Sandboxes mounting it must be in the same region.
+	// Region Region of the volume, or auto. Defaults to auto, the closest available region (us-was-1 when the caller's location is unknown). Sandboxes mounting it must be in the same region.
 	Region *string `json:"region,omitempty"`
 
 	// Size Capacity, as a size (e.g. "10Gi", "512Mi") or a number of Mi (e.g. 1024). Can grow later, never shrink.
@@ -5681,6 +5919,42 @@ type CreateTeamUserRequest struct {
 	// UserId ID of the user to add, from `GET /v1/users`
 	UserId string `json:"user_id"`
 }
+
+// CreateTelemetryExportConfigRequest defines model for CreateTelemetryExportConfigRequest.
+type CreateTelemetryExportConfigRequest struct {
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
+	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
+
+	// AuthHeaderName Authentication header name
+	AuthHeaderName string `json:"auth_header_name"`
+
+	// AuthHeaderValue Authentication header value
+	AuthHeaderValue string `json:"auth_header_value"`
+
+	// Enabled Whether exporting is enabled
+	Enabled bool `json:"enabled"`
+
+	// Endpoint OTLP endpoint
+	Endpoint string `json:"endpoint"`
+
+	// EnrollExistingDeployments For a metrics export: also enroll the organization's existing deployments. A one-time action that is not stored. New deployments are enrolled automatically.
+	EnrollExistingDeployments *bool `json:"enroll_existing_deployments,omitempty"`
+
+	// ExportType Kind of telemetry to export. An organization has at most one configuration per kind.
+	ExportType *CreateTelemetryExportConfigRequestExportType `json:"export_type,omitempty"`
+
+	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
+	MetricsTemporality *CreateTelemetryExportConfigRequestMetricsTemporality `json:"metrics_temporality,omitempty"`
+
+	// Protocol OTLP protocol (otlp_http supported)
+	Protocol *string `json:"protocol,omitempty"`
+}
+
+// CreateTelemetryExportConfigRequestExportType Kind of telemetry to export. An organization has at most one configuration per kind.
+type CreateTelemetryExportConfigRequestExportType string
+
+// CreateTelemetryExportConfigRequestMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
+type CreateTelemetryExportConfigRequestMetricsTemporality string
 
 // CreateTokenRequest defines model for CreateTokenRequest.
 type CreateTokenRequest struct {
@@ -5787,6 +6061,12 @@ type CreateTrainingJobImage struct {
 	DockerAuth *DockerAuth `json:"docker_auth,omitempty"`
 }
 
+// CreateTrainingJobOIDCConfig defines model for CreateTrainingJobOIDCConfig.
+type CreateTrainingJobOIDCConfig struct {
+	// Enabled Mount an OIDC bearer token in the training container.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // CreateTrainingJobRequest A request to create a training job.
 type CreateTrainingJobRequest struct {
 	// TrainingJob Configuration for a training job.
@@ -5814,7 +6094,8 @@ type CreateTrainingJobRuntime struct {
 	EnvironmentVariables *map[string]CreateTrainingJobRuntime_EnvironmentVariables_AdditionalProperties `json:"environment_variables,omitempty"`
 
 	// LoadCheckpointConfig Configuration for loading checkpoints
-	LoadCheckpointConfig *LoadCheckpointConfig `json:"load_checkpoint_config,omitempty"`
+	LoadCheckpointConfig *LoadCheckpointConfig        `json:"load_checkpoint_config,omitempty"`
+	Oidc                 *CreateTrainingJobOIDCConfig `json:"oidc,omitempty"`
 
 	// StartCommands Commands to execute when starting the runtime.
 	StartCommands *[]string `json:"start_commands,omitempty"`
@@ -6434,6 +6715,9 @@ type DeploymentArchivePayload struct {
 
 	// CreateEnvironmentIfMissing Create the environment named by `environment_name` if it does not exist yet. If false, a push to an environment that does not exist is rejected. Only meaningful when `environment_name` is set to something other than `production`, which always exists. This field currently defaults to true, but that default will change to false in a future release. Set it explicitly to avoid a behavior change.
 	CreateEnvironmentIfMissing *bool `json:"create_environment_if_missing,omitempty"`
+
+	// Deactivated If true, create the deployment deactivated: its model and deployment IDs are returned, but nothing is built or started until it is activated with `POST /v1/models/{model_id}/deployments/{deployment_id}/activate`. Cannot be set with `is_development` or `environment_name`.
+	Deactivated *bool `json:"deactivated,omitempty"`
 
 	// DeployTimeoutMinutes Deploy timeout in minutes; allowed range 10 to 1440. Server default applies if unset.
 	DeployTimeoutMinutes *int `json:"deploy_timeout_minutes,omitempty"`
@@ -7885,8 +8169,10 @@ type GridRouteClassifiersResponse struct {
 // GridRouteMetadata defines model for GridRouteMetadata.
 type GridRouteMetadata struct {
 	// ApiFormats API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.
-	ApiFormats            []GridRouteMetadataApiFormats `json:"api_formats"`
-	AutoCompactTokenLimit *int                          `json:"auto_compact_token_limit,omitempty"`
+	ApiFormats []GridRouteMetadataApiFormats `json:"api_formats"`
+
+	// AutoCompactTokenLimit Recommended token count for client-side conversation compaction, not model capacity or a server-enforced limit. Intelligent routes use the lowest configured recommendation among their servable models. Null when unset or at or above a known positive context window.
+	AutoCompactTokenLimit *int `json:"auto_compact_token_limit,omitempty"`
 
 	// ContextWindow Total context window in tokens.
 	ContextWindow *int `json:"context_window"`
@@ -8893,7 +9179,7 @@ type LoopsCheckpointS3Source struct {
 	Kind *string `json:"kind,omitempty"`
 }
 
-// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from, and how.
+// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from.
 type LoopsCheckpointSourceResponse struct {
 	// Source `s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead.
 	Source LoopsCheckpointSourceResponse_Source `json:"source"`
@@ -9618,6 +9904,9 @@ type ModelApiItem struct {
 	// InputTokens Total input tokens for this model
 	InputTokens int `json:"input_tokens"`
 
+	// IsOpenaiMarketplace Whether this usage was billed through an OpenAI Marketplace offer, at Marketplace prices. A model used both ways has a separate item for each.
+	IsOpenaiMarketplace bool `json:"is_openai_marketplace"`
+
 	// ModelFamily Model family (e.g., Meta, DeepSeek)
 	ModelFamily *string `json:"model_family,omitempty"`
 
@@ -10004,6 +10293,33 @@ type PatchTeamTrainingGpuCapacityResponse struct {
 	// TeamGpuCapacity Per-team GPU capacity and current usage for one GPU type.
 	TeamGpuCapacity TeamTrainingGpuCapacityItem `json:"team_gpu_capacity"`
 }
+
+// PatchTelemetryExportConfigRequest defines model for PatchTelemetryExportConfigRequest.
+type PatchTelemetryExportConfigRequest struct {
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
+	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
+
+	// AuthHeaderName Authentication header name
+	AuthHeaderName *string `json:"auth_header_name,omitempty"`
+
+	// AuthHeaderValue Authentication header value
+	AuthHeaderValue *string `json:"auth_header_value,omitempty"`
+
+	// Enabled Whether exporting is enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Endpoint OTLP endpoint
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
+	MetricsTemporality *PatchTelemetryExportConfigRequestMetricsTemporality `json:"metrics_temporality,omitempty"`
+
+	// Protocol OTLP protocol (otlp_http supported)
+	Protocol *string `json:"protocol,omitempty"`
+}
+
+// PatchTelemetryExportConfigRequestMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
+type PatchTelemetryExportConfigRequestMetricsTemporality string
 
 // PatchVolumeRequest defines model for PatchVolumeRequest.
 type PatchVolumeRequest struct {
@@ -10488,7 +10804,7 @@ type Sandbox struct {
 	// Ports Set of ports for a resource
 	Ports *SandboxPorts `json:"ports,omitempty"`
 
-	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1). When omitted at creation, the default sandbox region is used.
+	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1), or auto. When omitted or auto at creation, the closest available region is used (us-was-1 when the caller's location is unknown); a sandbox mounting a volume goes to the volume's region.
 	Region *string `json:"region,omitempty"`
 
 	// Status Sandbox deployment status.
@@ -10545,7 +10861,7 @@ type SandboxConfiguration struct {
 	// Ports Set of ports for a resource
 	Ports *SandboxPorts `json:"ports,omitempty"`
 
-	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1). When omitted at creation, the default sandbox region is used.
+	// Region Region where the sandbox runs (for example us-pdx-1 or eu-lon-1), or auto. When omitted or auto at creation, the closest available region is used (us-was-1 when the caller's location is unknown); a sandbox mounting a volume goes to the volume's region.
 	Region *string `json:"region,omitempty"`
 
 	// Volumes Volumes mounted in the sandbox. Set at creation only.
@@ -11288,7 +11604,7 @@ type StartupAttempts struct {
 	Items      []StartupAttempt   `json:"items"`
 	Pagination PaginationResponse `json:"pagination"`
 
-	// TotalCount Number of attempts matching the filters, counted within the 1,000 most recent startups in the window.
+	// TotalCount Number of attempts matching the filters, counted within the 5,000 most recent startups in the window.
 	TotalCount int `json:"total_count"`
 }
 
@@ -11594,6 +11910,42 @@ type Teams struct {
 	Teams []Team `json:"teams"`
 }
 
+// TelemetryExportConfig defines model for TelemetryExportConfig.
+type TelemetryExportConfig struct {
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
+	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
+
+	// AuthHeaderName Authentication header name
+	AuthHeaderName string `json:"auth_header_name"`
+
+	// CreatedAt Time the configuration was created in ISO 8601 format
+	CreatedAt time.Time `json:"created_at"`
+
+	// Enabled Whether exporting is enabled
+	Enabled bool `json:"enabled"`
+
+	// Endpoint OTLP endpoint
+	Endpoint string `json:"endpoint"`
+
+	// ExportType Kind of telemetry the configuration exports
+	ExportType TelemetryExportConfigExportType `json:"export_type"`
+
+	// Id Unique identifier of the export configuration
+	Id string `json:"id"`
+
+	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types.
+	MetricsTemporality *TelemetryExportConfigMetricsTemporality `json:"metrics_temporality,omitempty"`
+
+	// Protocol OTLP protocol (otlp_http supported)
+	Protocol string `json:"protocol"`
+}
+
+// TelemetryExportConfigExportType Kind of telemetry the configuration exports
+type TelemetryExportConfigExportType string
+
+// TelemetryExportConfigMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types.
+type TelemetryExportConfigMetricsTemporality string
+
 // TerminateReplicaResponse The response to a request to terminate a replica in a deployment.
 type TerminateReplicaResponse struct {
 	// Success Whether the replica was successfully terminated
@@ -11782,10 +12134,14 @@ type TrainingBDNMount struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                     `json:"include,omitempty"`
+	Path         string                        `json:"path"`
+	Source       string                        `json:"source"`
+	UpdatePolicy *TrainingBDNMountUpdatePolicy `json:"update_policy,omitempty"`
 }
+
+// TrainingBDNMountUpdatePolicy defines model for TrainingBDNMount.UpdatePolicy.
+type TrainingBDNMountUpdatePolicy string
 
 // TrainingBDNMountResponse defines model for TrainingBDNMountResponse.
 type TrainingBDNMountResponse struct {
@@ -11793,10 +12149,14 @@ type TrainingBDNMountResponse struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                             `json:"include,omitempty"`
+	Path         string                                `json:"path"`
+	Source       string                                `json:"source"`
+	UpdatePolicy *TrainingBDNMountResponseUpdatePolicy `json:"update_policy,omitempty"`
 }
+
+// TrainingBDNMountResponseUpdatePolicy defines model for TrainingBDNMountResponse.UpdatePolicy.
+type TrainingBDNMountResponseUpdatePolicy string
 
 // TrainingGpuCapacityItem GPU capacity and current usage for one GPU type.
 type TrainingGpuCapacityItem struct {
@@ -13494,6 +13854,9 @@ type GetV1ApiKeysParams struct {
 
 	// CreatedByMe Return only keys created by the authenticated user
 	CreatedByMe *bool `form:"created_by_me,omitempty" json:"created_by_me,omitempty"`
+
+	// ServiceAccountId Return only this service account's keys, which are SERVICE_ACCOUNT keys.
+	ServiceAccountId *string `form:"service_account_id,omitempty" json:"service_account_id,omitempty"`
 }
 
 // GetV1AuditLogsParams defines parameters for GetV1AuditLogs.
@@ -14627,6 +14990,15 @@ type GetV1TeamsTeamIdUsersParams struct {
 	DirectOnly *bool `form:"direct_only,omitempty" json:"direct_only,omitempty"`
 }
 
+// GetV1TelemetryExportConfigParams defines parameters for GetV1TelemetryExportConfig.
+type GetV1TelemetryExportConfigParams struct {
+	// ExportType Kind of telemetry export configuration to get
+	ExportType *GetV1TelemetryExportConfigParamsExportType `form:"export_type,omitempty" json:"export_type,omitempty"`
+}
+
+// GetV1TelemetryExportConfigParamsExportType defines parameters for GetV1TelemetryExportConfig.
+type GetV1TelemetryExportConfigParamsExportType string
+
 // GetV1TrainingProjectsParams defines parameters for GetV1TrainingProjects.
 type GetV1TrainingProjectsParams struct {
 	// Name Return only the project with this exact name.
@@ -15046,6 +15418,12 @@ type PostV1TeamsTeamIdUsersJSONRequestBody = CreateTeamUserRequest
 
 // PatchV1TeamsTeamIdUsersUserIdJSONRequestBody defines body for PatchV1TeamsTeamIdUsersUserId for application/json ContentType.
 type PatchV1TeamsTeamIdUsersUserIdJSONRequestBody = UpdateTeamUserRequest
+
+// PostV1TelemetryExportConfigJSONRequestBody defines body for PostV1TelemetryExportConfig for application/json ContentType.
+type PostV1TelemetryExportConfigJSONRequestBody = CreateTelemetryExportConfigRequest
+
+// PatchV1TelemetryExportConfigIdJSONRequestBody defines body for PatchV1TelemetryExportConfigId for application/json ContentType.
+type PatchV1TelemetryExportConfigIdJSONRequestBody = PatchTelemetryExportConfigRequest
 
 // PostV1TokenJSONRequestBody defines body for PostV1Token for application/json ContentType.
 type PostV1TokenJSONRequestBody = CreateTokenRequest
@@ -16242,6 +16620,36 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeUpdated(v AuditLogEvent
 	return err
 }
 
+// AsAuditLogEventVolumeSyncCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventVolumeSyncCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventVolumeSyncCreated() (AuditLogEventVolumeSyncCreated, error) {
+	var body AuditLogEventVolumeSyncCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventVolumeSyncCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventVolumeSyncCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeSyncCreated(v AuditLogEventVolumeSyncCreated) error {
+	v.EventType = "VOLUME_SYNC_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventVolumeSyncCanceled returns the union data inside the AuditLogEntry_EventData as a AuditLogEventVolumeSyncCanceled
+func (t AuditLogEntry_EventData) AsAuditLogEventVolumeSyncCanceled() (AuditLogEventVolumeSyncCanceled, error) {
+	var body AuditLogEventVolumeSyncCanceled
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventVolumeSyncCanceled overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventVolumeSyncCanceled
+func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeSyncCanceled(v AuditLogEventVolumeSyncCanceled) error {
+	v.EventType = "VOLUME_SYNC_CANCELED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventTelemetryExportCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTelemetryExportCreated
 func (t AuditLogEntry_EventData) AsAuditLogEventTelemetryExportCreated() (AuditLogEventTelemetryExportCreated, error) {
 	var body AuditLogEventTelemetryExportCreated
@@ -16676,6 +17084,10 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventUserTeamRoleUpdated()
 	case "VOLUME_DELETED":
 		return t.AsAuditLogEventVolumeDeleted()
+	case "VOLUME_SYNC_CANCELED":
+		return t.AsAuditLogEventVolumeSyncCanceled()
+	case "VOLUME_SYNC_CREATED":
+		return t.AsAuditLogEventVolumeSyncCreated()
 	case "VOLUME_TAG_DELETED":
 		return t.AsAuditLogEventVolumeTagDeleted()
 	case "VOLUME_TAG_SET":
@@ -17051,6 +17463,82 @@ func (t CreateGridRouteRequest_Target) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateGridRouteRequest_Target) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateLLMModelRequestSecrets0 returns the union data inside the CreateLLMModelRequest_Secrets as a CreateLLMModelRequestSecrets0
+func (t CreateLLMModelRequest_Secrets) AsCreateLLMModelRequestSecrets0() (CreateLLMModelRequestSecrets0, error) {
+	var body CreateLLMModelRequestSecrets0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateLLMModelRequestSecrets0 overwrites any union data inside the CreateLLMModelRequest_Secrets as the provided CreateLLMModelRequestSecrets0
+func (t *CreateLLMModelRequest_Secrets) FromCreateLLMModelRequestSecrets0(v CreateLLMModelRequestSecrets0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsCreateLLMModelRequestSecrets1 returns the union data inside the CreateLLMModelRequest_Secrets as a CreateLLMModelRequestSecrets1
+func (t CreateLLMModelRequest_Secrets) AsCreateLLMModelRequestSecrets1() (CreateLLMModelRequestSecrets1, error) {
+	var body CreateLLMModelRequestSecrets1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateLLMModelRequestSecrets1 overwrites any union data inside the CreateLLMModelRequest_Secrets as the provided CreateLLMModelRequestSecrets1
+func (t *CreateLLMModelRequest_Secrets) FromCreateLLMModelRequestSecrets1(v CreateLLMModelRequestSecrets1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t CreateLLMModelRequest_Secrets) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateLLMModelRequest_Secrets) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateLLMModelVersionRequestSecrets0 returns the union data inside the CreateLLMModelVersionRequest_Secrets as a CreateLLMModelVersionRequestSecrets0
+func (t CreateLLMModelVersionRequest_Secrets) AsCreateLLMModelVersionRequestSecrets0() (CreateLLMModelVersionRequestSecrets0, error) {
+	var body CreateLLMModelVersionRequestSecrets0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateLLMModelVersionRequestSecrets0 overwrites any union data inside the CreateLLMModelVersionRequest_Secrets as the provided CreateLLMModelVersionRequestSecrets0
+func (t *CreateLLMModelVersionRequest_Secrets) FromCreateLLMModelVersionRequestSecrets0(v CreateLLMModelVersionRequestSecrets0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsCreateLLMModelVersionRequestSecrets1 returns the union data inside the CreateLLMModelVersionRequest_Secrets as a CreateLLMModelVersionRequestSecrets1
+func (t CreateLLMModelVersionRequest_Secrets) AsCreateLLMModelVersionRequestSecrets1() (CreateLLMModelVersionRequestSecrets1, error) {
+	var body CreateLLMModelVersionRequestSecrets1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateLLMModelVersionRequestSecrets1 overwrites any union data inside the CreateLLMModelVersionRequest_Secrets as the provided CreateLLMModelVersionRequestSecrets1
+func (t *CreateLLMModelVersionRequest_Secrets) FromCreateLLMModelVersionRequestSecrets1(v CreateLLMModelVersionRequestSecrets1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t CreateLLMModelVersionRequest_Secrets) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateLLMModelVersionRequest_Secrets) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
