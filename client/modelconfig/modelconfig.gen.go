@@ -67,6 +67,11 @@ type BDNHotload struct {
 	AdditionalProperties interface{} `mapstructure:",remain"`
 }
 
+type BDNUpdatePolicy string
+
+const BDNUpdatePolicyPinned BDNUpdatePolicy = "pinned"
+const BDNUpdatePolicyWatch BDNUpdatePolicy = "watch"
+
 // An existing BDN volume mounted into a model container.
 //
 // BDN vocabulary, read off a reference like `bdn:weights/llama-8b:prod`:
@@ -101,6 +106,10 @@ type BDNVolumeMount struct {
 
 	// BDN volume reference to mount (for example, bdn:weights/llama-8b:prod).
 	Source string `json:"source" yaml:"source"`
+
+	// Whether to keep the initially resolved version pinned or watch for updates to
+	// the source tag or head. Watching requires a source without a digest.
+	UpdatePolicy BDNUpdatePolicy `json:"update_policy,omitempty,omitzero" yaml:"update_policy,omitempty"`
 
 	AdditionalProperties interface{} `mapstructure:",remain"`
 }

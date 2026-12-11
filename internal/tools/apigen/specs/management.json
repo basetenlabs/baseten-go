@@ -30591,7 +30591,7 @@
                         "description": "Pagination metadata for the page."
                     },
                     "total_count": {
-                        "description": "Number of attempts matching the filters, counted within the 1,000 most recent startups in the window.",
+                        "description": "Number of attempts matching the filters, counted within the 5,000 most recent startups in the window.",
                         "title": "Total Count",
                         "type": "integer"
                     }
@@ -30842,7 +30842,7 @@
                     },
                     "total_duration_ms": {
                         "$ref": "#/components/schemas/StartupPercentilesV1",
-                        "description": "Durations of whole startups, sampled from the 1,000 most recent in the window."
+                        "description": "Durations of whole startups, sampled from the 5,000 most recent in the window."
                     },
                     "phase_duration_ms": {
                         "description": "Durations of each phase that was recorded in the window.",
@@ -33624,6 +33624,15 @@
                         "title": "Path",
                         "type": "string"
                     },
+                    "update_policy": {
+                        "default": "pinned",
+                        "enum": [
+                            "pinned",
+                            "watch"
+                        ],
+                        "title": "Update Policy",
+                        "type": "string"
+                    },
                     "include": {
                         "description": "Relative glob patterns selecting files to mount; empty includes all files.",
                         "items": {
@@ -35195,6 +35204,15 @@
                     },
                     "path": {
                         "title": "Path",
+                        "type": "string"
+                    },
+                    "update_policy": {
+                        "default": "pinned",
+                        "enum": [
+                            "pinned",
+                            "watch"
+                        ],
+                        "title": "Update Policy",
                         "type": "string"
                     },
                     "include": {
@@ -38627,7 +38645,7 @@
                 "type": "object"
             },
             "LoopsCheckpointSourceResponseV1": {
-                "description": "Where a checkpoint's files are fetched from, and how.",
+                "description": "Where a checkpoint's files are fetched from.",
                 "properties": {
                     "source": {
                         "description": "`s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead.",
@@ -43586,6 +43604,11 @@
                         "description": "Model family (e.g., Meta, DeepSeek)",
                         "title": "Model Family"
                     },
+                    "is_openai_marketplace": {
+                        "description": "Whether this usage was billed through an OpenAI Marketplace offer, at Marketplace prices. A model used both ways has a separate item for each.",
+                        "title": "Is Openai Marketplace",
+                        "type": "boolean"
+                    },
                     "subtotal": {
                         "anyOf": [
                             {
@@ -43651,6 +43674,7 @@
                 },
                 "required": [
                     "model_name",
+                    "is_openai_marketplace",
                     "subtotal",
                     "input_tokens",
                     "output_tokens",
@@ -44314,7 +44338,7 @@
                     "MODEL_API",
                     "SECRET",
                     "SERVICE_ACCOUNT",
-                    "TRAINING_LOOP",
+                    "TRAINING_LOOPS",
                     "TRAINING_PROJECT",
                     "VOLUME",
                     "WEBHOOK_SECRET"
@@ -48106,6 +48130,19 @@
                             }
                         ],
                         "description": "Provider list prices in USD per 1M tokens, when available."
+                    },
+                    "auto_compact_token_limit": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Recommended token count for client-side conversation compaction, not model capacity or a server-enforced limit. Intelligent routes use the lowest configured recommendation among their servable models. Null when unset or at or above a known positive context window.",
+                        "title": "Auto Compact Token Limit"
                     },
                     "api_formats": {
                         "description": "API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.",

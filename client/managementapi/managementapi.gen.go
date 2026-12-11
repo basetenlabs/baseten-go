@@ -74,7 +74,7 @@ const (
 	AccessResourceType_MODEL_API        AccessResourceType = "MODEL_API"
 	AccessResourceType_SECRET           AccessResourceType = "SECRET"
 	AccessResourceType_SERVICE_ACCOUNT  AccessResourceType = "SERVICE_ACCOUNT"
-	AccessResourceType_TRAINING_LOOP    AccessResourceType = "TRAINING_LOOP"
+	AccessResourceType_TRAINING_LOOPS   AccessResourceType = "TRAINING_LOOPS"
 	AccessResourceType_TRAINING_PROJECT AccessResourceType = "TRAINING_PROJECT"
 	AccessResourceType_VOLUME           AccessResourceType = "VOLUME"
 	AccessResourceType_WEBHOOK_SECRET   AccessResourceType = "WEBHOOK_SECRET"
@@ -107,7 +107,7 @@ func (e AccessResourceType) Valid() bool {
 		return true
 	case AccessResourceType_SERVICE_ACCOUNT:
 		return true
-	case AccessResourceType_TRAINING_LOOP:
+	case AccessResourceType_TRAINING_LOOPS:
 		return true
 	case AccessResourceType_TRAINING_PROJECT:
 		return true
@@ -2652,6 +2652,42 @@ func (e TrainerCheckpointTarget) Valid() bool {
 	case TrainerCheckpointTarget_sampler:
 		return true
 	case TrainerCheckpointTarget_trainer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountUpdatePolicy.
+const (
+	TrainingBDNMountUpdatePolicy_pinned TrainingBDNMountUpdatePolicy = "pinned"
+	TrainingBDNMountUpdatePolicy_watch  TrainingBDNMountUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountUpdatePolicy enum.
+func (e TrainingBDNMountUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountUpdatePolicy_watch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountResponseUpdatePolicy.
+const (
+	TrainingBDNMountResponseUpdatePolicy_pinned TrainingBDNMountResponseUpdatePolicy = "pinned"
+	TrainingBDNMountResponseUpdatePolicy_watch  TrainingBDNMountResponseUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountResponseUpdatePolicy enum.
+func (e TrainingBDNMountResponseUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountResponseUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountResponseUpdatePolicy_watch:
 		return true
 	default:
 		return false
@@ -8135,6 +8171,9 @@ type GridRouteMetadata struct {
 	// ApiFormats API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.
 	ApiFormats []GridRouteMetadataApiFormats `json:"api_formats"`
 
+	// AutoCompactTokenLimit Recommended token count for client-side conversation compaction, not model capacity or a server-enforced limit. Intelligent routes use the lowest configured recommendation among their servable models. Null when unset or at or above a known positive context window.
+	AutoCompactTokenLimit *int `json:"auto_compact_token_limit,omitempty"`
+
 	// ContextWindow Total context window in tokens.
 	ContextWindow *int `json:"context_window"`
 
@@ -9140,7 +9179,7 @@ type LoopsCheckpointS3Source struct {
 	Kind *string `json:"kind,omitempty"`
 }
 
-// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from, and how.
+// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from.
 type LoopsCheckpointSourceResponse struct {
 	// Source `s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead.
 	Source LoopsCheckpointSourceResponse_Source `json:"source"`
@@ -9864,6 +9903,9 @@ type ModelApiItem struct {
 
 	// InputTokens Total input tokens for this model
 	InputTokens int `json:"input_tokens"`
+
+	// IsOpenaiMarketplace Whether this usage was billed through an OpenAI Marketplace offer, at Marketplace prices. A model used both ways has a separate item for each.
+	IsOpenaiMarketplace bool `json:"is_openai_marketplace"`
 
 	// ModelFamily Model family (e.g., Meta, DeepSeek)
 	ModelFamily *string `json:"model_family,omitempty"`
@@ -11562,7 +11604,7 @@ type StartupAttempts struct {
 	Items      []StartupAttempt   `json:"items"`
 	Pagination PaginationResponse `json:"pagination"`
 
-	// TotalCount Number of attempts matching the filters, counted within the 1,000 most recent startups in the window.
+	// TotalCount Number of attempts matching the filters, counted within the 5,000 most recent startups in the window.
 	TotalCount int `json:"total_count"`
 }
 
@@ -12092,10 +12134,14 @@ type TrainingBDNMount struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                     `json:"include,omitempty"`
+	Path         string                        `json:"path"`
+	Source       string                        `json:"source"`
+	UpdatePolicy *TrainingBDNMountUpdatePolicy `json:"update_policy,omitempty"`
 }
+
+// TrainingBDNMountUpdatePolicy defines model for TrainingBDNMount.UpdatePolicy.
+type TrainingBDNMountUpdatePolicy string
 
 // TrainingBDNMountResponse defines model for TrainingBDNMountResponse.
 type TrainingBDNMountResponse struct {
@@ -12103,10 +12149,14 @@ type TrainingBDNMountResponse struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                             `json:"include,omitempty"`
+	Path         string                                `json:"path"`
+	Source       string                                `json:"source"`
+	UpdatePolicy *TrainingBDNMountResponseUpdatePolicy `json:"update_policy,omitempty"`
 }
+
+// TrainingBDNMountResponseUpdatePolicy defines model for TrainingBDNMountResponse.UpdatePolicy.
+type TrainingBDNMountResponseUpdatePolicy string
 
 // TrainingGpuCapacityItem GPU capacity and current usage for one GPU type.
 type TrainingGpuCapacityItem struct {
