@@ -42,7 +42,8 @@ type PreviewInfo struct {
 	Port int
 
 	// URL is the HTTPS URL serving the port. Requests to a private preview
-	// need a token from [PreviewService.CreateToken].
+	// need a token from [PreviewService.CreateToken], which says how to send
+	// it.
 	URL string
 
 	// Status is the preview's status.
@@ -83,7 +84,7 @@ type PreviewTokenInfo struct {
 	// Name is the token's name.
 	Name string
 
-	// Token is the value granting access. Append it to the preview URL as
+	// Token is the value granting access. Append it to [PreviewInfo.URL] as
 	// ?preview_token=<token>; the first request sets a cookie so a browser
 	// can keep navigating without it.
 	Token string
@@ -108,8 +109,9 @@ type PreviewCreateOptions struct {
 	// instead of failing.
 	CreateIfNotExists bool
 
-	// Public makes the URL reachable without a token. False, the default, makes
-	// the preview private.
+	// Public makes the URL reachable without a token from
+	// [PreviewService.CreateToken]. False, the default, makes the preview
+	// private.
 	Public bool
 
 	// ResponseHeaders are added to every response the preview serves, for
@@ -311,7 +313,9 @@ type PreviewCreateTokenOptions struct {
 	CreateIfNotExists bool
 }
 
-// CreateToken creates a token granting access to a private preview.
+// CreateToken creates a token granting access to a private preview. Append
+// [PreviewTokenInfo.Token] to [PreviewInfo.URL] as ?preview_token=<token>; the
+// first request sets a cookie so a browser can keep navigating without it.
 func (s *PreviewService) CreateToken(ctx context.Context, opts PreviewCreateTokenOptions) (*PreviewTokenInfo, error) {
 	if err := s.checkName(); err != nil {
 		return nil, err
@@ -346,8 +350,9 @@ type PreviewListTokensOptions struct {
 
 // ListTokens lists a private preview's tokens, including expired ones until
 // the server removes them, fetching further pages as iteration reaches them.
-// A public preview has no tokens, and the server rejects the call. An error is
-// yielded as the second value and ends the iteration.
+// A public preview has no tokens, and the server rejects the call.
+// [PreviewTokenInfo.Token] says how to use one. An error is yielded as the
+// second value and ends the iteration.
 func (s *PreviewService) ListTokens(ctx context.Context, opts PreviewListTokensOptions) iter.Seq2[*PreviewTokenInfo, error] {
 	return func(yield func(*PreviewTokenInfo, error) bool) {
 		if err := s.checkName(); err != nil {
