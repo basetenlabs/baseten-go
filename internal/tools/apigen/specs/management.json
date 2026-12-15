@@ -7608,6 +7608,46 @@
                 }
             ]
         },
+        "/v1/training_projects/{training_project_id}/jobs/{training_job_id}/checkpoints/{checkpoint_id}": {
+            "delete": {
+                "summary": "Deletes a training job checkpoint",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/training_projects/{training_project_id}/jobs/{training_job_id}/checkpoints/{checkpoint_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training_projects/{training_project_id}/jobs/{training_job_id}/checkpoints/{checkpoint_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Deletes a training job checkpoint and, in the background, its files. It's refused while the checkpoint is deployed, is the base model of a Loops trainer or sampler, is being copied for a deployment, or has its files inside another checkpoint of the job. It's also refused until the job's checkpoint upload is confirmed as finished, about an hour after the job stops.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainingJobCheckpointTombstoneV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/training_project_id"
+                },
+                {
+                    "$ref": "#/components/parameters/training_job_id"
+                },
+                {
+                    "$ref": "#/components/parameters/checkpoint_id"
+                }
+            ]
+        },
         "/v1/training_projects/{training_project_id}/jobs/{training_job_id}/checkpoints/{checkpoint_id}/ttl": {
             "put": {
                 "summary": "Sets a training job checkpoint's TTL",
@@ -9698,6 +9738,72 @@
                 }
             }
         },
+        "/v1/training/checkpoint_ttl_policy": {
+            "get": {
+                "summary": "Gets the organization's checkpoint TTL policy",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/training/checkpoint_ttl_policy \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training/checkpoint_ttl_policy\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Gets the TTL that new training job and Loops checkpoints get when they're saved without one, and the longest TTL they can be given.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainingCheckpointTtlPolicyV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "put": {
+                "summary": "Sets the organization's checkpoint TTL policy",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request PUT \\\n--url https://api.baseten.co/v1/training/checkpoint_ttl_policy \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"default_ttl_seconds\": null,\n  \"max_ttl_seconds\": null\n}'"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training/checkpoint_ttl_policy\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PUT\",\n    url,\n    headers=headers,\n    json={'default_ttl_seconds': None, 'max_ttl_seconds': None}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Sets the TTL that new training job and Loops checkpoints get when they're saved without one, and the longest TTL they can be given. Existing checkpoints keep their expiry. Only organization admins can call it.",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetTrainingCheckpointTtlPolicyRequestV1"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainingCheckpointTtlPolicyV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            }
+        },
         "/v1/training/jobs/{training_job_id}/queue_context": {
             "get": {
                 "summary": "Reconstructs queue context for a training job",
@@ -10401,11 +10507,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -10438,11 +10544,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams/{team_id}/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams/{team_id}/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -10480,11 +10586,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models/{model_id}/deployments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  }\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models/{model_id}/deployments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  }\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models/{model_id}/deployments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models/{model_id}/deployments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -18433,7 +18539,7 @@
                 "type": "object"
             },
             "VolumeSyncSourceHuggingFaceV1": {
-                "description": "Hugging Face source.",
+                "description": "Hugging Face repository source. Use `hf://<namespace>/<model>@<revision>` for a model and `hf://datasets/<namespace>/<dataset>@<revision>` for a dataset (`@<revision>` is optional).",
                 "properties": {
                     "uri": {
                         "description": "Remote source URI to materialize into the destination volume.",
@@ -22093,6 +22199,7 @@
                                 "IDENTITY_PROVIDER_CREATED": "#/components/schemas/AuditLogEventIdentityProviderCreatedV1",
                                 "IDENTITY_PROVIDER_DELETED": "#/components/schemas/AuditLogEventIdentityProviderDeletedV1",
                                 "IDENTITY_PROVIDER_UPDATED": "#/components/schemas/AuditLogEventIdentityProviderUpdatedV1",
+                                "LOOPS_CHECKPOINT_TTL_UPDATED": "#/components/schemas/AuditLogEventLoopsCheckpointTtlUpdatedV1",
                                 "MODEL_DELETED": "#/components/schemas/AuditLogEventModelDeletedV1",
                                 "MODEL_DEPLOYED": "#/components/schemas/AuditLogEventModelDeployedV1",
                                 "MODEL_DEPLOYMENT_ACTIVATED": "#/components/schemas/AuditLogEventModelDeploymentActivatedV1",
@@ -22107,6 +22214,7 @@
                                 "MODEL_RENAMED": "#/components/schemas/AuditLogEventModelRenamedV1",
                                 "ORGANIZATION_ACCESS_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationAccessSettingsUpdatedV1",
                                 "ORGANIZATION_API_KEY_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationApiKeySettingsUpdatedV1",
+                                "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED": "#/components/schemas/AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1",
                                 "PROVIDER_CONNECTION_CREATED": "#/components/schemas/AuditLogEventProviderConnectionCreatedV1",
                                 "PROVIDER_CONNECTION_DELETED": "#/components/schemas/AuditLogEventProviderConnectionDeletedV1",
                                 "PROVIDER_CONNECTION_UPDATED": "#/components/schemas/AuditLogEventProviderConnectionUpdatedV1",
@@ -22126,6 +22234,12 @@
                                 "TELEMETRY_EXPORT_CREATED": "#/components/schemas/AuditLogEventTelemetryExportCreatedV1",
                                 "TELEMETRY_EXPORT_DELETED": "#/components/schemas/AuditLogEventTelemetryExportDeletedV1",
                                 "TELEMETRY_EXPORT_UPDATED": "#/components/schemas/AuditLogEventTelemetryExportUpdatedV1",
+                                "TRAINING_JOB_CHECKPOINT_TTL_UPDATED": "#/components/schemas/AuditLogEventTrainingJobCheckpointTtlUpdatedV1",
+                                "TRAINING_JOB_CREATED": "#/components/schemas/AuditLogEventTrainingJobCreatedV1",
+                                "TRAINING_JOB_DELETED": "#/components/schemas/AuditLogEventTrainingJobDeletedV1",
+                                "TRAINING_JOB_STOPPED": "#/components/schemas/AuditLogEventTrainingJobStoppedV1",
+                                "TRAINING_PROJECT_CREATED": "#/components/schemas/AuditLogEventTrainingProjectCreatedV1",
+                                "TRAINING_PROJECT_DELETED": "#/components/schemas/AuditLogEventTrainingProjectDeletedV1",
                                 "TRUST_RULE_CREATED": "#/components/schemas/AuditLogEventTrustRuleCreatedV1",
                                 "TRUST_RULE_DELETED": "#/components/schemas/AuditLogEventTrustRuleDeletedV1",
                                 "TRUST_RULE_UPDATED": "#/components/schemas/AuditLogEventTrustRuleUpdatedV1",
@@ -22350,6 +22464,30 @@
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventVolumeSyncCanceledV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingProjectCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingProjectDeletedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingJobCreatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingJobStoppedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingJobDeletedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTrainingJobCheckpointTtlUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventLoopsCheckpointTtlUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1"
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventTelemetryExportCreatedV1"
@@ -25465,6 +25603,78 @@
                 "title": "AuditLogEventIdentityProviderUpdatedV1",
                 "type": "object"
             },
+            "AuditLogEventLoopsCheckpointTtlUpdatedV1": {
+                "description": "A Loops checkpoint's TTL was set or removed.",
+                "properties": {
+                    "checkpoint_name": {
+                        "description": "Name of the checkpoint.",
+                        "title": "Checkpoint Name",
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "When the checkpoint now expires, in ISO 8601. Null means it never expires.",
+                        "title": "Expires At"
+                    },
+                    "previous_expires_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "When the checkpoint expired before the change, in ISO 8601. Null means never.",
+                        "title": "Previous Expires At"
+                    },
+                    "event_type": {
+                        "const": "LOOPS_CHECKPOINT_TTL_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "loops_checkpoint_id": {
+                        "description": "ID of the checkpoint.",
+                        "title": "Loops Checkpoint Id",
+                        "type": "string"
+                    },
+                    "loops_run_id": {
+                        "description": "ID of the Loops run that saved the checkpoint.",
+                        "title": "Loops Run Id",
+                        "type": "string"
+                    },
+                    "loops_run_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the Loops run, if it has one.",
+                        "title": "Loops Run Name"
+                    }
+                },
+                "required": [
+                    "checkpoint_name",
+                    "event_type",
+                    "loops_checkpoint_id",
+                    "loops_run_id"
+                ],
+                "title": "AuditLogEventLoopsCheckpointTtlUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventModelDeletedV1": {
                 "description": "A model was deleted.",
                 "properties": {
@@ -26300,6 +26510,79 @@
                     "new_allow_service_account_api_keys"
                 ],
                 "title": "AuditLogEventOrganizationApiKeySettingsUpdatedV1",
+                "type": "object"
+            },
+            "AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1": {
+                "description": "The organization's checkpoint TTL default or maximum was changed.",
+                "properties": {
+                    "event_type": {
+                        "const": "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "organization_id": {
+                        "description": "ID of the organization.",
+                        "title": "Organization Id",
+                        "type": "string"
+                    },
+                    "default_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "TTL new checkpoints get, in seconds. Null means none.",
+                        "title": "Default Ttl Seconds"
+                    },
+                    "max_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Longest TTL a checkpoint can be given, in seconds. Null means no limit.",
+                        "title": "Max Ttl Seconds"
+                    },
+                    "previous_default_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Default TTL before the change, in seconds.",
+                        "title": "Previous Default Ttl Seconds"
+                    },
+                    "previous_max_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Maximum TTL before the change, in seconds.",
+                        "title": "Previous Max Ttl Seconds"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "organization_id"
+                ],
+                "title": "AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1",
                 "type": "object"
             },
             "AuditLogEventPredefinedIdentityProviderConfigV1": {
@@ -27291,6 +27574,318 @@
                 "title": "AuditLogEventTelemetryExportUpdatedV1",
                 "type": "object"
             },
+            "AuditLogEventTrainingJobCheckpointTtlUpdatedV1": {
+                "description": "A training job checkpoint's TTL was set or removed.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "checkpoint_name": {
+                        "description": "Name of the checkpoint.",
+                        "title": "Checkpoint Name",
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "When the checkpoint now expires, in ISO 8601. Null means it never expires.",
+                        "title": "Expires At"
+                    },
+                    "previous_expires_at": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "When the checkpoint expired before the change, in ISO 8601. Null means never.",
+                        "title": "Previous Expires At"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_JOB_CHECKPOINT_TTL_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "training_job_checkpoint_id": {
+                        "description": "ID of the checkpoint.",
+                        "title": "Training Job Checkpoint Id",
+                        "type": "string"
+                    },
+                    "training_job_id": {
+                        "description": "ID of the training job that saved the checkpoint.",
+                        "title": "Training Job Id",
+                        "type": "string"
+                    },
+                    "training_job_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the training job, if it has one.",
+                        "title": "Training Job Name"
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "checkpoint_name",
+                    "event_type",
+                    "training_job_checkpoint_id",
+                    "training_job_id"
+                ],
+                "title": "AuditLogEventTrainingJobCheckpointTtlUpdatedV1",
+                "type": "object"
+            },
+            "AuditLogEventTrainingJobCreatedV1": {
+                "description": "A training job was created.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "training_job_id": {
+                        "description": "ID of the training job.",
+                        "title": "Training Job Id",
+                        "type": "string"
+                    },
+                    "training_job_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the training job, if it has one.",
+                        "title": "Training Job Name"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_JOB_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "training_job_id",
+                    "event_type"
+                ],
+                "title": "AuditLogEventTrainingJobCreatedV1",
+                "type": "object"
+            },
+            "AuditLogEventTrainingJobDeletedV1": {
+                "description": "A training job was deleted.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "training_job_id": {
+                        "description": "ID of the training job.",
+                        "title": "Training Job Id",
+                        "type": "string"
+                    },
+                    "training_job_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the training job, if it has one.",
+                        "title": "Training Job Name"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_JOB_DELETED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogTrainingLifecycleReasonV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who."
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "training_job_id",
+                    "event_type"
+                ],
+                "title": "AuditLogEventTrainingJobDeletedV1",
+                "type": "object"
+            },
+            "AuditLogEventTrainingJobStoppedV1": {
+                "description": "A training job was stopped.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "training_job_id": {
+                        "description": "ID of the training job.",
+                        "title": "Training Job Id",
+                        "type": "string"
+                    },
+                    "training_job_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Name of the training job, if it has one.",
+                        "title": "Training Job Name"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_JOB_STOPPED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogTrainingLifecycleReasonV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who."
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "training_job_id",
+                    "event_type"
+                ],
+                "title": "AuditLogEventTrainingJobStoppedV1",
+                "type": "object"
+            },
+            "AuditLogEventTrainingProjectCreatedV1": {
+                "description": "A training project was created.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_PROJECT_CREATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "event_type"
+                ],
+                "title": "AuditLogEventTrainingProjectCreatedV1",
+                "type": "object"
+            },
+            "AuditLogEventTrainingProjectDeletedV1": {
+                "description": "A training project and all of its jobs were deleted.",
+                "properties": {
+                    "training_project_id": {
+                        "description": "ID of the training project.",
+                        "title": "Training Project Id",
+                        "type": "string"
+                    },
+                    "training_project_name": {
+                        "description": "Name of the training project.",
+                        "title": "Training Project Name",
+                        "type": "string"
+                    },
+                    "event_type": {
+                        "const": "TRAINING_PROJECT_DELETED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AuditLogTrainingLifecycleReasonV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who."
+                    }
+                },
+                "required": [
+                    "training_project_id",
+                    "training_project_name",
+                    "event_type"
+                ],
+                "title": "AuditLogEventTrainingProjectDeletedV1",
+                "type": "object"
+            },
             "AuditLogEventTrustRuleCreatedV1": {
                 "description": "A trust rule was created.",
                 "properties": {
@@ -27485,6 +28080,14 @@
                     "VOLUME_UPDATED",
                     "VOLUME_SYNC_CREATED",
                     "VOLUME_SYNC_CANCELED",
+                    "TRAINING_PROJECT_CREATED",
+                    "TRAINING_PROJECT_DELETED",
+                    "TRAINING_JOB_CREATED",
+                    "TRAINING_JOB_STOPPED",
+                    "TRAINING_JOB_DELETED",
+                    "TRAINING_JOB_CHECKPOINT_TTL_UPDATED",
+                    "LOOPS_CHECKPOINT_TTL_UPDATED",
+                    "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED",
                     "TELEMETRY_EXPORT_CREATED",
                     "TELEMETRY_EXPORT_UPDATED",
                     "TELEMETRY_EXPORT_DELETED",
@@ -28094,6 +28697,17 @@
                 "title": "AuditLogSourceV1",
                 "type": "string"
             },
+            "AuditLogTrainingLifecycleReasonV1": {
+                "description": "What caused a training project or job to be stopped or deleted.",
+                "enum": [
+                    "JOB_DELETED",
+                    "PROJECT_DELETED",
+                    "TEAM_DELETED",
+                    "ORGANIZATION_DEACTIVATED"
+                ],
+                "title": "AuditLogTrainingLifecycleReasonV1",
+                "type": "string"
+            },
             "ListAuditLogsResponseV1": {
                 "description": "A page of audit-log entries, newest first by default.",
                 "properties": {
@@ -28141,7 +28755,9 @@
                     "SSH",
                     "TELEMETRY_EXPORT",
                     "WORKLOAD_IDENTITY",
-                    "ACCESS_CONTROL"
+                    "ACCESS_CONTROL",
+                    "TRAINING_JOBS",
+                    "LOOPS"
                 ],
                 "title": "AuditLogEventTypeGroupV1",
                 "type": "string"
@@ -30591,7 +31207,7 @@
                         "description": "Pagination metadata for the page."
                     },
                     "total_count": {
-                        "description": "Number of attempts matching the filters, counted within the 1,000 most recent startups in the window.",
+                        "description": "Number of attempts matching the filters, counted within the 5,000 most recent startups in the window.",
                         "title": "Total Count",
                         "type": "integer"
                     }
@@ -30842,7 +31458,7 @@
                     },
                     "total_duration_ms": {
                         "$ref": "#/components/schemas/StartupPercentilesV1",
-                        "description": "Durations of whole startups, sampled from the 1,000 most recent in the window."
+                        "description": "Durations of whole startups, sampled from the 5,000 most recent in the window."
                     },
                     "phase_duration_ms": {
                         "description": "Durations of each phase that was recorded in the window.",
@@ -33624,6 +34240,15 @@
                         "title": "Path",
                         "type": "string"
                     },
+                    "update_policy": {
+                        "default": "pinned",
+                        "enum": [
+                            "pinned",
+                            "watch"
+                        ],
+                        "title": "Update Policy",
+                        "type": "string"
+                    },
                     "include": {
                         "description": "Relative glob patterns selecting files to mount; empty includes all files.",
                         "items": {
@@ -35197,6 +35822,15 @@
                         "title": "Path",
                         "type": "string"
                     },
+                    "update_policy": {
+                        "default": "pinned",
+                        "enum": [
+                            "pinned",
+                            "watch"
+                        ],
+                        "title": "Update Policy",
+                        "type": "string"
+                    },
                     "include": {
                         "description": "Relative glob patterns selecting files to mount; empty includes all files.",
                         "items": {
@@ -36157,6 +36791,33 @@
                     "checkpoints"
                 ],
                 "title": "GetTrainingJobCheckpointsResponseV1",
+                "type": "object"
+            },
+            "TrainingJobCheckpointTombstoneV1": {
+                "description": "A deleted training job checkpoint.",
+                "properties": {
+                    "id": {
+                        "description": "Unique identifier of the deleted checkpoint",
+                        "title": "Id",
+                        "type": "string"
+                    },
+                    "training_job_id": {
+                        "description": "Unique identifier of the checkpoint's training job",
+                        "title": "Training Job Id",
+                        "type": "string"
+                    },
+                    "checkpoint_name": {
+                        "description": "Name of the checkpoint",
+                        "title": "Checkpoint Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "training_job_id",
+                    "checkpoint_name"
+                ],
+                "title": "TrainingJobCheckpointTombstoneV1",
                 "type": "object"
             },
             "SetTrainingJobCheckpointTtlRequestV1": {
@@ -38627,7 +39288,7 @@
                 "type": "object"
             },
             "LoopsCheckpointSourceResponseV1": {
-                "description": "Where a checkpoint's files are fetched from, and how.",
+                "description": "Where a checkpoint's files are fetched from.",
                 "properties": {
                     "source": {
                         "description": "`s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead.",
@@ -39554,6 +40215,84 @@
                     "team_gpu_capacity"
                 ],
                 "title": "PatchTeamTrainingGpuCapacityResponseV1",
+                "type": "object"
+            },
+            "TrainingCheckpointTtlPolicyV1": {
+                "description": "The TTL new checkpoints get when saved without one, and the longest one they can be given.",
+                "properties": {
+                    "default_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "maximum": 315360000,
+                                "minimum": 3600,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.",
+                        "title": "Default Ttl Seconds"
+                    },
+                    "max_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "maximum": 315360000,
+                                "minimum": 3600,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.",
+                        "title": "Max Ttl Seconds"
+                    }
+                },
+                "required": [
+                    "default_ttl_seconds",
+                    "max_ttl_seconds"
+                ],
+                "title": "TrainingCheckpointTtlPolicyV1",
+                "type": "object"
+            },
+            "SetTrainingCheckpointTtlPolicyRequestV1": {
+                "description": "A request to set the TTL new checkpoints get when saved without one, and the longest one.",
+                "properties": {
+                    "default_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "maximum": 315360000,
+                                "minimum": 3600,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.",
+                        "title": "Default Ttl Seconds"
+                    },
+                    "max_ttl_seconds": {
+                        "anyOf": [
+                            {
+                                "maximum": 315360000,
+                                "minimum": 3600,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.",
+                        "title": "Max Ttl Seconds"
+                    }
+                },
+                "required": [
+                    "default_ttl_seconds",
+                    "max_ttl_seconds"
+                ],
+                "title": "SetTrainingCheckpointTtlPolicyRequestV1",
                 "type": "object"
             },
             "ActiveJobAtSubmitV1": {
@@ -41189,6 +41928,20 @@
                 "title": "EgressRestrictionsV1",
                 "type": "object"
             },
+            "LLMMetricsEndpointRequestV1": {
+                "additionalProperties": false,
+                "description": "Metrics scraping settings of a BIS-LLM deployment, whose metrics endpoint Baseten manages.",
+                "properties": {
+                    "disable_scraping": {
+                        "default": false,
+                        "description": "If true, stops exporting metrics scraped from this deployment's pods. Platform metrics, its metrics in Baseten, and its autoscaling are unaffected.",
+                        "title": "Disable Scraping",
+                        "type": "boolean"
+                    }
+                },
+                "title": "LLMMetricsEndpointRequestV1",
+                "type": "object"
+            },
             "LLMRuntimeV1": {
                 "properties": {
                     "oidc": {
@@ -41444,6 +42197,18 @@
                         ],
                         "default": null,
                         "description": "Runtime configuration for the deployment"
+                    },
+                    "metrics_endpoint": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LLMMetricsEndpointRequestV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Metrics scraping settings for the deployment"
                     },
                     "secrets": {
                         "anyOf": [
@@ -41727,6 +42492,18 @@
                         ],
                         "default": null,
                         "description": "Runtime configuration for the deployment"
+                    },
+                    "metrics_endpoint": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LLMMetricsEndpointRequestV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Metrics scraping settings for the deployment"
                     },
                     "secrets": {
                         "anyOf": [
@@ -43586,6 +44363,11 @@
                         "description": "Model family (e.g., Meta, DeepSeek)",
                         "title": "Model Family"
                     },
+                    "is_openai_marketplace": {
+                        "description": "Whether this usage was billed through an OpenAI Marketplace offer, at Marketplace prices. A model used both ways has a separate item for each.",
+                        "title": "Is Openai Marketplace",
+                        "type": "boolean"
+                    },
                     "subtotal": {
                         "anyOf": [
                             {
@@ -43651,6 +44433,7 @@
                 },
                 "required": [
                     "model_name",
+                    "is_openai_marketplace",
                     "subtotal",
                     "input_tokens",
                     "output_tokens",
@@ -44314,9 +45097,10 @@
                     "MODEL_API",
                     "SECRET",
                     "SERVICE_ACCOUNT",
-                    "TRAINING_LOOP",
+                    "TRAINING_LOOPS",
                     "TRAINING_PROJECT",
                     "VOLUME",
+                    "WEBHOOK_CONFIG",
                     "WEBHOOK_SECRET"
                 ],
                 "title": "AccessResourceTypeV1",
@@ -44704,13 +45488,14 @@
                 "type": "object"
             },
             "ServiceAccountPresetTypeV1": {
-                "description": "What a service account may do: the workspace API key categories, plus Model APIs.\n\nTemporary: mirrors API key access until fine-grained access control is available, and may be removed.",
+                "description": "What a service account may do: the team and organization API key permissions.\n\nTemporary: mirrors API key access until fine-grained access control is available, and may be removed.",
                 "enum": [
                     "WORKSPACE_MANAGE_ALL",
                     "WORKSPACE_INVOKE",
                     "WORKSPACE_EXPORT_METRICS",
                     "WORKSPACE_MANAGE_API_KEYS",
-                    "WORKSPACE_INVOKE_MODEL_APIS"
+                    "WORKSPACE_INVOKE_MODEL_APIS",
+                    "GRID"
                 ],
                 "title": "ServiceAccountPresetTypeV1",
                 "type": "string"
@@ -48106,6 +48891,19 @@
                             }
                         ],
                         "description": "Provider list prices in USD per 1M tokens, when available."
+                    },
+                    "auto_compact_token_limit": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Recommended token count for client-side conversation compaction, not model capacity or a server-enforced limit. Intelligent routes use the lowest configured recommendation among their servable models. Null when unset or at or above a known positive context window.",
+                        "title": "Auto Compact Token Limit"
                     },
                     "api_formats": {
                         "description": "API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.",

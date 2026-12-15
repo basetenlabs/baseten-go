@@ -74,9 +74,10 @@ const (
 	AccessResourceType_MODEL_API        AccessResourceType = "MODEL_API"
 	AccessResourceType_SECRET           AccessResourceType = "SECRET"
 	AccessResourceType_SERVICE_ACCOUNT  AccessResourceType = "SERVICE_ACCOUNT"
-	AccessResourceType_TRAINING_LOOP    AccessResourceType = "TRAINING_LOOP"
+	AccessResourceType_TRAINING_LOOPS   AccessResourceType = "TRAINING_LOOPS"
 	AccessResourceType_TRAINING_PROJECT AccessResourceType = "TRAINING_PROJECT"
 	AccessResourceType_VOLUME           AccessResourceType = "VOLUME"
+	AccessResourceType_WEBHOOK_CONFIG   AccessResourceType = "WEBHOOK_CONFIG"
 	AccessResourceType_WEBHOOK_SECRET   AccessResourceType = "WEBHOOK_SECRET"
 )
 
@@ -107,11 +108,13 @@ func (e AccessResourceType) Valid() bool {
 		return true
 	case AccessResourceType_SERVICE_ACCOUNT:
 		return true
-	case AccessResourceType_TRAINING_LOOP:
+	case AccessResourceType_TRAINING_LOOPS:
 		return true
 	case AccessResourceType_TRAINING_PROJECT:
 		return true
 	case AccessResourceType_VOLUME:
+		return true
+	case AccessResourceType_WEBHOOK_CONFIG:
 		return true
 	case AccessResourceType_WEBHOOK_SECRET:
 		return true
@@ -382,6 +385,7 @@ const (
 	AuditLogEventType_IDENTITY_PROVIDER_CREATED                              AuditLogEventType = "IDENTITY_PROVIDER_CREATED"
 	AuditLogEventType_IDENTITY_PROVIDER_DELETED                              AuditLogEventType = "IDENTITY_PROVIDER_DELETED"
 	AuditLogEventType_IDENTITY_PROVIDER_UPDATED                              AuditLogEventType = "IDENTITY_PROVIDER_UPDATED"
+	AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED                           AuditLogEventType = "LOOPS_CHECKPOINT_TTL_UPDATED"
 	AuditLogEventType_MODEL_DELETED                                          AuditLogEventType = "MODEL_DELETED"
 	AuditLogEventType_MODEL_DEPLOYED                                         AuditLogEventType = "MODEL_DEPLOYED"
 	AuditLogEventType_MODEL_DEPLOYMENT_ACTIVATED                             AuditLogEventType = "MODEL_DEPLOYMENT_ACTIVATED"
@@ -396,6 +400,7 @@ const (
 	AuditLogEventType_MODEL_RENAMED                                          AuditLogEventType = "MODEL_RENAMED"
 	AuditLogEventType_ORGANIZATION_ACCESS_SETTINGS_UPDATED                   AuditLogEventType = "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
 	AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED                  AuditLogEventType = "ORGANIZATION_API_KEY_SETTINGS_UPDATED"
+	AuditLogEventType_ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED             AuditLogEventType = "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED"
 	AuditLogEventType_PROVIDER_CONNECTION_CREATED                            AuditLogEventType = "PROVIDER_CONNECTION_CREATED"
 	AuditLogEventType_PROVIDER_CONNECTION_DELETED                            AuditLogEventType = "PROVIDER_CONNECTION_DELETED"
 	AuditLogEventType_PROVIDER_CONNECTION_UPDATED                            AuditLogEventType = "PROVIDER_CONNECTION_UPDATED"
@@ -415,6 +420,12 @@ const (
 	AuditLogEventType_TELEMETRY_EXPORT_CREATED                               AuditLogEventType = "TELEMETRY_EXPORT_CREATED"
 	AuditLogEventType_TELEMETRY_EXPORT_DELETED                               AuditLogEventType = "TELEMETRY_EXPORT_DELETED"
 	AuditLogEventType_TELEMETRY_EXPORT_UPDATED                               AuditLogEventType = "TELEMETRY_EXPORT_UPDATED"
+	AuditLogEventType_TRAINING_JOB_CHECKPOINT_TTL_UPDATED                    AuditLogEventType = "TRAINING_JOB_CHECKPOINT_TTL_UPDATED"
+	AuditLogEventType_TRAINING_JOB_CREATED                                   AuditLogEventType = "TRAINING_JOB_CREATED"
+	AuditLogEventType_TRAINING_JOB_DELETED                                   AuditLogEventType = "TRAINING_JOB_DELETED"
+	AuditLogEventType_TRAINING_JOB_STOPPED                                   AuditLogEventType = "TRAINING_JOB_STOPPED"
+	AuditLogEventType_TRAINING_PROJECT_CREATED                               AuditLogEventType = "TRAINING_PROJECT_CREATED"
+	AuditLogEventType_TRAINING_PROJECT_DELETED                               AuditLogEventType = "TRAINING_PROJECT_DELETED"
 	AuditLogEventType_TRUST_RULE_CREATED                                     AuditLogEventType = "TRUST_RULE_CREATED"
 	AuditLogEventType_TRUST_RULE_DELETED                                     AuditLogEventType = "TRUST_RULE_DELETED"
 	AuditLogEventType_TRUST_RULE_UPDATED                                     AuditLogEventType = "TRUST_RULE_UPDATED"
@@ -504,6 +515,8 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_IDENTITY_PROVIDER_UPDATED:
 		return true
+	case AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED:
+		return true
 	case AuditLogEventType_MODEL_DELETED:
 		return true
 	case AuditLogEventType_MODEL_DEPLOYED:
@@ -531,6 +544,8 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_ORGANIZATION_ACCESS_SETTINGS_UPDATED:
 		return true
 	case AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED:
+		return true
+	case AuditLogEventType_ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED:
 		return true
 	case AuditLogEventType_PROVIDER_CONNECTION_CREATED:
 		return true
@@ -569,6 +584,18 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_TELEMETRY_EXPORT_DELETED:
 		return true
 	case AuditLogEventType_TELEMETRY_EXPORT_UPDATED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_CHECKPOINT_TTL_UPDATED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_CREATED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_DELETED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_STOPPED:
+		return true
+	case AuditLogEventType_TRAINING_PROJECT_CREATED:
+		return true
+	case AuditLogEventType_TRAINING_PROJECT_DELETED:
 		return true
 	case AuditLogEventType_TRUST_RULE_CREATED:
 		return true
@@ -628,6 +655,7 @@ const (
 	AuditLogEventTypeGroup_GATEWAY                       AuditLogEventTypeGroup = "GATEWAY"
 	AuditLogEventTypeGroup_GRID                          AuditLogEventTypeGroup = "GRID"
 	AuditLogEventTypeGroup_INSTANCE_TYPE_CHANGED         AuditLogEventTypeGroup = "INSTANCE_TYPE_CHANGED"
+	AuditLogEventTypeGroup_LOOPS                         AuditLogEventTypeGroup = "LOOPS"
 	AuditLogEventTypeGroup_METADATA                      AuditLogEventTypeGroup = "METADATA"
 	AuditLogEventTypeGroup_PROMOTED                      AuditLogEventTypeGroup = "PROMOTED"
 	AuditLogEventTypeGroup_REPLICA_TERMINATED            AuditLogEventTypeGroup = "REPLICA_TERMINATED"
@@ -636,6 +664,7 @@ const (
 	AuditLogEventTypeGroup_SSH                           AuditLogEventTypeGroup = "SSH"
 	AuditLogEventTypeGroup_TEAM_MANAGEMENT               AuditLogEventTypeGroup = "TEAM_MANAGEMENT"
 	AuditLogEventTypeGroup_TELEMETRY_EXPORT              AuditLogEventTypeGroup = "TELEMETRY_EXPORT"
+	AuditLogEventTypeGroup_TRAINING_JOBS                 AuditLogEventTypeGroup = "TRAINING_JOBS"
 	AuditLogEventTypeGroup_USER_MANAGEMENT               AuditLogEventTypeGroup = "USER_MANAGEMENT"
 	AuditLogEventTypeGroup_WEBHOOK_SIGNING_SECRETS       AuditLogEventTypeGroup = "WEBHOOK_SIGNING_SECRETS"
 	AuditLogEventTypeGroup_WORKLOAD_IDENTITY             AuditLogEventTypeGroup = "WORKLOAD_IDENTITY"
@@ -666,6 +695,8 @@ func (e AuditLogEventTypeGroup) Valid() bool {
 		return true
 	case AuditLogEventTypeGroup_INSTANCE_TYPE_CHANGED:
 		return true
+	case AuditLogEventTypeGroup_LOOPS:
+		return true
 	case AuditLogEventTypeGroup_METADATA:
 		return true
 	case AuditLogEventTypeGroup_PROMOTED:
@@ -681,6 +712,8 @@ func (e AuditLogEventTypeGroup) Valid() bool {
 	case AuditLogEventTypeGroup_TEAM_MANAGEMENT:
 		return true
 	case AuditLogEventTypeGroup_TELEMETRY_EXPORT:
+		return true
+	case AuditLogEventTypeGroup_TRAINING_JOBS:
 		return true
 	case AuditLogEventTypeGroup_USER_MANAGEMENT:
 		return true
@@ -759,6 +792,30 @@ func (e AuditLogSource) Valid() bool {
 	case AuditLogSource_SYSTEM:
 		return true
 	case AuditLogSource_UI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogTrainingLifecycleReason.
+const (
+	AuditLogTrainingLifecycleReason_JOB_DELETED              AuditLogTrainingLifecycleReason = "JOB_DELETED"
+	AuditLogTrainingLifecycleReason_ORGANIZATION_DEACTIVATED AuditLogTrainingLifecycleReason = "ORGANIZATION_DEACTIVATED"
+	AuditLogTrainingLifecycleReason_PROJECT_DELETED          AuditLogTrainingLifecycleReason = "PROJECT_DELETED"
+	AuditLogTrainingLifecycleReason_TEAM_DELETED             AuditLogTrainingLifecycleReason = "TEAM_DELETED"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogTrainingLifecycleReason enum.
+func (e AuditLogTrainingLifecycleReason) Valid() bool {
+	switch e {
+	case AuditLogTrainingLifecycleReason_JOB_DELETED:
+		return true
+	case AuditLogTrainingLifecycleReason_ORGANIZATION_DEACTIVATED:
+		return true
+	case AuditLogTrainingLifecycleReason_PROJECT_DELETED:
+		return true
+	case AuditLogTrainingLifecycleReason_TEAM_DELETED:
 		return true
 	default:
 		return false
@@ -2351,6 +2408,7 @@ func (e SandboxVolumeStatus) Valid() bool {
 
 // Defines values for ServiceAccountPresetType.
 const (
+	ServiceAccountPresetType_GRID                        ServiceAccountPresetType = "GRID"
 	ServiceAccountPresetType_WORKSPACE_EXPORT_METRICS    ServiceAccountPresetType = "WORKSPACE_EXPORT_METRICS"
 	ServiceAccountPresetType_WORKSPACE_INVOKE            ServiceAccountPresetType = "WORKSPACE_INVOKE"
 	ServiceAccountPresetType_WORKSPACE_INVOKE_MODEL_APIS ServiceAccountPresetType = "WORKSPACE_INVOKE_MODEL_APIS"
@@ -2361,6 +2419,8 @@ const (
 // Valid indicates whether the value is a known member of the ServiceAccountPresetType enum.
 func (e ServiceAccountPresetType) Valid() bool {
 	switch e {
+	case ServiceAccountPresetType_GRID:
+		return true
 	case ServiceAccountPresetType_WORKSPACE_EXPORT_METRICS:
 		return true
 	case ServiceAccountPresetType_WORKSPACE_INVOKE:
@@ -2652,6 +2712,42 @@ func (e TrainerCheckpointTarget) Valid() bool {
 	case TrainerCheckpointTarget_sampler:
 		return true
 	case TrainerCheckpointTarget_trainer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountUpdatePolicy.
+const (
+	TrainingBDNMountUpdatePolicy_pinned TrainingBDNMountUpdatePolicy = "pinned"
+	TrainingBDNMountUpdatePolicy_watch  TrainingBDNMountUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountUpdatePolicy enum.
+func (e TrainingBDNMountUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountUpdatePolicy_watch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingBDNMountResponseUpdatePolicy.
+const (
+	TrainingBDNMountResponseUpdatePolicy_pinned TrainingBDNMountResponseUpdatePolicy = "pinned"
+	TrainingBDNMountResponseUpdatePolicy_watch  TrainingBDNMountResponseUpdatePolicy = "watch"
+)
+
+// Valid indicates whether the value is a known member of the TrainingBDNMountResponseUpdatePolicy enum.
+func (e TrainingBDNMountResponseUpdatePolicy) Valid() bool {
+	switch e {
+	case TrainingBDNMountResponseUpdatePolicy_pinned:
+		return true
+	case TrainingBDNMountResponseUpdatePolicy_watch:
 		return true
 	default:
 		return false
@@ -3899,6 +3995,28 @@ type AuditLogEventIdentityProviderUpdated struct {
 	Name               string                      `json:"name"`
 }
 
+// AuditLogEventLoopsCheckpointTtlUpdated A Loops checkpoint's TTL was set or removed.
+type AuditLogEventLoopsCheckpointTtlUpdated struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+	EventType      string `json:"event_type"`
+
+	// ExpiresAt When the checkpoint now expires, in ISO 8601. Null means it never expires.
+	ExpiresAt *string `json:"expires_at,omitempty"`
+
+	// LoopsCheckpointId ID of the checkpoint.
+	LoopsCheckpointId string `json:"loops_checkpoint_id"`
+
+	// LoopsRunId ID of the Loops run that saved the checkpoint.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// PreviousExpiresAt When the checkpoint expired before the change, in ISO 8601. Null means never.
+	PreviousExpiresAt *string `json:"previous_expires_at,omitempty"`
+}
+
 // AuditLogEventModelDeleted A model was deleted.
 type AuditLogEventModelDeleted struct {
 	EventType string `json:"event_type"`
@@ -4057,6 +4175,25 @@ type AuditLogEventOrganizationApiKeySettingsUpdated struct {
 	OrganizationId                     string `json:"organization_id"`
 	PreviousAllowPersonalApiKeys       bool   `json:"previous_allow_personal_api_keys"`
 	PreviousAllowServiceAccountApiKeys bool   `json:"previous_allow_service_account_api_keys"`
+}
+
+// AuditLogEventOrganizationCheckpointTtlPolicyUpdated The organization's checkpoint TTL default or maximum was changed.
+type AuditLogEventOrganizationCheckpointTtlPolicyUpdated struct {
+	// DefaultTtlSeconds TTL new checkpoints get, in seconds. Null means none.
+	DefaultTtlSeconds *int   `json:"default_ttl_seconds,omitempty"`
+	EventType         string `json:"event_type"`
+
+	// MaxTtlSeconds Longest TTL a checkpoint can be given, in seconds. Null means no limit.
+	MaxTtlSeconds *int `json:"max_ttl_seconds,omitempty"`
+
+	// OrganizationId ID of the organization.
+	OrganizationId string `json:"organization_id"`
+
+	// PreviousDefaultTtlSeconds Default TTL before the change, in seconds.
+	PreviousDefaultTtlSeconds *int `json:"previous_default_ttl_seconds,omitempty"`
+
+	// PreviousMaxTtlSeconds Maximum TTL before the change, in seconds.
+	PreviousMaxTtlSeconds *int `json:"previous_max_ttl_seconds,omitempty"`
 }
 
 // AuditLogEventPredefinedIdentityProviderConfig Settings of a predefined identity provider, as recorded on an identity provider event. Not
@@ -4325,6 +4462,116 @@ type AuditLogEventTelemetryExportUpdated struct {
 // AuditLogEventTelemetryExportUpdatedExportType defines model for AuditLogEventTelemetryExportUpdated.ExportType.
 type AuditLogEventTelemetryExportUpdatedExportType string
 
+// AuditLogEventTrainingJobCheckpointTtlUpdated A training job checkpoint's TTL was set or removed.
+type AuditLogEventTrainingJobCheckpointTtlUpdated struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+	EventType      string `json:"event_type"`
+
+	// ExpiresAt When the checkpoint now expires, in ISO 8601. Null means it never expires.
+	ExpiresAt *string `json:"expires_at,omitempty"`
+
+	// PreviousExpiresAt When the checkpoint expired before the change, in ISO 8601. Null means never.
+	PreviousExpiresAt *string `json:"previous_expires_at,omitempty"`
+
+	// TrainingJobCheckpointId ID of the checkpoint.
+	TrainingJobCheckpointId string `json:"training_job_checkpoint_id"`
+
+	// TrainingJobId ID of the training job that saved the checkpoint.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobCreated A training job was created.
+type AuditLogEventTrainingJobCreated struct {
+	EventType string `json:"event_type"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobDeleted A training job was deleted.
+type AuditLogEventTrainingJobDeleted struct {
+	EventType string `json:"event_type"`
+
+	// Reason What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who.
+	Reason *AuditLogTrainingLifecycleReason `json:"reason,omitempty"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobStopped A training job was stopped.
+type AuditLogEventTrainingJobStopped struct {
+	EventType string `json:"event_type"`
+
+	// Reason What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who.
+	Reason *AuditLogTrainingLifecycleReason `json:"reason,omitempty"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingProjectCreated A training project was created.
+type AuditLogEventTrainingProjectCreated struct {
+	EventType string `json:"event_type"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingProjectDeleted A training project and all of its jobs were deleted.
+type AuditLogEventTrainingProjectDeleted struct {
+	EventType string `json:"event_type"`
+
+	// Reason What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who.
+	Reason *AuditLogTrainingLifecycleReason `json:"reason,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
 // AuditLogEventTrustRuleCreated A trust rule was created.
 type AuditLogEventTrustRuleCreated struct {
 	// Audience The `aud` claim a token must carry.
@@ -4542,6 +4789,9 @@ type AuditLogSortDirection string
 
 // AuditLogSource Surface that issued the audited action.
 type AuditLogSource string
+
+// AuditLogTrainingLifecycleReason What caused a training project or job to be stopped or deleted.
+type AuditLogTrainingLifecycleReason string
 
 // AuthCode Authentication code for a training job interactive session node.
 type AuthCode struct {
@@ -5433,6 +5683,9 @@ type CreateLLMModelRequest struct {
 	// Metadata User-defined metadata for the deployment
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
 
+	// MetricsEndpoint Metrics scraping settings for the deployment
+	MetricsEndpoint *LLMMetricsEndpointRequest `json:"metrics_endpoint,omitempty"`
+
 	// ModelMetadata Model metadata persisted into model_config
 	ModelMetadata *map[string]interface{} `json:"model_metadata,omitempty"`
 
@@ -5494,6 +5747,9 @@ type CreateLLMModelVersionRequest struct {
 
 	// Metadata User-defined metadata for the deployment
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// MetricsEndpoint Metrics scraping settings for the deployment
+	MetricsEndpoint *LLMMetricsEndpointRequest `json:"metrics_endpoint,omitempty"`
 
 	// ModelMetadata Model metadata persisted into model_config
 	ModelMetadata *map[string]interface{} `json:"model_metadata,omitempty"`
@@ -8135,6 +8391,9 @@ type GridRouteMetadata struct {
 	// ApiFormats API formats the route supports, most preferred first: `messages`, `responses`, `chat_completions`, `gemini`, keeping only the formats the route supports. Never empty.
 	ApiFormats []GridRouteMetadataApiFormats `json:"api_formats"`
 
+	// AutoCompactTokenLimit Recommended token count for client-side conversation compaction, not model capacity or a server-enforced limit. Intelligent routes use the lowest configured recommendation among their servable models. Null when unset or at or above a known positive context window.
+	AutoCompactTokenLimit *int `json:"auto_compact_token_limit,omitempty"`
+
 	// ContextWindow Total context window in tokens.
 	ContextWindow *int `json:"context_window"`
 
@@ -8699,6 +8958,12 @@ type LLMBenchmarkMetrics struct {
 	TtftMsP50                    *float32 `json:"ttft_ms_p50,omitempty"`
 }
 
+// LLMMetricsEndpointRequest Metrics scraping settings of a BIS-LLM deployment, whose metrics endpoint Baseten manages.
+type LLMMetricsEndpointRequest struct {
+	// DisableScraping If true, stops exporting metrics scraped from this deployment's pods. Platform metrics, its metrics in Baseten, and its autoscaling are unaffected.
+	DisableScraping *bool `json:"disable_scraping,omitempty"`
+}
+
 // LLMModelHandle Handle for a BIS-LLM model deployment.
 type LLMModelHandle struct {
 	// Hostname Hostname used to invoke the model
@@ -9140,7 +9405,7 @@ type LoopsCheckpointS3Source struct {
 	Kind *string `json:"kind,omitempty"`
 }
 
-// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from, and how.
+// LoopsCheckpointSourceResponse Where a checkpoint's files are fetched from.
 type LoopsCheckpointSourceResponse struct {
 	// Source `s3` means the files endpoint serves presigned URLs for this checkpoint; `volume` carries the ref to pull instead.
 	Source LoopsCheckpointSourceResponse_Source `json:"source"`
@@ -9864,6 +10129,9 @@ type ModelApiItem struct {
 
 	// InputTokens Total input tokens for this model
 	InputTokens int `json:"input_tokens"`
+
+	// IsOpenaiMarketplace Whether this usage was billed through an OpenAI Marketplace offer, at Marketplace prices. A model used both ways has a separate item for each.
+	IsOpenaiMarketplace bool `json:"is_openai_marketplace"`
 
 	// ModelFamily Model family (e.g., Meta, DeepSeek)
 	ModelFamily *string `json:"model_family,omitempty"`
@@ -11398,7 +11666,7 @@ type ServiceAccountPresetPermissions struct {
 	// ModelIds WORKSPACE_INVOKE and WORKSPACE_EXPORT_METRICS only. Models the account covers. Omit for every model in the team, including models added later.
 	ModelIds *[]string `json:"model_ids,omitempty"`
 
-	// Type What a service account may do: the workspace API key categories, plus Model APIs.
+	// Type What a service account may do: the team and organization API key permissions.
 	//
 	// Temporary: mirrors API key access until fine-grained access control is available, and may be removed.
 	Type ServiceAccountPresetType `json:"type"`
@@ -11415,13 +11683,13 @@ type ServiceAccountPresetPermissionsRequest struct {
 	// ModelIds WORKSPACE_INVOKE and WORKSPACE_EXPORT_METRICS only. Models the account covers. Omit for every model in the team, including models added later.
 	ModelIds *[]string `json:"model_ids,omitempty"`
 
-	// Type What a service account may do: the workspace API key categories, plus Model APIs.
+	// Type What a service account may do: the team and organization API key permissions.
 	//
 	// Temporary: mirrors API key access until fine-grained access control is available, and may be removed.
 	Type ServiceAccountPresetType `json:"type"`
 }
 
-// ServiceAccountPresetType What a service account may do: the workspace API key categories, plus Model APIs.
+// ServiceAccountPresetType What a service account may do: the team and organization API key permissions.
 //
 // Temporary: mirrors API key access until fine-grained access control is available, and may be removed.
 type ServiceAccountPresetType string
@@ -11437,6 +11705,15 @@ type ServiceAccounts struct {
 type SetLoopsCheckpointTtlRequest struct {
 	// TtlSeconds Seconds from now until the checkpoint expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null removes the TTL, so the checkpoint never expires.
 	TtlSeconds *int `json:"ttl_seconds"`
+}
+
+// SetTrainingCheckpointTtlPolicyRequest A request to set the TTL new checkpoints get when saved without one, and the longest one.
+type SetTrainingCheckpointTtlPolicyRequest struct {
+	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.
+	DefaultTtlSeconds *int `json:"default_ttl_seconds"`
+
+	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.
+	MaxTtlSeconds *int `json:"max_ttl_seconds"`
 }
 
 // SetTrainingJobCheckpointTtlRequest defines model for SetTrainingJobCheckpointTtlRequest.
@@ -11562,7 +11839,7 @@ type StartupAttempts struct {
 	Items      []StartupAttempt   `json:"items"`
 	Pagination PaginationResponse `json:"pagination"`
 
-	// TotalCount Number of attempts matching the filters, counted within the 1,000 most recent startups in the window.
+	// TotalCount Number of attempts matching the filters, counted within the 5,000 most recent startups in the window.
 	TotalCount int `json:"total_count"`
 }
 
@@ -12092,10 +12369,14 @@ type TrainingBDNMount struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                     `json:"include,omitempty"`
+	Path         string                        `json:"path"`
+	Source       string                        `json:"source"`
+	UpdatePolicy *TrainingBDNMountUpdatePolicy `json:"update_policy,omitempty"`
 }
+
+// TrainingBDNMountUpdatePolicy defines model for TrainingBDNMount.UpdatePolicy.
+type TrainingBDNMountUpdatePolicy string
 
 // TrainingBDNMountResponse defines model for TrainingBDNMountResponse.
 type TrainingBDNMountResponse struct {
@@ -12103,9 +12384,22 @@ type TrainingBDNMountResponse struct {
 	Exclude *[]string `json:"exclude,omitempty"`
 
 	// Include Relative glob patterns selecting files to mount; empty includes all files.
-	Include *[]string `json:"include,omitempty"`
-	Path    string    `json:"path"`
-	Source  string    `json:"source"`
+	Include      *[]string                             `json:"include,omitempty"`
+	Path         string                                `json:"path"`
+	Source       string                                `json:"source"`
+	UpdatePolicy *TrainingBDNMountResponseUpdatePolicy `json:"update_policy,omitempty"`
+}
+
+// TrainingBDNMountResponseUpdatePolicy defines model for TrainingBDNMountResponse.UpdatePolicy.
+type TrainingBDNMountResponseUpdatePolicy string
+
+// TrainingCheckpointTtlPolicy The TTL new checkpoints get when saved without one, and the longest one they can be given.
+type TrainingCheckpointTtlPolicy struct {
+	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.
+	DefaultTtlSeconds *int `json:"default_ttl_seconds"`
+
+	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.
+	MaxTtlSeconds *int `json:"max_ttl_seconds"`
 }
 
 // TrainingGpuCapacityItem GPU capacity and current usage for one GPU type.
@@ -12240,6 +12534,18 @@ type TrainingJobCheckpoint struct {
 	SyncStatus *string `json:"sync_status,omitempty"`
 
 	// TrainingJobId The ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+}
+
+// TrainingJobCheckpointTombstone A deleted training job checkpoint.
+type TrainingJobCheckpointTombstone struct {
+	// CheckpointName Name of the checkpoint
+	CheckpointName string `json:"checkpoint_name"`
+
+	// Id Unique identifier of the deleted checkpoint
+	Id string `json:"id"`
+
+	// TrainingJobId Unique identifier of the checkpoint's training job
 	TrainingJobId string `json:"training_job_id"`
 }
 
@@ -13500,7 +13806,7 @@ type VolumeSyncSourceGCS struct {
 	Uri string `json:"uri"`
 }
 
-// VolumeSyncSourceHuggingFace Hugging Face source.
+// VolumeSyncSourceHuggingFace Hugging Face repository source. Use `hf://<namespace>/<model>@<revision>` for a model and `hf://datasets/<namespace>/<dataset>@<revision>` for a dataset (`@<revision>` is optional).
 type VolumeSyncSourceHuggingFace struct {
 	// AuthSecretName Optional workspace secret containing credentials for this source.
 	AuthSecretName *string `json:"auth_secret_name,omitempty"`
@@ -15381,6 +15687,9 @@ type PostV1TokenJSONRequestBody = CreateTokenRequest
 // PatchV1TrainingCapacityJSONRequestBody defines body for PatchV1TrainingCapacity for application/json ContentType.
 type PatchV1TrainingCapacityJSONRequestBody = PatchTeamTrainingGpuCapacityRequest
 
+// PutV1TrainingCheckpointTtlPolicyJSONRequestBody defines body for PutV1TrainingCheckpointTtlPolicy for application/json ContentType.
+type PutV1TrainingCheckpointTtlPolicyJSONRequestBody = SetTrainingCheckpointTtlPolicyRequest
+
 // PostV1TrainingJobsSearchJSONRequestBody defines body for PostV1TrainingJobsSearch for application/json ContentType.
 type PostV1TrainingJobsSearchJSONRequestBody = SearchTrainingJobsRequest
 
@@ -16600,6 +16909,126 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventVolumeSyncCanceled(v AuditLog
 	return err
 }
 
+// AsAuditLogEventTrainingProjectCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingProjectCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingProjectCreated() (AuditLogEventTrainingProjectCreated, error) {
+	var body AuditLogEventTrainingProjectCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingProjectCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingProjectCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingProjectCreated(v AuditLogEventTrainingProjectCreated) error {
+	v.EventType = "TRAINING_PROJECT_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingProjectDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingProjectDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingProjectDeleted() (AuditLogEventTrainingProjectDeleted, error) {
+	var body AuditLogEventTrainingProjectDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingProjectDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingProjectDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingProjectDeleted(v AuditLogEventTrainingProjectDeleted) error {
+	v.EventType = "TRAINING_PROJECT_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobCreated() (AuditLogEventTrainingJobCreated, error) {
+	var body AuditLogEventTrainingJobCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobCreated(v AuditLogEventTrainingJobCreated) error {
+	v.EventType = "TRAINING_JOB_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobStopped returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobStopped
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobStopped() (AuditLogEventTrainingJobStopped, error) {
+	var body AuditLogEventTrainingJobStopped
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobStopped overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobStopped
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobStopped(v AuditLogEventTrainingJobStopped) error {
+	v.EventType = "TRAINING_JOB_STOPPED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobDeleted() (AuditLogEventTrainingJobDeleted, error) {
+	var body AuditLogEventTrainingJobDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobDeleted(v AuditLogEventTrainingJobDeleted) error {
+	v.EventType = "TRAINING_JOB_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobCheckpointTtlUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobCheckpointTtlUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobCheckpointTtlUpdated() (AuditLogEventTrainingJobCheckpointTtlUpdated, error) {
+	var body AuditLogEventTrainingJobCheckpointTtlUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobCheckpointTtlUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobCheckpointTtlUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobCheckpointTtlUpdated(v AuditLogEventTrainingJobCheckpointTtlUpdated) error {
+	v.EventType = "TRAINING_JOB_CHECKPOINT_TTL_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsCheckpointTtlUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsCheckpointTtlUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsCheckpointTtlUpdated() (AuditLogEventLoopsCheckpointTtlUpdated, error) {
+	var body AuditLogEventLoopsCheckpointTtlUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsCheckpointTtlUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsCheckpointTtlUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsCheckpointTtlUpdated(v AuditLogEventLoopsCheckpointTtlUpdated) error {
+	v.EventType = "LOOPS_CHECKPOINT_TTL_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventOrganizationCheckpointTtlPolicyUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventOrganizationCheckpointTtlPolicyUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventOrganizationCheckpointTtlPolicyUpdated() (AuditLogEventOrganizationCheckpointTtlPolicyUpdated, error) {
+	var body AuditLogEventOrganizationCheckpointTtlPolicyUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventOrganizationCheckpointTtlPolicyUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventOrganizationCheckpointTtlPolicyUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationCheckpointTtlPolicyUpdated(v AuditLogEventOrganizationCheckpointTtlPolicyUpdated) error {
+	v.EventType = "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventTelemetryExportCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTelemetryExportCreated
 func (t AuditLogEntry_EventData) AsAuditLogEventTelemetryExportCreated() (AuditLogEventTelemetryExportCreated, error) {
 	var body AuditLogEventTelemetryExportCreated
@@ -16948,6 +17377,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventIdentityProviderDeleted()
 	case "IDENTITY_PROVIDER_UPDATED":
 		return t.AsAuditLogEventIdentityProviderUpdated()
+	case "LOOPS_CHECKPOINT_TTL_UPDATED":
+		return t.AsAuditLogEventLoopsCheckpointTtlUpdated()
 	case "MODEL_DELETED":
 		return t.AsAuditLogEventModelDeleted()
 	case "MODEL_DEPLOYED":
@@ -16976,6 +17407,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventOrganizationAccessSettingsUpdated()
 	case "ORGANIZATION_API_KEY_SETTINGS_UPDATED":
 		return t.AsAuditLogEventOrganizationApiKeySettingsUpdated()
+	case "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED":
+		return t.AsAuditLogEventOrganizationCheckpointTtlPolicyUpdated()
 	case "PROVIDER_CONNECTION_CREATED":
 		return t.AsAuditLogEventProviderConnectionCreated()
 	case "PROVIDER_CONNECTION_DELETED":
@@ -17014,6 +17447,18 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventTelemetryExportDeleted()
 	case "TELEMETRY_EXPORT_UPDATED":
 		return t.AsAuditLogEventTelemetryExportUpdated()
+	case "TRAINING_JOB_CHECKPOINT_TTL_UPDATED":
+		return t.AsAuditLogEventTrainingJobCheckpointTtlUpdated()
+	case "TRAINING_JOB_CREATED":
+		return t.AsAuditLogEventTrainingJobCreated()
+	case "TRAINING_JOB_DELETED":
+		return t.AsAuditLogEventTrainingJobDeleted()
+	case "TRAINING_JOB_STOPPED":
+		return t.AsAuditLogEventTrainingJobStopped()
+	case "TRAINING_PROJECT_CREATED":
+		return t.AsAuditLogEventTrainingProjectCreated()
+	case "TRAINING_PROJECT_DELETED":
+		return t.AsAuditLogEventTrainingProjectDeleted()
 	case "TRUST_RULE_CREATED":
 		return t.AsAuditLogEventTrustRuleCreated()
 	case "TRUST_RULE_DELETED":

@@ -515,6 +515,17 @@ func (c *Client) DeleteTrainingProjectsJobs(ctx context.Context, trainingProject
 	})
 }
 
+// DeleteTrainingProjectsJobsCheckpoints: Deletes a training job checkpoint
+func (c *Client) DeleteTrainingProjectsJobsCheckpoints(ctx context.Context, trainingProjectId string, trainingJobId string, checkpointId string) (*TrainingJobCheckpointTombstone, error) {
+	return doJSON[TrainingJobCheckpointTombstone](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/training_projects/%s/jobs/%s/checkpoints/%s",
+		pathArgs:     []any{trainingProjectId, trainingJobId, checkpointId},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // DeleteVolumes: Deletes a volume
 func (c *Client) DeleteVolumes(ctx context.Context, volumeNamespace string, volumeName string, body DeleteVolumeRequest) (*DeleteVolumeResponse, error) {
 	return doJSON[DeleteVolumeResponse](c, ctx, apiRequest{
@@ -1983,6 +1994,17 @@ func (c *Client) GetTrainingCapacity(ctx context.Context) (*GetTrainingGpuCapaci
 	return doJSON[GetTrainingGpuCapacityResponse](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/v1/training/capacity",
+		pathArgs:     nil,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// GetTrainingCheckpointTtlPolicy: Gets the organization's checkpoint TTL policy
+func (c *Client) GetTrainingCheckpointTtlPolicy(ctx context.Context) (*TrainingCheckpointTtlPolicy, error) {
+	return doJSON[TrainingCheckpointTtlPolicy](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/training/checkpoint_ttl_policy",
 		pathArgs:     nil,
 		successCodes: []int{200},
 		errorCodes:   nil,
@@ -3855,6 +3877,18 @@ func (c *Client) PutLoopsCheckpointsTtl(ctx context.Context, checkpointId string
 		method:       "PUT",
 		pathFmt:      "/v1/loops/checkpoints/%s/ttl",
 		pathArgs:     []any{checkpointId},
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PutTrainingCheckpointTtlPolicy: Sets the organization's checkpoint TTL policy
+func (c *Client) PutTrainingCheckpointTtlPolicy(ctx context.Context, body SetTrainingCheckpointTtlPolicyRequest) (*TrainingCheckpointTtlPolicy, error) {
+	return doJSON[TrainingCheckpointTtlPolicy](c, ctx, apiRequest{
+		method:       "PUT",
+		pathFmt:      "/v1/training/checkpoint_ttl_policy",
+		pathArgs:     nil,
 		body:         body,
 		successCodes: []int{200},
 		errorCodes:   nil,
