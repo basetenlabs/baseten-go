@@ -42,6 +42,33 @@ func (e APIKeyCategory) Valid() bool {
 	}
 }
 
+// Defines values for AccessCheckDisallowedReason.
+const (
+	AccessCheckDisallowedReason_PERMISSION_DENIED        AccessCheckDisallowedReason = "PERMISSION_DENIED"
+	AccessCheckDisallowedReason_PERMISSION_NOT_AVAILABLE AccessCheckDisallowedReason = "PERMISSION_NOT_AVAILABLE"
+	AccessCheckDisallowedReason_PERMISSION_NOT_FOUND     AccessCheckDisallowedReason = "PERMISSION_NOT_FOUND"
+	AccessCheckDisallowedReason_PERMISSION_OUT_OF_SCOPE  AccessCheckDisallowedReason = "PERMISSION_OUT_OF_SCOPE"
+	AccessCheckDisallowedReason_RESOURCE_NOT_FOUND       AccessCheckDisallowedReason = "RESOURCE_NOT_FOUND"
+)
+
+// Valid indicates whether the value is a known member of the AccessCheckDisallowedReason enum.
+func (e AccessCheckDisallowedReason) Valid() bool {
+	switch e {
+	case AccessCheckDisallowedReason_PERMISSION_DENIED:
+		return true
+	case AccessCheckDisallowedReason_PERMISSION_NOT_AVAILABLE:
+		return true
+	case AccessCheckDisallowedReason_PERMISSION_NOT_FOUND:
+		return true
+	case AccessCheckDisallowedReason_PERMISSION_OUT_OF_SCOPE:
+		return true
+	case AccessCheckDisallowedReason_RESOURCE_NOT_FOUND:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AccessGrantedVia.
 const (
 	AccessGrantedVia_ASSIGNMENT AccessGrantedVia = "ASSIGNMENT"
@@ -3140,10 +3167,19 @@ type AccessCheck struct {
 	TeamId *string `json:"team_id,omitempty"`
 }
 
+// AccessCheckDisallowedReason Why an access check doesn't allow the permission: denied, or not answered.
+type AccessCheckDisallowedReason string
+
 // AccessCheckResult Whether you hold a permission where a check asked about it.
 type AccessCheckResult struct {
 	// Allowed Whether you hold the permission there
 	Allowed bool `json:"allowed"`
+
+	// DisallowedMessage Why the check doesn't allow it, in words. Null when it's allowed.
+	DisallowedMessage *string `json:"disallowed_message"`
+
+	// DisallowedReason Why the check doesn't allow it: `PERMISSION_DENIED` when you don't hold the permission, or why the check couldn't be answered, such as `RESOURCE_NOT_FOUND` for a resource that was deleted. Null when it's allowed.
+	DisallowedReason *AccessCheckDisallowedReason `json:"disallowed_reason"`
 
 	// Permission Name of the permission
 	Permission string `json:"permission"`
@@ -4270,10 +4306,12 @@ type AuditLogEventRoleAssignmentCreated struct {
 	EventType string `json:"event_type"`
 
 	// ResourceSets When set, the role applies only to what any of these sets matches. A set matches what every resource in its `all_of` matches.
-	ResourceSets     []AuditLogEventRoleAssignmentResourceSet `json:"resource_sets"`
-	RoleAssignmentId string                                   `json:"role_assignment_id"`
-	RoleId           string                                   `json:"role_id"`
-	RoleName         string                                   `json:"role_name"`
+	ResourceSets []AuditLogEventRoleAssignmentResourceSet `json:"resource_sets"`
+
+	// RoleAssignmentId ID of the assignment. Direct memberships have a stable audit-only ID prefixed with `membership:`; other assignments use their role assignment record ID.
+	RoleAssignmentId string `json:"role_assignment_id"`
+	RoleId           string `json:"role_id"`
+	RoleName         string `json:"role_name"`
 
 	// SubjectId ID of the user or directory group.
 	SubjectId string `json:"subject_id"`
@@ -4293,7 +4331,9 @@ type AuditLogEventRoleAssignmentCreated struct {
 
 // AuditLogEventRoleAssignmentDeleted A role assignment was removed.
 type AuditLogEventRoleAssignmentDeleted struct {
-	EventType        string  `json:"event_type"`
+	EventType string `json:"event_type"`
+
+	// RoleAssignmentId ID of the assignment. Direct memberships have a stable audit-only ID prefixed with `membership:`; other assignments use their role assignment record ID.
 	RoleAssignmentId string  `json:"role_assignment_id"`
 	RoleId           string  `json:"role_id"`
 	RoleName         *string `json:"role_name,omitempty"`
@@ -5554,24 +5594,6 @@ type CreateGridConnectionRequest_Config struct {
 	union json.RawMessage
 }
 
-// CreateGridMachineUserAPIKeyRequest defines model for CreateGridMachineUserAPIKeyRequest.
-type CreateGridMachineUserAPIKeyRequest struct {
-	// Name Name of the API key: lowercase letters, numbers, and hyphens, at most 255 characters, and unique among the machine user's active keys. Defaults to a name derived from the machine user's.
-	Name *string `json:"name,omitempty"`
-}
-
-// CreateGridMachineUserRequest defines model for CreateGridMachineUserRequest.
-type CreateGridMachineUserRequest struct {
-	// ApiKey When set, also creates the machine user's first API key.
-	ApiKey *CreateGridMachineUserAPIKeyRequest `json:"api_key,omitempty"`
-
-	// Name Name of the machine user, unique within the team. At most 255 characters.
-	Name string `json:"name"`
-
-	// TeamId Identifier of the team that owns the machine user. Defaults to your only team, if you belong to exactly one.
-	TeamId *string `json:"team_id,omitempty"`
-}
-
 // CreateGridRouteRequest defines model for CreateGridRouteRequest.
 type CreateGridRouteRequest struct {
 	// Description Short description of the route. Omit for no description; null is not accepted.
@@ -6399,30 +6421,6 @@ type CreateVolumeTokenResponse struct {
 
 	// Volumes Effective volume names granted, in canonical lowercase form.
 	Volumes []string `json:"volumes"`
-}
-
-// CreatedGridMachineUser defines model for CreatedGridMachineUser.
-type CreatedGridMachineUser struct {
-	// ApiKey The first API key, returned only once. Null unless the request set `api_key`.
-	ApiKey *string `json:"api_key,omitempty"`
-
-	// CreatedAt Creation time, ISO 8601.
-	CreatedAt time.Time `json:"created_at"`
-
-	// CreatedBy ID of the user who created the machine user. Null when unknown.
-	CreatedBy *string `json:"created_by,omitempty"`
-
-	// Id Stable machine user identifier. Grid usage and settings identify the machine user by this ID as its `user_id`.
-	Id string `json:"id"`
-
-	// Name Name of the machine user, unique within its team.
-	Name string `json:"name"`
-
-	// TeamId Identifier of the team that owns the machine user.
-	TeamId string `json:"team_id"`
-
-	// TeamName Name of the team that owns the machine user.
-	TeamName string `json:"team_name"`
 }
 
 // CreatedModelDeployment A newly created deployment and its model.
@@ -8270,40 +8268,6 @@ type GridHarnessModels struct {
 
 	// Primary Route for the primary model, which new sessions use. Null when the team has no route to use.
 	Primary *GridHarnessModel `json:"primary"`
-}
-
-// GridMachineUser defines model for GridMachineUser.
-type GridMachineUser struct {
-	// CreatedAt Creation time, ISO 8601.
-	CreatedAt time.Time `json:"created_at"`
-
-	// CreatedBy ID of the user who created the machine user. Null when unknown.
-	CreatedBy *string `json:"created_by,omitempty"`
-
-	// Id Stable machine user identifier. Grid usage and settings identify the machine user by this ID as its `user_id`.
-	Id string `json:"id"`
-
-	// Name Name of the machine user, unique within its team.
-	Name string `json:"name"`
-
-	// TeamId Identifier of the team that owns the machine user.
-	TeamId string `json:"team_id"`
-
-	// TeamName Name of the team that owns the machine user.
-	TeamName string `json:"team_name"`
-}
-
-// GridMachineUserTombstone defines model for GridMachineUserTombstone.
-type GridMachineUserTombstone struct {
-	// Id Stable identifier of the deleted machine user.
-	Id string `json:"id"`
-}
-
-// GridMachineUsersResponse defines model for GridMachineUsersResponse.
-type GridMachineUsersResponse struct {
-	// Items Items in this page.
-	Items      []GridMachineUser  `json:"items"`
-	Pagination PaginationResponse `json:"pagination"`
 }
 
 // GridProvider Upstream provider of a route target, named like the route target types.
@@ -12090,7 +12054,10 @@ type TeamTrainingGpuCapacityItem struct {
 
 // TeamUser A user's access to a team.
 type TeamUser struct {
-	// DirectTeamRole Team role given to the user on this team; null when their access comes only from a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available.
+	// AccessRoles Catalog roles assigned directly to this user across the whole team. Assignments limited to specific resources or environments are omitted.
+	AccessRoles *[]TeamUserAccessRole `json:"access_roles,omitempty"`
+
+	// DirectTeamRole Team role set through direct membership. Null when access comes only from catalog roles, a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available.
 	DirectTeamRole *TeamRole `json:"direct_team_role"`
 
 	// EffectiveTeamRole The team role that applies to a user, or `ADMIN` for an organization admin.
@@ -12112,6 +12079,15 @@ type TeamUser struct {
 
 	// UserName Name of the user, or their email address when they have no name
 	UserName *string `json:"user_name"`
+}
+
+// TeamUserAccessRole A catalog role assigned directly to a user for the entire team.
+type TeamUserAccessRole struct {
+	// Id Identifier of the assigned role
+	Id string `json:"id"`
+
+	// Name Name of the assigned role
+	Name string `json:"name"`
 }
 
 // TeamUserTombstone A user removed from a team.
@@ -12985,12 +12961,6 @@ type UpdateGridHarnessModels struct {
 
 	// Primary Route ID for the primary model, which new sessions use. Omit to keep the current route, or pass null to use the team's default.
 	Primary Optional[string] `json:"primary,omitzero"`
-}
-
-// UpdateGridMachineUserRequest defines model for UpdateGridMachineUserRequest.
-type UpdateGridMachineUserRequest struct {
-	// Name Name of the machine user, unique within its team. At most 255 characters. Omit to keep it.
-	Name *string `json:"name,omitempty"`
 }
 
 // UpdateGridRouteRequest defines model for UpdateGridRouteRequest.
@@ -14076,6 +14046,12 @@ type GetV1AccessRolesParams struct {
 	Name *string `form:"name,omitempty" json:"name,omitempty"`
 }
 
+// DeleteV1AccessRolesRoleIdParams defines parameters for DeleteV1AccessRolesRoleId.
+type DeleteV1AccessRolesRoleIdParams struct {
+	// ReplaceWithRoleId ID of a role of the same kind that takes over the role's assignments, with the same subjects and scopes. It can't be an admin role, and a team role must be available in every team the role is assigned in. Omit to delete the assignments with the role.
+	ReplaceWithRoleId *string `form:"replace_with_role_id,omitempty" json:"replace_with_role_id,omitempty"`
+}
+
 // GetV1AccessRolesRoleIdParams defines parameters for GetV1AccessRolesRoleId.
 type GetV1AccessRolesRoleIdParams struct {
 	// TeamId ID of a team. Gets the role only if `GET /v1/access/roles` lists it for that team, and checks your access in that team.
@@ -14373,18 +14349,6 @@ type GetV1GridConnectionsParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// TeamId Limit connections to this team. Without it, connections from every team where you can invoke routes.
-	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
-}
-
-// GetV1GridMachineUsersParams defines parameters for GetV1GridMachineUsers.
-type GetV1GridMachineUsersParams struct {
-	// Cursor Opaque cursor returned by a previous page. Omit to fetch the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit Maximum number of items to return.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// TeamId Limit machine users to this team. Without it, every team you administer.
 	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
 }
 
@@ -15242,7 +15206,7 @@ type GetV1TeamsTeamIdUsersParams struct {
 	// Limit Maximum number of items to return.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// DirectOnly When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin
+	// DirectOnly When true, includes direct team memberships and unrestricted direct standard team role assignments in `access_roles`, leaving out users whose access comes only from a directory group or from being an organization admin
 	DirectOnly *bool `form:"direct_only,omitempty" json:"direct_only,omitempty"`
 }
 
@@ -15476,15 +15440,6 @@ type PostV1GridConnectionsJSONRequestBody = CreateGridConnectionRequest
 
 // PatchV1GridConnectionsConnectionIdJSONRequestBody defines body for PatchV1GridConnectionsConnectionId for application/json ContentType.
 type PatchV1GridConnectionsConnectionIdJSONRequestBody = UpdateGridConnectionRequest
-
-// PostV1GridMachineUsersJSONRequestBody defines body for PostV1GridMachineUsers for application/json ContentType.
-type PostV1GridMachineUsersJSONRequestBody = CreateGridMachineUserRequest
-
-// PatchV1GridMachineUsersMachineUserIdJSONRequestBody defines body for PatchV1GridMachineUsersMachineUserId for application/json ContentType.
-type PatchV1GridMachineUsersMachineUserIdJSONRequestBody = UpdateGridMachineUserRequest
-
-// PostV1GridMachineUsersMachineUserIdApiKeysJSONRequestBody defines body for PostV1GridMachineUsersMachineUserIdApiKeys for application/json ContentType.
-type PostV1GridMachineUsersMachineUserIdApiKeysJSONRequestBody = CreateGridMachineUserAPIKeyRequest
 
 // PostV1GridRoutesJSONRequestBody defines body for PostV1GridRoutes for application/json ContentType.
 type PostV1GridRoutesJSONRequestBody = CreateGridRouteRequest
