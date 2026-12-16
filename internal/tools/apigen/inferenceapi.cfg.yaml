@@ -8,6 +8,9 @@ compatibility:
   # happens to share a value can't retroactively rename existing constants.
   always-prefix-enum-values: true
 output-options:
+  # preprocessSpec prunes unused components itself, keeping the schemas the
+  # spec marks x-intentional-orphan.
+  skip-prune: true
   type-mapping:
     string:
       formats:

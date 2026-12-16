@@ -4,6 +4,7 @@ package sandboxapi
 
 import (
 	"encoding/json"
+	"errors"
 )
 
 // Defines values for ArchiveChangeKind.
@@ -93,6 +94,45 @@ func (e ArchiveRestoreState) Valid() bool {
 	case ArchiveRestoreState_relaunching:
 		return true
 	case ArchiveRestoreState_succeeded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProcessExitedEventStatus.
+const (
+	ProcessExitedEventStatus_completed ProcessExitedEventStatus = "completed"
+	ProcessExitedEventStatus_failed    ProcessExitedEventStatus = "failed"
+	ProcessExitedEventStatus_killed    ProcessExitedEventStatus = "killed"
+	ProcessExitedEventStatus_stopped   ProcessExitedEventStatus = "stopped"
+)
+
+// Valid indicates whether the value is a known member of the ProcessExitedEventStatus enum.
+func (e ProcessExitedEventStatus) Valid() bool {
+	switch e {
+	case ProcessExitedEventStatus_completed:
+		return true
+	case ProcessExitedEventStatus_failed:
+		return true
+	case ProcessExitedEventStatus_killed:
+		return true
+	case ProcessExitedEventStatus_stopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProcessExitedEventType.
+const (
+	ProcessExitedEventTypeProcessExited ProcessExitedEventType = "process.exited"
+)
+
+// Valid indicates whether the value is a known member of the ProcessExitedEventType enum.
+func (e ProcessExitedEventType) Valid() bool {
+	switch e {
+	case ProcessExitedEventTypeProcessExited:
 		return true
 	default:
 		return false
@@ -239,6 +279,20 @@ type ContentSearchResponse struct {
 	Total   int                  `json:"total"`
 }
 
+// CopyRequest defines model for CopyRequest.
+type CopyRequest struct {
+	Destination string `json:"destination"`
+	NoOverwrite *bool  `json:"noOverwrite,omitempty"`
+	Source      string `json:"source"`
+}
+
+// CopyResponse defines model for CopyResponse.
+type CopyResponse struct {
+	Destination string `json:"destination"`
+	Message     string `json:"message"`
+	Source      string `json:"source"`
+}
+
 // DeleteNetworkProcessMonitorResponse defines model for DeleteNetworkProcessMonitorResponse.
 type DeleteNetworkProcessMonitorResponse map[string]interface{}
 
@@ -247,6 +301,11 @@ type Directory struct {
 	Files []File `json:"files"`
 	Name  string `json:"name"`
 	Path  string `json:"path"`
+
+	// Recursive Recursive is true when files and subdirectories hold every level below
+	// path (tree read with recursive=true). Older APIs ignore that parameter
+	// and omit this field, so clients can tell a one-level listing apart.
+	Recursive *bool `json:"recursive,omitempty"`
 
 	// Subdirectories @name Subdirectories
 	Subdirectories []Subdirectory `json:"subdirectories"`
@@ -314,7 +373,8 @@ type DriveUnmountResponse struct {
 
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
-	Error string `json:"error"`
+	Code  *string `json:"code,omitempty"`
+	Error string  `json:"error"`
 }
 
 // ExportOptions defines model for ExportOptions.
@@ -401,13 +461,15 @@ type ExportResult struct {
 
 // File defines model for File.
 type File struct {
-	Group        string `json:"group"`
-	LastModified string `json:"lastModified"`
-	Name         string `json:"name"`
-	Owner        string `json:"owner"`
-	Path         string `json:"path"`
-	Permissions  string `json:"permissions"`
-	Size         int    `json:"size"`
+	// Content Content is set only by a tree read with content=true, for regular files.
+	Content      *string `json:"content,omitempty"`
+	Group        string  `json:"group"`
+	LastModified string  `json:"lastModified"`
+	Name         string  `json:"name"`
+	Owner        string  `json:"owner"`
+	Path         string  `json:"path"`
+	Permissions  string  `json:"permissions"`
+	Size         int     `json:"size"`
 }
 
 // FileRequest defines model for FileRequest.
@@ -583,6 +645,36 @@ type PortMonitorRequest struct {
 // PostNetworkProcessMonitorResponse defines model for PostNetworkProcessMonitorResponse.
 type PostNetworkProcessMonitorResponse map[string]interface{}
 
+// ProcessExitedEvent Body of the process.exited webhook, POSTed to the callbackUrl of POST /process when the process ends for good (not on auto-restart). Signed with the header X-BASETEN-SIGNATURE: v1=<hex HMAC-SHA256 of the raw body, keyed with callbackSecret>. Verify the signature on the raw body before parsing it, then reject an old timestamp to stop replays.
+type ProcessExitedEvent struct {
+	Command string `json:"command"`
+
+	// CompletedAt End time (RFC 3339)
+	CompletedAt *string `json:"completedAt"`
+	ExitCode    int     `json:"exitCode"`
+	Name        string  `json:"name"`
+	Pid         string  `json:"pid"`
+
+	// Sandbox Name of the sandbox the process ran in, when known
+	Sandbox *string `json:"sandbox,omitempty"`
+
+	// StartedAt Start time (RFC 3339)
+	StartedAt string `json:"startedAt"`
+
+	// Status Final status of the process
+	Status ProcessExitedEventStatus `json:"status"`
+
+	// Timestamp Send time in Unix seconds. Signed with the body, so use it to reject replayed webhooks
+	Timestamp int64                  `json:"timestamp"`
+	Type      ProcessExitedEventType `json:"type"`
+}
+
+// ProcessExitedEventStatus Final status of the process
+type ProcessExitedEventStatus string
+
+// ProcessExitedEventType defines model for ProcessExitedEvent.Type.
+type ProcessExitedEventType string
+
 // ProcessLogs defines model for ProcessLogs.
 type ProcessLogs struct {
 	// Logs Concatenation of the returned stdout followed by the returned stderr. Output from the two streams is not interleaved.
@@ -593,8 +685,13 @@ type ProcessLogs struct {
 
 // ProcessRequest defines model for ProcessRequest.
 type ProcessRequest struct {
-	Command string             `json:"command"`
-	Env     *map[string]string `json:"env,omitempty"`
+	// CallbackSecret Key the webhook is signed with (HMAC-SHA256 of the raw body, sent as "X-BASETEN-SIGNATURE: v1=<hex>"). At least 32 characters; required with callbackUrl. Never returned by the API.
+	CallbackSecret *string `json:"callbackSecret,omitempty"`
+
+	// CallbackUrl URL that receives a signed process.exited webhook when the process ends for good (not on auto-restart). Requires callbackSecret.
+	CallbackUrl *string            `json:"callbackUrl,omitempty"`
+	Command     string             `json:"command"`
+	Env         *map[string]string `json:"env,omitempty"`
 
 	// KeepAlive Disable scale-to-zero while process runs. Default timeout is 600s (10 minutes). Set timeout to 0 for infinite.
 	KeepAlive *bool `json:"keepAlive,omitempty"`
@@ -608,10 +705,12 @@ type ProcessRequest struct {
 	Stdin *bool `json:"stdin,omitempty"`
 
 	// Timeout Timeout in seconds. When keepAlive is true, defaults to 600s (10 minutes). Set to 0 for infinite (no auto-kill).
-	Timeout           *int    `json:"timeout,omitempty"`
-	WaitForCompletion *bool   `json:"waitForCompletion,omitempty"`
-	WaitForPorts      *[]int  `json:"waitForPorts,omitempty"`
-	WorkingDir        *string `json:"workingDir,omitempty"`
+	Timeout           *int   `json:"timeout,omitempty"`
+	WaitForCompletion *bool  `json:"waitForCompletion,omitempty"`
+	WaitForPorts      *[]int `json:"waitForPorts,omitempty"`
+
+	// WorkingDir Working directory of the command. Created with its missing parents when it does not exist, like `docker run -w`, as the user the command runs as. A path that exists but is not a directory, or that this user may not create, fails with 422.
+	WorkingDir *string `json:"workingDir,omitempty"`
 }
 
 // ProcessResponse defines model for ProcessResponse.
@@ -647,6 +746,11 @@ type ProcessResponseStatus string
 
 // ProcessUpgradeState defines model for ProcessUpgradeState.
 type ProcessUpgradeState string
+
+// ProcessWebhookEvent Body of any webhook sent to the callbackUrl of POST /process, discriminated on type.
+type ProcessWebhookEvent struct {
+	union json.RawMessage
+}
 
 // QuiesceStatus defines model for QuiesceStatus.
 type QuiesceStatus struct {
@@ -735,10 +839,10 @@ type TunnelConfigRequest struct {
 
 // UpgradeRequest defines model for UpgradeRequest.
 type UpgradeRequest struct {
-	// BaseUrl Base URL for releases (useful for forks)
+	// BaseUrl Deprecated: custom binary sources are not accepted
 	BaseUrl *string `json:"baseUrl,omitempty"`
 
-	// Version Version to upgrade to: "latest" (default), "develop", "main", or specific tag like "v1.0.0"
+	// Version Version to upgrade to: "latest" (default) or a release tag like "v0.2.70"
 	Version *string `json:"version,omitempty"`
 }
 
@@ -859,6 +963,30 @@ type DeleteFilesystemTreePathParams struct {
 	Recursive *bool `form:"recursive,omitempty" json:"recursive,omitempty"`
 }
 
+// GetFilesystemTreePathParams defines parameters for GetFilesystemTreePath.
+type GetFilesystemTreePathParams struct {
+	// Recursive List every file and directory below the path, not only its direct children (default: false)
+	Recursive *bool `form:"recursive,omitempty" json:"recursive,omitempty"`
+
+	// Content Include the content of each regular file, as UTF-8 text (default: false)
+	Content *bool `form:"content,omitempty" json:"content,omitempty"`
+
+	// Patterns Comma-separated glob patterns matched against file names (e.g., *.json,*.md). Directories are not filtered.
+	Patterns *string `form:"patterns,omitempty" json:"patterns,omitempty"`
+
+	// ExcludeDirs Comma-separated directory names to skip with everything below them (default: none)
+	ExcludeDirs *string `form:"excludeDirs,omitempty" json:"excludeDirs,omitempty"`
+
+	// ExcludeHidden Skip files and directories whose name starts with a dot (default: false)
+	ExcludeHidden *bool `form:"excludeHidden,omitempty" json:"excludeHidden,omitempty"`
+
+	// MaxFiles Fail with 422 when more files match (default: 10000 with recursive or content, otherwise unlimited; at most 100000)
+	MaxFiles *int `form:"maxFiles,omitempty" json:"maxFiles,omitempty"`
+
+	// MaxBytes With content=true, fail with 422 when the matching files hold more bytes (default: 33554432, 32 MiB; at most 268435456, 256 MiB)
+	MaxBytes *int `form:"maxBytes,omitempty" json:"maxBytes,omitempty"`
+}
+
 // DeleteFilesystemPathParams defines parameters for DeleteFilesystemPath.
 type DeleteFilesystemPathParams struct {
 	// Recursive Delete directory recursively
@@ -883,9 +1011,21 @@ type PutFilesystemPathMultipartBody struct {
 	Permissions *string `json:"permissions,omitempty"`
 }
 
+// GetProcessIdentifierWaitParams defines parameters for GetProcessIdentifierWait.
+type GetProcessIdentifierWaitParams struct {
+	// Timeout Seconds to wait (default and max 119; larger values are capped)
+	Timeout *int `form:"timeout,omitempty" json:"timeout,omitempty"`
+}
+
+// PostStandbyParams defines parameters for PostStandby.
+type PostStandbyParams struct {
+	// Force Put the sandbox in standby even while keepAlive processes hold it awake: their holds are released for the standby and taken back once it resumes
+	Force *bool `form:"force,omitempty" json:"force,omitempty"`
+}
+
 // GetWatchFilesystemPathParams defines parameters for GetWatchFilesystemPath.
 type GetWatchFilesystemPathParams struct {
-	// Ignore Comma-separated substrings; events whose full path contains one are skipped
+	// Ignore Comma-separated substrings; events whose full path contains one are skipped, and matching directories are not watched at all
 	Ignore *string `form:"ignore,omitempty" json:"ignore,omitempty"`
 }
 
@@ -897,6 +1037,9 @@ type PutCodegenFastapplyPathJSONRequestBody = ApplyEditRequest
 
 // PostDrivesMountJSONRequestBody defines body for PostDrivesMount for application/json ContentType.
 type PostDrivesMountJSONRequestBody = DriveMountRequest
+
+// PostFilesystemCopyJSONRequestBody defines body for PostFilesystemCopy for application/json ContentType.
+type PostFilesystemCopyJSONRequestBody = CopyRequest
 
 // PostFilesystemMultipartInitiatePathJSONRequestBody defines body for PostFilesystemMultipartInitiatePath for application/json ContentType.
 type PostFilesystemMultipartInitiatePathJSONRequestBody = MultipartInitiateRequest
@@ -976,6 +1119,52 @@ func (t GetFilesystemResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (t *GetFilesystemResponse) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsProcessExitedEvent returns the union data inside the ProcessWebhookEvent as a ProcessExitedEvent
+func (t ProcessWebhookEvent) AsProcessExitedEvent() (ProcessExitedEvent, error) {
+	var body ProcessExitedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProcessExitedEvent overwrites any union data inside the ProcessWebhookEvent as the provided ProcessExitedEvent
+func (t *ProcessWebhookEvent) FromProcessExitedEvent(v ProcessExitedEvent) error {
+	v.Type = "process.exited"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t ProcessWebhookEvent) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ProcessWebhookEvent) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "process.exited":
+		return t.AsProcessExitedEvent()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ProcessWebhookEvent) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProcessWebhookEvent) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
