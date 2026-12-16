@@ -15,9 +15,11 @@ import (
 func ExampleVerifyProcessWebhookEvent() {
 	secret := os.Getenv("PROCESS_CALLBACK_SECRET")
 	http.HandleFunc("/hooks/process", func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(r.Body)
+		// Bounded, since the body is read before its signature is checked.
+		// A process webhook is well under 1 MiB.
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if err != nil {
-			http.Error(w, "unreadable body", http.StatusBadRequest)
+			http.Error(w, "unreadable or oversized body", http.StatusBadRequest)
 			return
 		}
 		event, err := sandbox.VerifyProcessWebhookEvent(sandbox.VerifyProcessWebhookEventOptions{

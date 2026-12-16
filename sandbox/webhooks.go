@@ -85,11 +85,10 @@ func VerifyProcessWebhookEvent(opts VerifyProcessWebhookEventOptions) (*sandboxa
 		}
 		return nil, &WebhookError{Reason: fmt.Sprintf("webhook is not a valid %s event", kind), Err: err}
 	}
-	// A JSON decode leaves a missing field at its zero value, so the
-	// generated type's required fields, those without omitempty, are
-	// checked for separately.
+	// A JSON decode leaves a missing or null field at its zero value, so
+	// the generated type's required fields are checked for separately.
 	if missing := missingRequiredFields(opts.Body, value); len(missing) > 0 {
-		return nil, &WebhookError{Reason: fmt.Sprintf("webhook is not a valid %s event: missing %s", kind, strings.Join(missing, ", "))}
+		return nil, &WebhookError{Reason: fmt.Sprintf("webhook is not a valid %s event: %s missing or null", kind, strings.Join(missing, ", "))}
 	}
 	return &event, nil
 }
@@ -158,8 +157,10 @@ func webhookEventType(body []byte) (string, error) {
 	return *fields.Type, nil
 }
 
-// missingRequiredFields returns the JSON names of value's fields that have
-// no omitempty and are absent from body.
+// missingRequiredFields returns the JSON names of value's required fields,
+// those without omitempty, that body leaves out or sets to null. Null is
+// accepted only for a pointer field, which is how a nullable property is
+// generated, since a decode leaves any other field at its zero value.
 func missingRequiredFields(body []byte, value any) []string {
 	var present map[string]json.RawMessage
 	if json.Unmarshal(body, &present) != nil {
@@ -171,7 +172,8 @@ func missingRequiredFields(body []byte, value any) []string {
 		if !field.IsExported() || name == "" || name == "-" || strings.Contains(options, "omitempty") {
 			continue
 		}
-		if _, ok := present[name]; !ok {
+		raw, ok := present[name]
+		if !ok || (string(raw) == "null" && field.Type.Kind() != reflect.Pointer) {
 			missing = append(missing, name)
 		}
 	}

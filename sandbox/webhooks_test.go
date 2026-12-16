@@ -217,6 +217,8 @@ func TestVerifyProcessWebhookEvent(t *testing.T) {
 			"StringTimestamp":   webhookBody(t, map[string]any{"timestamp": "1800000000"}),
 			"MissingExitCode":   webhookBody(t, map[string]any{"exitCode": nil}),
 			"MissingCompletion": webhookBody(t, map[string]any{"completedAt": nil}),
+			"NullExitCode":      bytes.Replace(webhookBody(t, nil), []byte(`"exitCode":3`), []byte(`"exitCode":null`), 1),
+			"NullPID":           bytes.Replace(webhookBody(t, nil), []byte(`"pid":"42"`), []byte(`"pid":null`), 1),
 			"OnlyType":          []byte(`{"type":"process.exited"}`),
 			"NoType":            []byte(`{"timestamp":1}`),
 		} {
