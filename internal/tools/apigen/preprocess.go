@@ -88,6 +88,8 @@ func preprocessSpec(data []byte) (*preprocessedSpec, error) {
 		}
 	}
 
+	pruneUnusedComponents(doc)
+
 	out, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("marshaling converted spec: %w", err)
@@ -99,6 +101,62 @@ func preprocessSpec(data []byte) (*preprocessedSpec, error) {
 		nullDistinct:          nullDistinct,
 		securitySchemes:       harvestSecuritySchemes(doc),
 	}, nil
+}
+
+// intentionalOrphanExtension marks a component schema that no operation
+// references on purpose, such as the body of a webhook the API sends rather
+// than receives. It is generated all the same.
+const intentionalOrphanExtension = "x-intentional-orphan"
+
+// pruneUnusedComponents removes the components nothing references, as
+// oapi-codegen's own pruning would (which the configs turn off with
+// skip-prune), except schemas marked x-intentional-orphan. Like oapi-codegen,
+// it repeats until a pass removes nothing, counting references from paths and
+// from the components still in place, and never removes security schemes.
+func pruneUnusedComponents(doc map[string]any) {
+	components, _ := doc["components"].(map[string]any)
+	for {
+		refs := map[string]bool{}
+		collectRefs(doc["paths"], refs)
+		collectRefs(components, refs)
+		removed := false
+		for section, entries := range components {
+			if section == "securitySchemes" {
+				continue
+			}
+			entryMap, _ := entries.(map[string]any)
+			for name, entry := range entryMap {
+				if refs["#/components/"+section+"/"+name] {
+					continue
+				}
+				if schema, _ := entry.(map[string]any); section == "schemas" && schema[intentionalOrphanExtension] == true {
+					continue
+				}
+				delete(entryMap, name)
+				removed = true
+			}
+		}
+		if !removed {
+			return
+		}
+	}
+}
+
+// collectRefs adds every $ref value found under node to refs.
+func collectRefs(node any, refs map[string]bool) {
+	switch v := node.(type) {
+	case map[string]any:
+		if ref, ok := v["$ref"].(string); ok {
+			refs[ref] = true
+		}
+		for _, child := range v {
+			collectRefs(child, refs)
+		}
+	case []any:
+		for _, child := range v {
+			collectRefs(child, refs)
+		}
+	}
 }
 
 // harvestSecuritySchemes returns the spec's security scheme names, sorted for

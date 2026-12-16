@@ -1605,7 +1605,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Lists the users with access to the team and their team roles, including users whose access comes only from a directory group or from being an organization admin. Pass `direct_only=true` to list only users given a team role. Service accounts and invited users aren't listed. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
+                "description": "Lists users with a standard team role, including users whose access comes only from a directory group or from being an organization admin. For custom-role-only access, see `GET /v1/users/{user_id}/access`. Pass `direct_only=true` to list only users given a team role. Service accounts and invited users aren't listed. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
                 "parameters": [
                     {
                         "name": "cursor",
@@ -1642,7 +1642,7 @@
                         "name": "direct_only",
                         "in": "query",
                         "required": false,
-                        "description": "When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin",
+                        "description": "When true, includes direct team memberships and unrestricted direct standard team role assignments in `access_roles`, leaving out users whose access comes only from a directory group or from being an organization admin",
                         "schema": {
                             "default": false,
                             "title": "Direct Only",
@@ -1720,7 +1720,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Removes the team role the user was given, which removes them from the team, and reassigns their models, chains, and training projects in the team to an organization admin. Access through a directory group or from being an organization admin remains. Returns 404 when the user wasn't given a team role. Users can't be removed from the default team. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "description": "Removes the team role the user was given, which removes them from the team, and, unless they retain organization admin access, reassigns their models, chains, and training projects in the team to an organization admin. Access through a directory group or from being an organization admin remains. Returns 404 when the user wasn't given a team role. Users can't be removed from the default team. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -1755,7 +1755,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Returns a user's team roles. Returns 404 when the user has no access to the team. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
+                "description": "Returns a user's standard team role and, when visible, catalog roles assigned directly across the whole team. A user with only custom roles is available through `GET /v1/users/{user_id}/access`. Returns 404 when the user has no standard role on the team. Needs `team.read` on the team; without it, returns 404. May be deprecated later in favor of another way to look up a team's users.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -2039,7 +2039,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/audit_logs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'direction': 'DESC', 'search': None, 'start_epoch_millis': None, 'end_epoch_millis': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Returns audit-log entries across the workspace, newest first, covering models, chains, and workspace-level actions. Use the filters to narrow by event type, actor, resource, environment, source, or time window, and the cursor to page. Requires a personal API key belonging to an organization admin or to a user whose role grants access to the audit log. Team API keys can't read the workspace audit log.",
+                "description": "Returns audit-log entries across the workspace, newest first, covering models, chains, and workspace-level actions. Use the filters to narrow by event type, actor, resource, environment, source, or time window, and the cursor to page. Requires a personal API key belonging to an organization admin or to a user whose role grants access to the audit log, or the key of a service account whose role grants it. Team API keys can't read the workspace audit log.",
                 "parameters": [
                     {
                         "name": "cursor",
@@ -12458,7 +12458,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/permissions\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Every caller gets the same permissions and categories; only `available` depends on your organization. Users and service accounts can call it, with the same access as `GET /v1/users/me/access`.",
+                "description": "Every caller gets the same permissions and categories; only `available` depends on your organization. Users and service accounts can call it.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -12619,10 +12619,30 @@
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/roles/{role_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/roles/{role_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    params={'replace_with_role_id': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Needs `access.role.delete` where the role applies; for a team's role, for the organization unless it lets team admins manage roles. While any assignment uses the role, it returns 409 with reason `ROLE_IN_USE`. Built-in roles return 400.",
+                "description": "Needs `access.role.delete` where the role applies; for a team's role, for the organization unless it lets team admins manage roles. The role's assignments are deleted with it unless you pass `replace_with_role_id`, which moves every assignment to that role in the same request, or changes nothing if one can't move: a replacement that grants nothing on an assignment's resources returns 400 with reason `ROLE_GRANTS_NOTHING_ON_RESOURCES`. Built-in roles return 400.",
+                "parameters": [
+                    {
+                        "name": "replace_with_role_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "ID of a role of the same kind that takes over the role's assignments, with the same subjects and scopes. It can't be an admin role, and a team role must be available in every team the role is assigned in. Omit to delete the assignments with the role.",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "default": null,
+                            "title": "Replace With Role Id"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -12971,7 +12991,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/access/check\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'checks': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Answers each check as fine-grained authorization decides it. Users and service accounts can call it, with the same access as `GET /v1/users/me/access`. Returns 503 while authorization is unavailable.",
+                "description": "Answers each check as fine-grained authorization decides it. A check that can't be answered, such as one on a deleted resource, returns `allowed` false with a `disallowed_reason` saying why, and the other checks are still answered. Users and service accounts can call it. Returns 503 while authorization is unavailable.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -14313,329 +14333,6 @@
             "parameters": [
                 {
                     "$ref": "#/components/parameters/route_classifier_id"
-                }
-            ]
-        },
-        "/v1/grid/machine_users": {
-            "get": {
-                "summary": "Lists machine users",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/grid/machine_users \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={'cursor': None, 'team_id': None}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Lists machine users, newest first: the team's with `team_id`, which requires team admin for it, else those of every team you administer.",
-                "parameters": [
-                    {
-                        "name": "cursor",
-                        "in": "query",
-                        "required": false,
-                        "description": "Opaque cursor returned by a previous page. Omit to fetch the first page.",
-                        "schema": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ],
-                            "default": null,
-                            "title": "Cursor"
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "in": "query",
-                        "required": false,
-                        "description": "Maximum number of items to return.",
-                        "schema": {
-                            "default": 100,
-                            "maximum": 1000,
-                            "minimum": 1,
-                            "title": "Limit",
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "team_id",
-                        "in": "query",
-                        "required": false,
-                        "description": "Limit machine users to this team. Without it, every team you administer.",
-                        "schema": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ],
-                            "default": null,
-                            "title": "Team Id"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/GridMachineUsersResponseV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            },
-            "post": {
-                "summary": "Creates a machine user",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/grid/machine_users \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"team_id\": \"abc1234\",\n  \"name\": \"night-shift\",\n  \"api_key\": null\n}'"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'team_id': 'abc1234', 'name': 'night-shift', 'api_key': None}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Creates a team-owned identity for an application, with its own Grid budget. Set `api_key` to also create its first API key, which the response returns only once. Set the machine user's spend limit with the user settings endpoint, using its `id` as the user ID. Requires team admin.",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateGridMachineUserRequestV1"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CreatedGridMachineUserV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            }
-        },
-        "/v1/grid/machine_users/{machine_user_id}": {
-            "delete": {
-                "summary": "Deletes a machine user",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Revokes the machine user's API keys and deletes it. Its usage history remains. Requires team admin for the machine user's team.",
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/GridMachineUserTombstoneV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            },
-            "parameters": [
-                {
-                    "$ref": "#/components/parameters/machine_user_id"
-                }
-            ],
-            "get": {
-                "summary": "Gets a machine user",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Requires team admin for the machine user's team.",
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/GridMachineUserV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            },
-            "patch": {
-                "summary": "Updates a machine user",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": null\n}'"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'name': None}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Changes only the fields in the request. Requires team admin for the machine user's team.",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateGridMachineUserRequestV1"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/GridMachineUserV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            }
-        },
-        "/v1/grid/machine_users/{machine_user_id}/api_keys": {
-            "get": {
-                "summary": "Lists a machine user's API keys",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "Lists the machine user's active API keys, newest first. Requires team admin for the machine user's team.",
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/APIKeysV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            },
-            "parameters": [
-                {
-                    "$ref": "#/components/parameters/machine_user_id"
-                }
-            ],
-            "post": {
-                "summary": "Creates an API key for a machine user",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"name\": \"production\"\n}'"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'name': 'production'}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "The machine user's other API keys stay active. Requires team admin for the machine user's team.",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CreateGridMachineUserAPIKeyRequestV1"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/APIKeyV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            }
-        },
-        "/v1/grid/machine_users/{machine_user_id}/api_keys/{api_key_prefix}": {
-            "delete": {
-                "summary": "Revokes a machine user's API key",
-                "x-codeSamples": [
-                    {
-                        "lang": "bash",
-                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys/{api_key_prefix} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
-                    },
-                    {
-                        "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/machine_users/{machine_user_id}/api_keys/{api_key_prefix}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
-                    }
-                ],
-                "description": "The machine user's other API keys stay active. Requires team admin for the machine user's team.",
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/APIKeyTombstoneV1"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-stability": "unstable"
-            },
-            "parameters": [
-                {
-                    "$ref": "#/components/parameters/machine_user_id"
-                },
-                {
-                    "$ref": "#/components/parameters/api_key_prefix"
                 }
             ]
         },
@@ -20423,6 +20120,27 @@
                 "title": "TeamRoleV1",
                 "type": "string"
             },
+            "TeamUserAccessRoleV1": {
+                "description": "A catalog role assigned directly to a user for the entire team.",
+                "properties": {
+                    "id": {
+                        "description": "Identifier of the assigned role",
+                        "title": "Id",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Name of the assigned role",
+                        "title": "Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "TeamUserAccessRoleV1",
+                "type": "object"
+            },
             "TeamUserV1": {
                 "description": "A user's access to a team.",
                 "properties": {
@@ -20474,11 +20192,19 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "Team role given to the user on this team; null when their access comes only from a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available."
+                        "description": "Team role set through direct membership. Null when access comes only from catalog roles, a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available."
+                    },
+                    "access_roles": {
+                        "description": "Catalog roles assigned directly to this user across the whole team. Assignments limited to specific resources or environments are omitted.",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamUserAccessRoleV1"
+                        },
+                        "title": "Access Roles",
+                        "type": "array"
                     },
                     "effective_team_role": {
                         "$ref": "#/components/schemas/TeamEffectiveRoleV1",
-                        "description": "Team role that applies: the strongest of the direct team role and the user's directory groups' team roles on this team, or `ADMIN` for an organization admin. Temporary; may be removed once fine-grained access control is available."
+                        "description": "Team role that applies: the strongest of the direct team role and the user's directory groups' and assigned built-in team roles, or `ADMIN` for an organization admin. Temporary; may be removed once fine-grained access control is available."
                     }
                 },
                 "required": [
@@ -20542,7 +20268,7 @@
                     },
                     "direct_only": {
                         "default": false,
-                        "description": "When true, returns only users given a team role on this team, leaving out users whose access comes only from a directory group or from being an organization admin",
+                        "description": "When true, includes direct team memberships and unrestricted direct standard team role assignments in `access_roles`, leaving out users whose access comes only from a directory group or from being an organization admin",
                         "title": "Direct Only",
                         "type": "boolean"
                     }
@@ -26888,6 +26614,7 @@
                         "type": "string"
                     },
                     "role_assignment_id": {
+                        "description": "ID of the assignment. Direct memberships have a stable audit-only ID prefixed with `membership:`; other assignments use their role assignment record ID.",
                         "title": "Role Assignment Id",
                         "type": "string"
                     },
@@ -26978,6 +26705,7 @@
                         "type": "string"
                     },
                     "role_assignment_id": {
+                        "description": "ID of the assignment. Direct memberships have a stable audit-only ID prefixed with `membership:`; other assignments use their role assignment record ID.",
                         "title": "Role Assignment Id",
                         "type": "string"
                     },
@@ -35802,7 +35530,6 @@
                         "items": {
                             "$ref": "#/components/schemas/TrainingBDNMountV1"
                         },
-                        "maxItems": 32,
                         "title": "Mounts",
                         "type": "array"
                     }
@@ -47503,6 +47230,26 @@
                 "title": "AccessRoleTombstoneV1",
                 "type": "object"
             },
+            "DeleteAccessRoleRequestV1": {
+                "description": "What happens to the role's assignments when it is deleted.",
+                "properties": {
+                    "replace_with_role_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "ID of a role of the same kind that takes over the role's assignments, with the same subjects and scopes. It can't be an admin role, and a team role must be available in every team the role is assigned in. Omit to delete the assignments with the role.",
+                        "title": "Replace With Role Id"
+                    }
+                },
+                "title": "DeleteAccessRoleRequestV1",
+                "type": "object"
+            },
             "AccessRoleRequestV1": {
                 "properties": {
                     "team_id": {
@@ -47861,6 +47608,18 @@
                 "title": "CheckAccessRequestV1",
                 "type": "object"
             },
+            "AccessCheckDisallowedReasonV1": {
+                "description": "Why an access check doesn't allow the permission: denied, or not answered.",
+                "enum": [
+                    "PERMISSION_DENIED",
+                    "PERMISSION_NOT_AVAILABLE",
+                    "PERMISSION_NOT_FOUND",
+                    "PERMISSION_OUT_OF_SCOPE",
+                    "RESOURCE_NOT_FOUND"
+                ],
+                "title": "AccessCheckDisallowedReasonV1",
+                "type": "string"
+            },
             "AccessCheckResultV1": {
                 "description": "Whether you hold a permission where a check asked about it.",
                 "properties": {
@@ -47893,13 +47652,38 @@
                         "description": "Whether you hold the permission there",
                         "title": "Allowed",
                         "type": "boolean"
+                    },
+                    "disallowed_reason": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AccessCheckDisallowedReasonV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Why the check doesn't allow it: `PERMISSION_DENIED` when you don't hold the permission, or why the check couldn't be answered, such as `RESOURCE_NOT_FOUND` for a resource that was deleted. Null when it's allowed."
+                    },
+                    "disallowed_message": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Why the check doesn't allow it, in words. Null when it's allowed.",
+                        "title": "Disallowed Message"
                     }
                 },
                 "required": [
                     "permission",
                     "team_id",
                     "resource_set",
-                    "allowed"
+                    "allowed",
+                    "disallowed_reason",
+                    "disallowed_message"
                 ],
                 "title": "AccessCheckResultV1",
                 "type": "object"
@@ -51417,295 +51201,6 @@
                     }
                 },
                 "title": "GridRouteClassifiersRequestV1",
-                "type": "object"
-            },
-            "GridMachineUserV1": {
-                "properties": {
-                    "id": {
-                        "description": "Stable machine user identifier. Grid usage and settings identify the machine user by this ID as its `user_id`.",
-                        "title": "Id",
-                        "type": "string"
-                    },
-                    "name": {
-                        "description": "Name of the machine user, unique within its team.",
-                        "title": "Name",
-                        "type": "string"
-                    },
-                    "team_id": {
-                        "description": "Identifier of the team that owns the machine user.",
-                        "title": "Team Id",
-                        "type": "string"
-                    },
-                    "team_name": {
-                        "description": "Name of the team that owns the machine user.",
-                        "title": "Team Name",
-                        "type": "string"
-                    },
-                    "created_by": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "ID of the user who created the machine user. Null when unknown.",
-                        "title": "Created By"
-                    },
-                    "created_at": {
-                        "description": "Creation time, ISO 8601.",
-                        "format": "date-time",
-                        "title": "Created At",
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "team_id",
-                    "team_name",
-                    "created_at"
-                ],
-                "title": "GridMachineUserV1",
-                "type": "object"
-            },
-            "GridMachineUsersResponseV1": {
-                "properties": {
-                    "items": {
-                        "description": "Items in this page.",
-                        "items": {
-                            "$ref": "#/components/schemas/GridMachineUserV1"
-                        },
-                        "title": "Items",
-                        "type": "array"
-                    },
-                    "pagination": {
-                        "$ref": "#/components/schemas/PaginationResponseV1",
-                        "description": "Pagination metadata for the page."
-                    }
-                },
-                "required": [
-                    "items",
-                    "pagination"
-                ],
-                "title": "GridMachineUsersResponseV1",
-                "type": "object"
-            },
-            "GridMachineUsersRequestV1": {
-                "properties": {
-                    "cursor": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Opaque cursor returned by a previous page. Omit to fetch the first page.",
-                        "title": "Cursor"
-                    },
-                    "limit": {
-                        "default": 100,
-                        "description": "Maximum number of items to return.",
-                        "maximum": 1000,
-                        "minimum": 1,
-                        "title": "Limit",
-                        "type": "integer"
-                    },
-                    "team_id": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Limit machine users to this team. Without it, every team you administer.",
-                        "title": "Team Id"
-                    }
-                },
-                "title": "GridMachineUsersRequestV1",
-                "type": "object"
-            },
-            "CreateGridMachineUserAPIKeyRequestV1": {
-                "additionalProperties": false,
-                "properties": {
-                    "name": {
-                        "anyOf": [
-                            {
-                                "maxLength": 255,
-                                "minLength": 1,
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Name of the API key: lowercase letters, numbers, and hyphens, at most 255 characters, and unique among the machine user's active keys. Defaults to a name derived from the machine user's.",
-                        "examples": [
-                            "production"
-                        ],
-                        "title": "Name"
-                    }
-                },
-                "title": "CreateGridMachineUserAPIKeyRequestV1",
-                "type": "object"
-            },
-            "CreateGridMachineUserRequestV1": {
-                "additionalProperties": false,
-                "properties": {
-                    "team_id": {
-                        "anyOf": [
-                            {
-                                "minLength": 1,
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Identifier of the team that owns the machine user. Defaults to your only team, if you belong to exactly one.",
-                        "examples": [
-                            "abc1234"
-                        ],
-                        "title": "Team Id"
-                    },
-                    "name": {
-                        "description": "Name of the machine user, unique within the team. At most 255 characters.",
-                        "examples": [
-                            "night-shift"
-                        ],
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "title": "Name",
-                        "type": "string"
-                    },
-                    "api_key": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/CreateGridMachineUserAPIKeyRequestV1"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "When set, also creates the machine user's first API key."
-                    }
-                },
-                "required": [
-                    "name"
-                ],
-                "title": "CreateGridMachineUserRequestV1",
-                "type": "object"
-            },
-            "CreatedGridMachineUserV1": {
-                "properties": {
-                    "id": {
-                        "description": "Stable machine user identifier. Grid usage and settings identify the machine user by this ID as its `user_id`.",
-                        "title": "Id",
-                        "type": "string"
-                    },
-                    "name": {
-                        "description": "Name of the machine user, unique within its team.",
-                        "title": "Name",
-                        "type": "string"
-                    },
-                    "team_id": {
-                        "description": "Identifier of the team that owns the machine user.",
-                        "title": "Team Id",
-                        "type": "string"
-                    },
-                    "team_name": {
-                        "description": "Name of the team that owns the machine user.",
-                        "title": "Team Name",
-                        "type": "string"
-                    },
-                    "created_by": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "ID of the user who created the machine user. Null when unknown.",
-                        "title": "Created By"
-                    },
-                    "created_at": {
-                        "description": "Creation time, ISO 8601.",
-                        "format": "date-time",
-                        "title": "Created At",
-                        "type": "string"
-                    },
-                    "api_key": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "The first API key, returned only once. Null unless the request set `api_key`.",
-                        "title": "Api Key"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "team_id",
-                    "team_name",
-                    "created_at"
-                ],
-                "title": "CreatedGridMachineUserV1",
-                "type": "object"
-            },
-            "GridMachineUserTombstoneV1": {
-                "properties": {
-                    "id": {
-                        "description": "Stable identifier of the deleted machine user.",
-                        "title": "Id",
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id"
-                ],
-                "title": "GridMachineUserTombstoneV1",
-                "type": "object"
-            },
-            "UpdateGridMachineUserRequestV1": {
-                "additionalProperties": false,
-                "properties": {
-                    "name": {
-                        "anyOf": [
-                            {
-                                "maxLength": 255,
-                                "minLength": 1,
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "default": null,
-                        "description": "Name of the machine user, unique within its team. At most 255 characters. Omit to keep it.",
-                        "title": "Name"
-                    }
-                },
-                "title": "UpdateGridMachineUserRequestV1",
                 "type": "object"
             },
             "EndpointTargetV1": {
@@ -55577,14 +55072,6 @@
                     "type": "string"
                 },
                 "name": "route_classifier_id",
-                "in": "path",
-                "required": true
-            },
-            "machine_user_id": {
-                "schema": {
-                    "type": "string"
-                },
-                "name": "machine_user_id",
                 "in": "path",
                 "required": true
             },

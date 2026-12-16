@@ -70,14 +70,14 @@ func (e *ResponseErrorResponse) Error() string {
 
 // DeleteDrivesMount: Detach a drive from a local path
 //
-// Returns [*ResponseErrorResponse] on HTTP 400, 500.
+// Returns [*ResponseErrorResponse] on HTTP 400, 404, 500.
 func (c *Client) DeleteDrivesMount(ctx context.Context, mountPath string) (*DriveUnmountResponse, error) {
 	return doJSON[DriveUnmountResponse](c, ctx, apiRequest{
 		method:       "DELETE",
 		pathFmt:      "/drives/mount/%s",
 		pathArgs:     []any{mountPath},
 		successCodes: []int{200},
-		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 500: errorTypeErrorResponse},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 404: errorTypeErrorResponse, 500: errorTypeErrorResponse},
 	})
 }
 
@@ -328,11 +328,12 @@ func (c *Client) GetFilesystemSearch(ctx context.Context, path string, params Ge
 // GetFilesystemTree: Get directory tree
 //
 // Returns [*ResponseErrorResponse] on HTTP 400, 422, 500.
-func (c *Client) GetFilesystemTree(ctx context.Context, path string) (*Directory, error) {
+func (c *Client) GetFilesystemTree(ctx context.Context, path string, params GetFilesystemTreePathParams) (*Directory, error) {
 	return doJSON[Directory](c, ctx, apiRequest{
 		method:       "GET",
 		pathFmt:      "/filesystem/tree/%s",
 		pathArgs:     []any{path},
+		queryParams:  params,
 		successCodes: []int{200},
 		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 422: errorTypeErrorResponse, 500: errorTypeErrorResponse},
 	})
@@ -433,6 +434,20 @@ func (c *Client) GetProcessLogsStreamRawTextPlain(ctx context.Context, identifie
 	})
 }
 
+// GetProcessWait: Wait for a process to finish
+//
+// Returns [*ResponseErrorResponse] on HTTP 400, 404.
+func (c *Client) GetProcessWait(ctx context.Context, identifier string, params GetProcessIdentifierWaitParams) (*ProcessResponse, error) {
+	return doJSON[ProcessResponse](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/process/%s/wait",
+		pathArgs:     []any{identifier},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 404: errorTypeErrorResponse},
+	})
+}
+
 // GetWatchFilesystemRaw: Stream file modification events in a directory
 //
 // Requests text/plain and returns the response unread. The caller must close
@@ -516,7 +531,7 @@ func (c *Client) PostArchiveResume(ctx context.Context) (*QuiesceStatus, error) 
 
 // PostDrivesMount: Attach a drive to a local path
 //
-// Returns [*ResponseErrorResponse] on HTTP 400, 403, 409, 500.
+// Returns [*ResponseErrorResponse] on HTTP 400, 403, 409, 500, 507.
 func (c *Client) PostDrivesMount(ctx context.Context, body DriveMountRequest) (*DriveMountResponse, error) {
 	return doJSON[DriveMountResponse](c, ctx, apiRequest{
 		method:       "POST",
@@ -524,7 +539,7 @@ func (c *Client) PostDrivesMount(ctx context.Context, body DriveMountRequest) (*
 		pathArgs:     nil,
 		body:         body,
 		successCodes: []int{200},
-		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 403: errorTypeErrorResponse, 409: errorTypeErrorResponse, 500: errorTypeErrorResponse},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 403: errorTypeErrorResponse, 409: errorTypeErrorResponse, 500: errorTypeErrorResponse, 507: errorTypeErrorResponse},
 	})
 }
 
@@ -538,6 +553,20 @@ func (c *Client) PostEnvironmentReload(ctx context.Context) (*HandlerReloadRespo
 		pathArgs:     nil,
 		successCodes: []int{200},
 		errorCodes:   map[int]errorType{404: errorTypeErrorResponse, 500: errorTypeErrorResponse},
+	})
+}
+
+// PostFilesystemCopy: Copy a file or directory
+//
+// Returns [*ResponseErrorResponse] on HTTP 400, 409, 422.
+func (c *Client) PostFilesystemCopy(ctx context.Context, body CopyRequest) (*CopyResponse, error) {
+	return doJSON[CopyResponse](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/filesystem-copy",
+		pathArgs:     nil,
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 409: errorTypeErrorResponse, 422: errorTypeErrorResponse},
 	})
 }
 
@@ -630,9 +659,34 @@ func (c *Client) PostProcessStdin(ctx context.Context, identifier string, req Ad
 	})
 }
 
+// PostResume: Resume the sandbox
+func (c *Client) PostResume(ctx context.Context) (*SuccessResponse, error) {
+	return doJSON[SuccessResponse](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/resume",
+		pathArgs:     nil,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// PostStandby: Put the sandbox in standby
+//
+// Returns [*ResponseErrorResponse] on HTTP 409, 501, 503.
+func (c *Client) PostStandby(ctx context.Context, params PostStandbyParams) (*SuccessResponse, error) {
+	return doJSON[SuccessResponse](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/standby",
+		pathArgs:     nil,
+		queryParams:  params,
+		successCodes: []int{202},
+		errorCodes:   map[int]errorType{409: errorTypeErrorResponse, 501: errorTypeErrorResponse, 503: errorTypeErrorResponse},
+	})
+}
+
 // PostUpgrade: Upgrade the sandbox-api
 //
-// Returns [*ResponseErrorResponse] on HTTP 500.
+// Returns [*ResponseErrorResponse] on HTTP 400, 500.
 func (c *Client) PostUpgrade(ctx context.Context, body UpgradeRequest) (*SuccessResponse, error) {
 	return doJSON[SuccessResponse](c, ctx, apiRequest{
 		method:       "POST",
@@ -640,7 +694,7 @@ func (c *Client) PostUpgrade(ctx context.Context, body UpgradeRequest) (*Success
 		pathArgs:     nil,
 		body:         body,
 		successCodes: []int{200},
-		errorCodes:   map[int]errorType{500: errorTypeErrorResponse},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 500: errorTypeErrorResponse},
 	})
 }
 

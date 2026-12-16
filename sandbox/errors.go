@@ -117,6 +117,28 @@ func (e *ProcessWaitTimeoutError) Unwrap() error {
 	return e.Err
 }
 
+// WebhookError is a sandbox webhook that failed verification or could not be
+// parsed. Answer the request with an error status and do not act on it.
+type WebhookError struct {
+	// Reason says what is wrong with the webhook.
+	Reason string
+
+	// Err is the parse error behind Reason, nil when there is none.
+	Err error
+}
+
+func (e *WebhookError) Error() string {
+	if e.Err != nil {
+		return e.Reason + ": " + e.Err.Error()
+	}
+	return e.Reason
+}
+
+// Unwrap returns the parse error behind the rejection.
+func (e *WebhookError) Unwrap() error {
+	return e.Err
+}
+
 // FileSystemCopyError is a [FileSystemService.Copy] whose cp process did not
 // complete successfully.
 type FileSystemCopyError struct {

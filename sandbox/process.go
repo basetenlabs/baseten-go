@@ -145,6 +145,15 @@ type ProcessExecOptions struct {
 	// WaitForCompletion returns only once the process has exited. When
 	// false, the process keeps running in the background.
 	WaitForCompletion bool
+	// CallbackURL receives a signed process.exited webhook when the process
+	// ends for good, not when it is restarted after a failure. Requires
+	// CallbackSecret. Check and parse the webhook with
+	// [VerifyProcessWebhookEvent].
+	CallbackURL string
+
+	// CallbackSecret is the key the webhook is signed with, at least 32
+	// characters. Never returned by the API.
+	CallbackSecret string
 }
 
 // Exec starts a process and returns its state.
@@ -163,6 +172,8 @@ func (p *ProcessService) Exec(ctx context.Context, opts ProcessExecOptions) (*Pr
 		MaxRestarts:      opts.MaxRestarts,
 		Stdin:            opts.Stdin,
 		WaitForPorts:     opts.WaitForPorts,
+		CallbackURL:      opts.CallbackURL,
+		CallbackSecret:   opts.CallbackSecret,
 	})
 	request.WaitForCompletion = optional(opts.WaitForCompletion)
 	// Not retried, since a command may have side effects even when its
@@ -216,6 +227,15 @@ type ProcessExecStreamOptions struct {
 	// WaitForPorts starts streaming only once the process listens on these
 	// ports.
 	WaitForPorts []int
+	// CallbackURL receives a signed process.exited webhook when the process
+	// ends for good, not when it is restarted after a failure. Requires
+	// CallbackSecret. Check and parse the webhook with
+	// [VerifyProcessWebhookEvent].
+	CallbackURL string
+
+	// CallbackSecret is the key the webhook is signed with, at least 32
+	// characters. Never returned by the API.
+	CallbackSecret string
 }
 
 // ProcessStream is which output of a process some text came from. Other
@@ -623,6 +643,8 @@ func processRequestToAPI(opts ProcessExecStreamOptions) sandboxapi.ProcessReques
 		MaxRestarts:      optional(opts.MaxRestarts),
 		Stdin:            optional(opts.Stdin),
 		WaitForPorts:     optionalSlice(opts.WaitForPorts),
+		CallbackUrl:      optional(opts.CallbackURL),
+		CallbackSecret:   optional(opts.CallbackSecret),
 	}
 	switch {
 	case opts.Timeout < 0:

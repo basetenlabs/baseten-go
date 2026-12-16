@@ -1584,6 +1584,109 @@ func TestE2EPreview(t *testing.T) {
 	})
 }
 
+// webhookReceiver stores the last POST's body and signature header in the
+// directory it is formatted with, the body last and renamed into place, so a
+// reader that sees the body also sees its signature. Formatted with the
+// directory and port.
+const webhookReceiver = `import http.server, os
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        with open("%[1]s/signature", "w") as f:
+            f.write(self.headers.get("X-BASETEN-SIGNATURE", ""))
+        with open("%[1]s/body.tmp", "wb") as f:
+            f.write(body)
+        os.rename("%[1]s/body.tmp", "%[1]s/body")
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+http.server.ThreadingHTTPServer(("0.0.0.0", %[2]d), Handler).serve_forever()
+`
+
+// e2eWebhookDeliveryWait bounds the wait for an exit webhook to arrive, which
+// has taken a few seconds.
+const e2eWebhookDeliveryWait = 30 * time.Second
+
+// A process in one sandbox posts its exit webhook to a receiver in another,
+// through a public preview, so the webhook takes the real network path.
+func TestE2EProcessExitWebhook(t *testing.T) {
+	client := e2eClient(t)
+	receiver := sharedSandboxHandle(t)
+	ctx := t.Context()
+	const port = 8125
+	dir := "/tmp/e2e-webhook/" + uniqueName()
+	secretBytes := make([]byte, 32)
+	rand.Read(secretBytes)
+	secret := hex.EncodeToString(secretBytes)
+
+	require.NoError(t, receiver.FS().Mkdir(ctx, sandbox.FileSystemMkdirOptions{Path: dir}))
+	require.NoError(t, receiver.FS().Write(ctx, sandbox.FileSystemWriteOptions{
+		Path: dir + "/server.py", Content: fmt.Sprintf(webhookReceiver, dir, port),
+	}))
+	startProcess(t, receiver, sandbox.ProcessExecOptions{Command: "python3 server.py", WorkingDir: dir, WaitForPorts: []int{port}})
+	previewName := uniqueName()
+	t.Cleanup(func() {
+		_, _ = receiver.Previews().Delete(context.Background(), sandbox.PreviewDeleteOptions{Name: previewName})
+	})
+	preview, err := receiver.Previews().Create(ctx, sandbox.PreviewCreateOptions{Port: port, Name: previewName, Public: true})
+	require.NoError(t, err)
+
+	senderName := uniqueName()
+	t.Logf("webhook sender sandbox %s", senderName)
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		return deleteSandboxAndWait(ctx, client, senderName)
+	})
+	t.Cleanup(func() {
+		// Logged rather than failing, so cleanup never hides the test's own
+		// failure.
+		if _, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: senderName}); err != nil && !isNotFound(err) {
+			t.Logf("cleanup of sandbox %s failed: %v", senderName, err)
+		}
+	})
+	created, err := client.Create(ctx, sandbox.CreateOptions{Name: senderName, Region: e2eRegion, Labels: e2eLabels})
+	require.NoError(t, err)
+	_, err = waitDeployed(ctx, client, senderName)
+	require.NoError(t, err)
+
+	processName := uniqueName()
+	exited, err := created.Sandbox.Process().Exec(ctx, sandbox.ProcessExecOptions{
+		Command:           "exit 3",
+		Name:              processName,
+		CallbackURL:       preview.URL,
+		CallbackSecret:    secret,
+		WaitForCompletion: true,
+	})
+	require.NoError(t, err)
+	require.Equal(t, 3, exited.ExitCode)
+
+	// The sandbox sends the webhook once the process ends, retrying while the
+	// preview starts serving.
+	var body []byte
+	elapsed := require.Eventually(t, e2eWebhookDeliveryWait, time.Second, func(attempt require.T) {
+		body, err = receiver.FS().ReadBytes(ctx, sandbox.FileSystemReadBytesOptions{Path: dir + "/body"})
+		require.NoError(attempt, err)
+	})
+	t.Logf("webhook arrived %v after the process exited", elapsed)
+	signature, err := receiver.FS().Read(ctx, sandbox.FileSystemReadOptions{Path: dir + "/signature"})
+	require.NoError(t, err)
+	require.True(t, signature != "", "webhook has no %s header", sandbox.WebhookSignatureHeader)
+
+	event, err := sandbox.VerifyProcessWebhookEvent(sandbox.VerifyProcessWebhookEventOptions{
+		Body: body, Signature: signature, Secret: secret,
+	})
+	require.NoError(t, err)
+	exitedEvent, err := event.AsProcessExitedEvent()
+	require.NoError(t, err)
+	require.Equal(t, processName, exitedEvent.Name)
+	require.Equal(t, 3, exitedEvent.ExitCode)
+	require.Equal(t, "failed", string(exitedEvent.Status))
+
+	_, err = sandbox.VerifyProcessWebhookEvent(sandbox.VerifyProcessWebhookEventOptions{
+		Body: body, Signature: signature, Secret: strings.Repeat("x", 64),
+	})
+	require.ErrorAs[*sandbox.WebhookError](t, err)
+}
+
 // fetchPreview GETs a preview URL until accept takes the status and body, and
 // returns the accepted response's header and body. The edge applies preview
 // changes shortly after the API returns, so other responses and connection

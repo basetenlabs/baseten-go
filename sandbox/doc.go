@@ -21,4 +21,9 @@
 //		return err
 //	}
 //	fmt.Print(process.Stdout)
+//
+// To hear when a background process ends instead of polling it, set
+// [ProcessExecOptions.CallbackURL] and [ProcessExecOptions.CallbackSecret]: the
+// sandbox then POSTs a signed webhook to that URL, which
+// [VerifyProcessWebhookEvent] checks and parses.
 package sandbox

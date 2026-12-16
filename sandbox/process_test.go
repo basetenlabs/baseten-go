@@ -3,6 +3,7 @@ package sandbox
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,8 @@ import (
 	"github.com/basetenlabs/baseten-go/client/sandboxapi"
 	"github.com/basetenlabs/baseten-go/internal/require"
 )
+
+const testCallbackSecret = "ssssssssssssssssssssssssssssssss"
 
 const processRecord = `{"pid":"12","name":"","command":"ls","status":"completed","exitCode":0,` +
 	`"startedAt":"2026-10-01T00:00:00Z","completedAt":"2026-10-01T00:00:01Z",` +
@@ -80,6 +83,34 @@ func TestExec(t *testing.T) {
 		require.Equal(t, "out", info.Stdout)
 	})
 
+	t.Run("SendsCallback", func(t *testing.T) {
+		sb, lastRequest := execSandbox(t, func(w http.ResponseWriter, _ *http.Request) {
+			respondJSON(w, http.StatusOK, processRecord)
+		})
+		_, err := sb.Process().Exec(t.Context(), ProcessExecOptions{
+			Command:        "ls",
+			CallbackURL:    "https://hooks.test/exit",
+			CallbackSecret: testCallbackSecret,
+		})
+		require.NoError(t, err)
+		require.Equal(t, `{"callbackSecret":"`+testCallbackSecret+`","callbackUrl":"https://hooks.test/exit","command":"ls"}`,
+			lastRequest().body)
+	})
+
+	t.Run("CallbackSecretNotPrinted", func(t *testing.T) {
+		// The spec marks callbackSecret x-secret. Its generated field is a
+		// pointer, so printing or logging the request with fmt shows an
+		// address rather than the secret, which is still sent.
+		request := processRequestToAPI(ProcessExecStreamOptions{Command: "ls", CallbackSecret: testCallbackSecret})
+		for _, format := range []string{"%v", "%+v"} {
+			require.False(t, strings.Contains(fmt.Sprintf(format, request), testCallbackSecret),
+				"%s of the request shows the callback secret", format)
+		}
+		body, err := json.Marshal(request)
+		require.NoError(t, err)
+		require.Contains(t, string(body), testCallbackSecret)
+	})
+
 	t.Run("GatewayErrorNotRetried", func(t *testing.T) {
 		var calls atomic.Int32
 		sb, _ := execSandbox(t, func(w http.ResponseWriter, _ *http.Request) {
@@ -138,6 +169,20 @@ func TestExecStream(t *testing.T) {
 		request := lastRequest()
 		require.Equal(t, "application/x-ndjson", request.accept)
 		require.Equal(t, `{"command":"ls","waitForCompletion":true}`, request.body)
+	})
+
+	t.Run("SendsCallback", func(t *testing.T) {
+		sb, lastRequest := streamSandbox(t, resultRecord)
+		for _, err := range sb.Process().ExecStream(t.Context(), ProcessExecStreamOptions{
+			Command:        "ls",
+			CallbackURL:    "https://hooks.test/exit",
+			CallbackSecret: testCallbackSecret,
+		}) {
+			require.NoError(t, err)
+		}
+		require.Equal(t,
+			`{"callbackSecret":"`+testCallbackSecret+`","callbackUrl":"https://hooks.test/exit","command":"ls","waitForCompletion":true}`,
+			lastRequest().body)
 	})
 
 	t.Run("MissingExitErrors", func(t *testing.T) {
