@@ -60,6 +60,11 @@ func TestTypeParity(t *testing.T) {
 		},
 		{name: "ProcessInfo", ours: ProcessInfo{}, generated: sandboxapi.ProcessResponse{}},
 		{name: "ProcessLogs", ours: ProcessLogs{}, generated: sandboxapi.ProcessLogs{}},
+		{name: "ProcessExecOptions", ours: ProcessExecOptions{}, generated: sandboxapi.ProcessRequest{}},
+		{
+			name: "ProcessExecStreamOptions", ours: ProcessExecStreamOptions{}, generated: sandboxapi.ProcessRequest{},
+			generatedOnly: map[string]string{"WaitForCompletion": "always sent true, to stream"},
+		},
 		{name: "PreviewInfo", ours: PreviewInfo{}, generated: managementapi.SandboxPreview{}},
 		{name: "PreviewTokenInfo", ours: PreviewTokenInfo{}, generated: managementapi.SandboxPreviewToken{}},
 		{
