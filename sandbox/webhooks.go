@@ -68,12 +68,15 @@ func VerifyProcessWebhookEvent(opts VerifyProcessWebhookEventOptions) (*sandboxa
 		}
 	}
 	var event sandboxapi.ProcessWebhookEvent
-	kind, err := webhookEventType(opts.Body)
-	if err != nil {
-		return nil, err
-	}
 	if err := json.Unmarshal(opts.Body, &event); err != nil {
 		return nil, &WebhookError{Reason: "webhook body is not JSON", Err: err}
+	}
+	kind, err := event.Discriminator()
+	if err != nil {
+		return nil, &WebhookError{Reason: "webhook body is not a JSON object with a string type", Err: err}
+	}
+	if kind == "" {
+		return nil, &WebhookError{Reason: "webhook has no event type"}
 	}
 	value, err := event.ValueByDiscriminator()
 	if err != nil {
@@ -142,19 +145,6 @@ func checkWebhookAge(body []byte, maxAge time.Duration) error {
 			age.Truncate(time.Second), maxAge)}
 	}
 	return nil
-}
-
-func webhookEventType(body []byte) (string, error) {
-	var fields struct {
-		Type *string `json:"type"`
-	}
-	if err := json.Unmarshal(body, &fields); err != nil {
-		return "", &WebhookError{Reason: "webhook body is not a JSON object", Err: err}
-	}
-	if fields.Type == nil || *fields.Type == "" {
-		return "", &WebhookError{Reason: "webhook has no event type"}
-	}
-	return *fields.Type, nil
 }
 
 // missingRequiredFields returns the JSON names of value's required fields,
