@@ -1971,7 +1971,9 @@ const (
 	PredefinedIdentityProviderKind_AZURE_MANAGED_IDENTITY_V2 PredefinedIdentityProviderKind = "AZURE_MANAGED_IDENTITY_V2"
 	PredefinedIdentityProviderKind_BASETEN                   PredefinedIdentityProviderKind = "BASETEN"
 	PredefinedIdentityProviderKind_GCP                       PredefinedIdentityProviderKind = "GCP"
+	PredefinedIdentityProviderKind_GCP_GKE                   PredefinedIdentityProviderKind = "GCP_GKE"
 	PredefinedIdentityProviderKind_GITHUB_ACTIONS            PredefinedIdentityProviderKind = "GITHUB_ACTIONS"
+	PredefinedIdentityProviderKind_GITLAB                    PredefinedIdentityProviderKind = "GITLAB"
 )
 
 // Valid indicates whether the value is a known member of the PredefinedIdentityProviderKind enum.
@@ -1991,7 +1993,11 @@ func (e PredefinedIdentityProviderKind) Valid() bool {
 		return true
 	case PredefinedIdentityProviderKind_GCP:
 		return true
+	case PredefinedIdentityProviderKind_GCP_GKE:
+		return true
 	case PredefinedIdentityProviderKind_GITHUB_ACTIONS:
+		return true
+	case PredefinedIdentityProviderKind_GITLAB:
 		return true
 	default:
 		return false
