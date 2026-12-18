@@ -45645,7 +45645,9 @@
                     "AWS_EKS",
                     "AZURE_MANAGED_IDENTITY_V1",
                     "AZURE_MANAGED_IDENTITY_V2",
-                    "AZURE_AKS"
+                    "AZURE_AKS",
+                    "GCP_GKE",
+                    "GITLAB"
                 ],
                 "title": "PredefinedIdentityProviderKindV1",
                 "type": "string"
