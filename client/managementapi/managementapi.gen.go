@@ -101,7 +101,6 @@ const (
 	AccessResourceType_MODEL_API        AccessResourceType = "MODEL_API"
 	AccessResourceType_SECRET           AccessResourceType = "SECRET"
 	AccessResourceType_SERVICE_ACCOUNT  AccessResourceType = "SERVICE_ACCOUNT"
-	AccessResourceType_TRAINING_LOOPS   AccessResourceType = "TRAINING_LOOPS"
 	AccessResourceType_TRAINING_PROJECT AccessResourceType = "TRAINING_PROJECT"
 	AccessResourceType_VOLUME           AccessResourceType = "VOLUME"
 	AccessResourceType_WEBHOOK_CONFIG   AccessResourceType = "WEBHOOK_CONFIG"
@@ -134,8 +133,6 @@ func (e AccessResourceType) Valid() bool {
 	case AccessResourceType_SECRET:
 		return true
 	case AccessResourceType_SERVICE_ACCOUNT:
-		return true
-	case AccessResourceType_TRAINING_LOOPS:
 		return true
 	case AccessResourceType_TRAINING_PROJECT:
 		return true
@@ -428,6 +425,7 @@ const (
 	AuditLogEventType_ORGANIZATION_ACCESS_SETTINGS_UPDATED                   AuditLogEventType = "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
 	AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED                  AuditLogEventType = "ORGANIZATION_API_KEY_SETTINGS_UPDATED"
 	AuditLogEventType_ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED             AuditLogEventType = "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED"
+	AuditLogEventType_ORGANIZATION_DEFAULT_ROLES_UPDATED                     AuditLogEventType = "ORGANIZATION_DEFAULT_ROLES_UPDATED"
 	AuditLogEventType_PROVIDER_CONNECTION_CREATED                            AuditLogEventType = "PROVIDER_CONNECTION_CREATED"
 	AuditLogEventType_PROVIDER_CONNECTION_DELETED                            AuditLogEventType = "PROVIDER_CONNECTION_DELETED"
 	AuditLogEventType_PROVIDER_CONNECTION_UPDATED                            AuditLogEventType = "PROVIDER_CONNECTION_UPDATED"
@@ -573,6 +571,8 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED:
 		return true
 	case AuditLogEventType_ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED:
+		return true
+	case AuditLogEventType_ORGANIZATION_DEFAULT_ROLES_UPDATED:
 		return true
 	case AuditLogEventType_PROVIDER_CONNECTION_CREATED:
 		return true
@@ -1429,6 +1429,7 @@ func (e GridRouteUsageDimension) Valid() bool {
 const (
 	GridRouteUsageHarness_CLAUDE_CODE GridRouteUsageHarness = "CLAUDE_CODE"
 	GridRouteUsageHarness_CODEX       GridRouteUsageHarness = "CODEX"
+	GridRouteUsageHarness_OMP         GridRouteUsageHarness = "OMP"
 	GridRouteUsageHarness_OPENCODE    GridRouteUsageHarness = "OPENCODE"
 	GridRouteUsageHarness_PI          GridRouteUsageHarness = "PI"
 )
@@ -1439,6 +1440,8 @@ func (e GridRouteUsageHarness) Valid() bool {
 	case GridRouteUsageHarness_CLAUDE_CODE:
 		return true
 	case GridRouteUsageHarness_CODEX:
+		return true
+	case GridRouteUsageHarness_OMP:
 		return true
 	case GridRouteUsageHarness_OPENCODE:
 		return true
@@ -1971,7 +1974,9 @@ const (
 	PredefinedIdentityProviderKind_AZURE_MANAGED_IDENTITY_V2 PredefinedIdentityProviderKind = "AZURE_MANAGED_IDENTITY_V2"
 	PredefinedIdentityProviderKind_BASETEN                   PredefinedIdentityProviderKind = "BASETEN"
 	PredefinedIdentityProviderKind_GCP                       PredefinedIdentityProviderKind = "GCP"
+	PredefinedIdentityProviderKind_GCP_GKE                   PredefinedIdentityProviderKind = "GCP_GKE"
 	PredefinedIdentityProviderKind_GITHUB_ACTIONS            PredefinedIdentityProviderKind = "GITHUB_ACTIONS"
+	PredefinedIdentityProviderKind_GITLAB                    PredefinedIdentityProviderKind = "GITLAB"
 )
 
 // Valid indicates whether the value is a known member of the PredefinedIdentityProviderKind enum.
@@ -1991,7 +1996,11 @@ func (e PredefinedIdentityProviderKind) Valid() bool {
 		return true
 	case PredefinedIdentityProviderKind_GCP:
 		return true
+	case PredefinedIdentityProviderKind_GCP_GKE:
+		return true
 	case PredefinedIdentityProviderKind_GITHUB_ACTIONS:
+		return true
+	case PredefinedIdentityProviderKind_GITLAB:
 		return true
 	default:
 		return false
@@ -3807,6 +3816,15 @@ type AuditLogEventCustomRoleUpdated struct {
 	RoleId    string                      `json:"role_id"`
 }
 
+// AuditLogEventDefaultRole A role new members start with. Not itself an event payload.
+type AuditLogEventDefaultRole struct {
+	// RoleId ID of the role.
+	RoleId string `json:"role_id"`
+
+	// RoleName Name of the role.
+	RoleName string `json:"role_name"`
+}
+
 // AuditLogEventDirectoryGroupRoleUpdated A directory group's role was updated.
 type AuditLogEventDirectoryGroupRoleUpdated struct {
 	DirectoryGroupId   string  `json:"directory_group_id"`
@@ -4230,6 +4248,26 @@ type AuditLogEventOrganizationCheckpointTtlPolicyUpdated struct {
 
 	// PreviousMaxTtlSeconds Maximum TTL before the change, in seconds.
 	PreviousMaxTtlSeconds *int `json:"previous_max_ttl_seconds,omitempty"`
+}
+
+// AuditLogEventOrganizationDefaultRolesUpdated An administrator changed the roles new members start with.
+type AuditLogEventOrganizationDefaultRolesUpdated struct {
+	EventType string `json:"event_type"`
+
+	// NewOrganizationRoles Organization roles new members start with.
+	NewOrganizationRoles []AuditLogEventDefaultRole `json:"new_organization_roles"`
+
+	// NewTeamRoles Roles new members start with in the default team.
+	NewTeamRoles []AuditLogEventDefaultRole `json:"new_team_roles"`
+
+	// OrganizationId ID of the organization.
+	OrganizationId string `json:"organization_id"`
+
+	// PreviousOrganizationRoles Organization roles new members started with before the change.
+	PreviousOrganizationRoles []AuditLogEventDefaultRole `json:"previous_organization_roles"`
+
+	// PreviousTeamRoles Roles new members started with in the default team before the change.
+	PreviousTeamRoles []AuditLogEventDefaultRole `json:"previous_team_roles"`
 }
 
 // AuditLogEventPredefinedIdentityProviderConfig Settings of a predefined identity provider, as recorded on an identity provider event. Not
@@ -5602,6 +5640,9 @@ type CreateGridRouteRequest struct {
 	// DisplayName Display label. Omit to use the route's name; required for INTELLIGENT targets. Null is not accepted.
 	DisplayName *string `json:"display_name,omitempty"`
 
+	// Fallbacks Fallback settings for the route. When any condition in a rule's `conditions` is met on `target`, the gateway enters that rule's `targets` waterfall: it tries `targets` in order, moving to the next one on any failure, until one succeeds. If all of them fail, the primary error is returned. UPSTREAM_ERROR is met by an upstream status of 400 or above. Omit for no fallbacks; null is not accepted.
+	Fallbacks *UpsertGridRouteFallbacks `json:"fallbacks,omitempty"`
+
 	// Target Upstream target for the route. CONNECTION targets use the provider and credentials of a connection owned by the route's team. INTELLIGENT targets need at least one of the route classifier's models, and one of its fallback models, servable by the team.
 	Target CreateGridRouteRequest_Target `json:"target"`
 
@@ -6014,7 +6055,7 @@ type CreateModelRequest_Source struct {
 
 // CreatePredefinedIdentityProviderConfig Settings of the predefined identity provider to add.
 type CreatePredefinedIdentityProviderConfig struct {
-	// IssuerUrl The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, or Azure Kubernetes Service, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.
+	// IssuerUrl The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, or Google Kubernetes Engine, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.
 	IssuerUrl *string `json:"issuer_url,omitempty"`
 
 	// Kind An identity provider Baseten supports.
@@ -8251,6 +8292,7 @@ type GridEffectiveSpendLimit struct {
 type GridHarnessDefaults struct {
 	ClaudeCode GridHarnessModels `json:"claude_code"`
 	Codex      GridHarnessModels `json:"codex"`
+	Omp        GridHarnessModels `json:"omp"`
 	Opencode   GridHarnessModels `json:"opencode"`
 	Pi         GridHarnessModels `json:"pi"`
 }
@@ -8285,7 +8327,8 @@ type GridRoute struct {
 	Description string `json:"description"`
 
 	// DisplayName Display label, defaulting to the route's name.
-	DisplayName string `json:"display_name"`
+	DisplayName string             `json:"display_name"`
+	Fallbacks   GridRouteFallbacks `json:"fallbacks"`
 
 	// Id Stable route identifier.
 	Id string `json:"id"`
@@ -8348,6 +8391,31 @@ type GridRouteClassifiersResponse struct {
 	// Items Items in this page.
 	Items      []GridRouteClassifier `json:"items"`
 	Pagination PaginationResponse    `json:"pagination"`
+}
+
+// GridRouteFallbackRule defines model for GridRouteFallbackRule.
+type GridRouteFallbackRule struct {
+	// Conditions Conditions on `target` that send a request down `targets`.
+	Conditions []GridRouteFallbackRule_Conditions_Item `json:"conditions"`
+
+	// Targets Fallback waterfall, in the order it is tried. Entered when any of `conditions` is met on `target`; each failure moves to the next target until one succeeds.
+	Targets []GridRouteFallbackRule_Targets_Item `json:"targets"`
+}
+
+// GridRouteFallbackRule_Conditions_Item defines model for GridRouteFallbackRule.conditions.Item.
+type GridRouteFallbackRule_Conditions_Item struct {
+	union json.RawMessage
+}
+
+// GridRouteFallbackRule_Targets_Item defines model for GridRouteFallbackRule.targets.Item.
+type GridRouteFallbackRule_Targets_Item struct {
+	union json.RawMessage
+}
+
+// GridRouteFallbacks defines model for GridRouteFallbacks.
+type GridRouteFallbacks struct {
+	// Rules Fallback rules for the route. At most one rule is supported today. Empty when the route has no fallback rules.
+	Rules []GridRouteFallbackRule `json:"rules"`
 }
 
 // GridRouteMetadata defines model for GridRouteMetadata.
@@ -8440,6 +8508,12 @@ type GridRouteTombstone struct {
 
 	// Name Name of the deleted route.
 	Name string `json:"name"`
+}
+
+// GridRouteUpstreamErrorFallbackCondition defines model for GridRouteUpstreamErrorFallbackCondition.
+type GridRouteUpstreamErrorFallbackCondition struct {
+	// Type Met by an upstream status of 400 or above.
+	Type string `json:"type"`
 }
 
 // GridRouteUsageBucket defines model for GridRouteUsageBucket.
@@ -10578,7 +10652,7 @@ type PredefinedIdentityProvider struct {
 
 // PredefinedIdentityProviderConfig Settings of an identity provider that Baseten defines.
 type PredefinedIdentityProviderConfig struct {
-	// IssuerUrl The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, or Azure Kubernetes Service, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.
+	// IssuerUrl The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, or Google Kubernetes Engine, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.
 	IssuerUrl *string `json:"issuer_url,omitempty"`
 
 	// Kind An identity provider Baseten supports.
@@ -11753,6 +11827,9 @@ type SignSSHCertificateResponse struct {
 
 	// SshCertificate The signed SSH certificate in OpenSSH format.
 	SshCertificate string `json:"ssh_certificate"`
+
+	// SshHostPublicKey The ed25519 host public key most recently reported by the replica's pod, in 'ssh-ed25519 <base64>' form. Null when no key has been recorded for that replica yet, and always null for inference deployments. It changes when the pod is recreated. Clients should pin it for the connection and treat null or a mismatch as a failure, not as permission to connect unverified. After pod replacement, the previous key may be returned until the new pod successfully reports its key. On mismatch, request a new certificate and retry with the newly returned key. The replica offers only this ed25519 host key.
+	SshHostPublicKey *string `json:"ssh_host_public_key,omitempty"`
 }
 
 // SignalPromotionResponse The response to a request to signal a rolling promotion.
@@ -12947,6 +13024,9 @@ type UpdateGridHarnessDefaults struct {
 	// Codex Route IDs for the model roles to change; roles left out are unchanged. Every route must belong to the team. Pass null to clear every role, or omit to leave the harness unchanged.
 	Codex Optional[UpdateGridHarnessModels] `json:"codex,omitzero"`
 
+	// Omp Route IDs for the model roles to change; roles left out are unchanged. Every route must belong to the team. Pass null to clear every role, or omit to leave the harness unchanged.
+	Omp Optional[UpdateGridHarnessModels] `json:"omp,omitzero"`
+
 	// Opencode Route IDs for the model roles to change; roles left out are unchanged. Every route must belong to the team. Pass null to clear every role, or omit to leave the harness unchanged.
 	Opencode Optional[UpdateGridHarnessModels] `json:"opencode,omitzero"`
 
@@ -12970,6 +13050,9 @@ type UpdateGridRouteRequest struct {
 
 	// DisplayName New display label. Omit to keep the current label; null is not accepted.
 	DisplayName *string `json:"display_name,omitempty"`
+
+	// Fallbacks Fallback settings for the route. When any condition in a rule's `conditions` is met on `target`, the gateway enters that rule's `targets` waterfall: it tries `targets` in order, moving to the next one on any failure, until one succeeds. If all of them fail, the primary error is returned. UPSTREAM_ERROR is met by an upstream status of 400 or above. Replaces the route's fallbacks. Omit to keep the current fallbacks; send {"rules": []} to remove them. Null is not accepted.
+	Fallbacks *UpsertGridRouteFallbacks `json:"fallbacks,omitempty"`
 }
 
 // UpdateGridSpendLimitSetting defines model for UpdateGridSpendLimitSetting.
@@ -13356,6 +13439,31 @@ type UpsertGridConnectionConfigXAI struct {
 	SecretName string `json:"secret_name"`
 }
 
+// UpsertGridRouteFallbackRule defines model for UpsertGridRouteFallbackRule.
+type UpsertGridRouteFallbackRule struct {
+	// Conditions Conditions on `target` that send a request down `targets`. At least one, with no condition type listed twice.
+	Conditions []UpsertGridRouteFallbackRule_Conditions_Item `json:"conditions"`
+
+	// Targets Fallback waterfall, in the order it is tried. Entered when any of `conditions` is met on `target`; each failure moves to the next target until one succeeds, and the primary error is returned if all fail. At least one, with no target listed twice. Each needs known API formats and, unless the route is INTELLIGENT, must share an API format with `target`. INTELLIGENT targets are not supported as fallback targets.
+	Targets []UpsertGridRouteFallbackRule_Targets_Item `json:"targets"`
+}
+
+// UpsertGridRouteFallbackRule_Conditions_Item defines model for UpsertGridRouteFallbackRule.conditions.Item.
+type UpsertGridRouteFallbackRule_Conditions_Item struct {
+	union json.RawMessage
+}
+
+// UpsertGridRouteFallbackRule_Targets_Item defines model for UpsertGridRouteFallbackRule.targets.Item.
+type UpsertGridRouteFallbackRule_Targets_Item struct {
+	union json.RawMessage
+}
+
+// UpsertGridRouteFallbacks defines model for UpsertGridRouteFallbacks.
+type UpsertGridRouteFallbacks struct {
+	// Rules Fallback rules for the route. At most one rule is supported today. Send [] for no fallback rules.
+	Rules []UpsertGridRouteFallbackRule `json:"rules"`
+}
+
 // UpsertGridRouteTargetBasetenModelAPI defines model for UpsertGridRouteTargetBasetenModelAPI.
 type UpsertGridRouteTargetBasetenModelAPI struct {
 	// Model Name of the target Model API.
@@ -13391,6 +13499,12 @@ type UpsertGridRouteTargetIntelligent struct {
 
 // UpsertGridRouteTargetIntelligentTradeoff How the classifier weighs cost against quality. Must be one of the classifier's supported tradeoffs.
 type UpsertGridRouteTargetIntelligentTradeoff string
+
+// UpsertGridRouteUpstreamErrorFallbackCondition defines model for UpsertGridRouteUpstreamErrorFallbackCondition.
+type UpsertGridRouteUpstreamErrorFallbackCondition struct {
+	// Type Met by an upstream status of 400 or above.
+	Type string `json:"type"`
+}
 
 // UpsertSecretRequest A request to create or update a Baseten secret by name.
 type UpsertSecretRequest struct {
@@ -13542,7 +13656,7 @@ type VerifyIdentityProviderRequest struct {
 
 // VerifyPredefinedIdentityProviderConfig Settings of the predefined identity provider to check.
 type VerifyPredefinedIdentityProviderConfig struct {
-	// IssuerUrl The issuer to check, for AWS IAM, Amazon EKS, Azure managed identity, and Azure Kubernetes Service, in the format the predefined identity providers endpoint shows
+	// IssuerUrl The issuer to check, for AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, and Google Kubernetes Engine, in the format the predefined identity providers endpoint shows
 	IssuerUrl *string `json:"issuer_url,omitempty"`
 
 	// Kind An identity provider Baseten supports.
@@ -17254,6 +17368,21 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationAccessSettingsUpd
 	return err
 }
 
+// AsAuditLogEventOrganizationDefaultRolesUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventOrganizationDefaultRolesUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventOrganizationDefaultRolesUpdated() (AuditLogEventOrganizationDefaultRolesUpdated, error) {
+	var body AuditLogEventOrganizationDefaultRolesUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventOrganizationDefaultRolesUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventOrganizationDefaultRolesUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationDefaultRolesUpdated(v AuditLogEventOrganizationDefaultRolesUpdated) error {
+	v.EventType = "ORGANIZATION_DEFAULT_ROLES_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 func (t AuditLogEntry_EventData) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"event_type"`
@@ -17364,6 +17493,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventOrganizationApiKeySettingsUpdated()
 	case "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED":
 		return t.AsAuditLogEventOrganizationCheckpointTtlPolicyUpdated()
+	case "ORGANIZATION_DEFAULT_ROLES_UPDATED":
+		return t.AsAuditLogEventOrganizationDefaultRolesUpdated()
 	case "PROVIDER_CONNECTION_CREATED":
 		return t.AsAuditLogEventProviderConnectionCreated()
 	case "PROVIDER_CONNECTION_DELETED":
@@ -19021,6 +19152,132 @@ func (t *GridRoute_Target) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsGridRouteUpstreamErrorFallbackCondition returns the union data inside the GridRouteFallbackRule_Conditions_Item as a GridRouteUpstreamErrorFallbackCondition
+func (t GridRouteFallbackRule_Conditions_Item) AsGridRouteUpstreamErrorFallbackCondition() (GridRouteUpstreamErrorFallbackCondition, error) {
+	var body GridRouteUpstreamErrorFallbackCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridRouteUpstreamErrorFallbackCondition overwrites any union data inside the GridRouteFallbackRule_Conditions_Item as the provided GridRouteUpstreamErrorFallbackCondition
+func (t *GridRouteFallbackRule_Conditions_Item) FromGridRouteUpstreamErrorFallbackCondition(v GridRouteUpstreamErrorFallbackCondition) error {
+	v.Type = "UPSTREAM_ERROR"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t GridRouteFallbackRule_Conditions_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t GridRouteFallbackRule_Conditions_Item) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "UPSTREAM_ERROR":
+		return t.AsGridRouteUpstreamErrorFallbackCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t GridRouteFallbackRule_Conditions_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GridRouteFallbackRule_Conditions_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGridRouteTargetBasetenModelAPI returns the union data inside the GridRouteFallbackRule_Targets_Item as a GridRouteTargetBasetenModelAPI
+func (t GridRouteFallbackRule_Targets_Item) AsGridRouteTargetBasetenModelAPI() (GridRouteTargetBasetenModelAPI, error) {
+	var body GridRouteTargetBasetenModelAPI
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridRouteTargetBasetenModelAPI overwrites any union data inside the GridRouteFallbackRule_Targets_Item as the provided GridRouteTargetBasetenModelAPI
+func (t *GridRouteFallbackRule_Targets_Item) FromGridRouteTargetBasetenModelAPI(v GridRouteTargetBasetenModelAPI) error {
+	v.Type = "BASETEN_MODEL_API"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsGridRouteTargetConnection returns the union data inside the GridRouteFallbackRule_Targets_Item as a GridRouteTargetConnection
+func (t GridRouteFallbackRule_Targets_Item) AsGridRouteTargetConnection() (GridRouteTargetConnection, error) {
+	var body GridRouteTargetConnection
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridRouteTargetConnection overwrites any union data inside the GridRouteFallbackRule_Targets_Item as the provided GridRouteTargetConnection
+func (t *GridRouteFallbackRule_Targets_Item) FromGridRouteTargetConnection(v GridRouteTargetConnection) error {
+	v.Type = "CONNECTION"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsGridRouteTargetIntelligent returns the union data inside the GridRouteFallbackRule_Targets_Item as a GridRouteTargetIntelligent
+func (t GridRouteFallbackRule_Targets_Item) AsGridRouteTargetIntelligent() (GridRouteTargetIntelligent, error) {
+	var body GridRouteTargetIntelligent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridRouteTargetIntelligent overwrites any union data inside the GridRouteFallbackRule_Targets_Item as the provided GridRouteTargetIntelligent
+func (t *GridRouteFallbackRule_Targets_Item) FromGridRouteTargetIntelligent(v GridRouteTargetIntelligent) error {
+	v.Type = "INTELLIGENT"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t GridRouteFallbackRule_Targets_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t GridRouteFallbackRule_Targets_Item) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BASETEN_MODEL_API":
+		return t.AsGridRouteTargetBasetenModelAPI()
+	case "CONNECTION":
+		return t.AsGridRouteTargetConnection()
+	case "INTELLIGENT":
+		return t.AsGridRouteTargetIntelligent()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t GridRouteFallbackRule_Targets_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GridRouteFallbackRule_Targets_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsBasetenLatestCheckpointConfig returns the union data inside the LoadCheckpointConfig_Checkpoints_Item as a BasetenLatestCheckpointConfig
 func (t LoadCheckpointConfig_Checkpoints_Item) AsBasetenLatestCheckpointConfig() (BasetenLatestCheckpointConfig, error) {
 	var body BasetenLatestCheckpointConfig
@@ -20489,6 +20746,132 @@ func (t UpsertGridConnectionConfigBedrock_Auth) MarshalJSON() ([]byte, error) {
 }
 
 func (t *UpsertGridConnectionConfigBedrock_Auth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpsertGridRouteUpstreamErrorFallbackCondition returns the union data inside the UpsertGridRouteFallbackRule_Conditions_Item as a UpsertGridRouteUpstreamErrorFallbackCondition
+func (t UpsertGridRouteFallbackRule_Conditions_Item) AsUpsertGridRouteUpstreamErrorFallbackCondition() (UpsertGridRouteUpstreamErrorFallbackCondition, error) {
+	var body UpsertGridRouteUpstreamErrorFallbackCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridRouteUpstreamErrorFallbackCondition overwrites any union data inside the UpsertGridRouteFallbackRule_Conditions_Item as the provided UpsertGridRouteUpstreamErrorFallbackCondition
+func (t *UpsertGridRouteFallbackRule_Conditions_Item) FromUpsertGridRouteUpstreamErrorFallbackCondition(v UpsertGridRouteUpstreamErrorFallbackCondition) error {
+	v.Type = "UPSTREAM_ERROR"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t UpsertGridRouteFallbackRule_Conditions_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpsertGridRouteFallbackRule_Conditions_Item) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "UPSTREAM_ERROR":
+		return t.AsUpsertGridRouteUpstreamErrorFallbackCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpsertGridRouteFallbackRule_Conditions_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpsertGridRouteFallbackRule_Conditions_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpsertGridRouteTargetBasetenModelAPI returns the union data inside the UpsertGridRouteFallbackRule_Targets_Item as a UpsertGridRouteTargetBasetenModelAPI
+func (t UpsertGridRouteFallbackRule_Targets_Item) AsUpsertGridRouteTargetBasetenModelAPI() (UpsertGridRouteTargetBasetenModelAPI, error) {
+	var body UpsertGridRouteTargetBasetenModelAPI
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridRouteTargetBasetenModelAPI overwrites any union data inside the UpsertGridRouteFallbackRule_Targets_Item as the provided UpsertGridRouteTargetBasetenModelAPI
+func (t *UpsertGridRouteFallbackRule_Targets_Item) FromUpsertGridRouteTargetBasetenModelAPI(v UpsertGridRouteTargetBasetenModelAPI) error {
+	v.Type = "BASETEN_MODEL_API"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsUpsertGridRouteTargetConnection returns the union data inside the UpsertGridRouteFallbackRule_Targets_Item as a UpsertGridRouteTargetConnection
+func (t UpsertGridRouteFallbackRule_Targets_Item) AsUpsertGridRouteTargetConnection() (UpsertGridRouteTargetConnection, error) {
+	var body UpsertGridRouteTargetConnection
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridRouteTargetConnection overwrites any union data inside the UpsertGridRouteFallbackRule_Targets_Item as the provided UpsertGridRouteTargetConnection
+func (t *UpsertGridRouteFallbackRule_Targets_Item) FromUpsertGridRouteTargetConnection(v UpsertGridRouteTargetConnection) error {
+	v.Type = "CONNECTION"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsUpsertGridRouteTargetIntelligent returns the union data inside the UpsertGridRouteFallbackRule_Targets_Item as a UpsertGridRouteTargetIntelligent
+func (t UpsertGridRouteFallbackRule_Targets_Item) AsUpsertGridRouteTargetIntelligent() (UpsertGridRouteTargetIntelligent, error) {
+	var body UpsertGridRouteTargetIntelligent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridRouteTargetIntelligent overwrites any union data inside the UpsertGridRouteFallbackRule_Targets_Item as the provided UpsertGridRouteTargetIntelligent
+func (t *UpsertGridRouteFallbackRule_Targets_Item) FromUpsertGridRouteTargetIntelligent(v UpsertGridRouteTargetIntelligent) error {
+	v.Type = "INTELLIGENT"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t UpsertGridRouteFallbackRule_Targets_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpsertGridRouteFallbackRule_Targets_Item) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BASETEN_MODEL_API":
+		return t.AsUpsertGridRouteTargetBasetenModelAPI()
+	case "CONNECTION":
+		return t.AsUpsertGridRouteTargetConnection()
+	case "INTELLIGENT":
+		return t.AsUpsertGridRouteTargetIntelligent()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpsertGridRouteFallbackRule_Targets_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpsertGridRouteFallbackRule_Targets_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

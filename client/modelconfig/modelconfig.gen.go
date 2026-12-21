@@ -575,6 +575,10 @@ type ModelConfig struct {
 	// Runtime corresponds to the JSON schema field "runtime".
 	Runtime *Runtime `json:"runtime,omitempty,omitzero" yaml:"runtime,omitempty"`
 
+	// Names of the secrets your running model can read. Mutually exclusive with
+	// 'secrets'. Requires server-side support for your organization.
+	RuntimeSecrets []string `json:"runtime_secrets,omitempty,omitzero" yaml:"runtime_secrets,omitempty"`
+
 	// Declare names of secrets your model needs at runtime, such as API keys or
 	// access tokens. Store actual values in your organization settings.
 	Secrets interface{} `json:"secrets,omitempty,omitzero" yaml:"secrets,omitempty"`
