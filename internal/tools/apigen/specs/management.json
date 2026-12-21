@@ -7857,7 +7857,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training_projects/{training_project_id}/jobs/{training_job_id}/ssh/sign\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'public_key': None, 'replica_id': None}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Signs a short-lived SSH certificate granting access to a specific training job pod. Returns the signed SSH certificate, a JWT token for SSH proxy authentication, the proxy address to connect through, and the certificate expiry time.",
+                "description": "Signs a short-lived SSH certificate granting access to a specific training job pod. Returns the signed SSH certificate, a JWT token for SSH proxy authentication, the proxy address to connect through, the certificate expiry time, and the pod's SSH host public key to verify the host against.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -13433,14 +13433,14 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/grid/routes \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"team_id\": \"abc1234\",\n  \"display_name\": \"Assistant\",\n  \"target\": {\n    \"model\": \"zai-org/GLM-5.3\",\n    \"type\": \"BASETEN_MODEL_API\"\n  },\n  \"description\": \"Assistant for code review and debugging.\"\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/grid/routes \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"team_id\": \"abc1234\",\n  \"display_name\": \"Assistant\",\n  \"target\": {\n    \"model\": \"zai-org/GLM-5.3\",\n    \"type\": \"BASETEN_MODEL_API\"\n  },\n  \"description\": \"Assistant for code review and debugging.\",\n  \"fallbacks\": {\n    \"rules\": [\n      {\n        \"conditions\": [\n          {\n            \"type\": \"UPSTREAM_ERROR\"\n          }\n        ],\n        \"targets\": [\n          {\n            \"connection_id\": \"abc1234\",\n            \"model\": \"claude-opus-5-5\",\n            \"type\": \"CONNECTION\"\n          }\n        ]\n      }\n    ]\n  }\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/routes\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'team_id': 'abc1234', 'display_name': 'Assistant', 'target': {'model': 'zai-org/GLM-5.3', 'type': 'BASETEN_MODEL_API'}, 'description': 'Assistant for code review and debugging.'}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/routes\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'team_id': 'abc1234', 'display_name': 'Assistant', 'target': {'model': 'zai-org/GLM-5.3', 'type': 'BASETEN_MODEL_API'}, 'description': 'Assistant for code review and debugging.', 'fallbacks': {'rules': [{'conditions': [{'type': 'UPSTREAM_ERROR'}], 'targets': [{'connection_id': 'abc1234', 'model': 'claude-opus-5-5', 'type': 'CONNECTION'}]}]}}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Creates and derives a name for the provided route configuration. CONNECTION targets reference a connection owned by the route's team; create the connection first. INTELLIGENT targets reference a route classifier from GET /v1/grid/route_classifiers.",
+                "description": "Creates and derives a name for the provided route configuration. CONNECTION targets reference a connection owned by the route's team; create the connection first. INTELLIGENT targets reference a route classifier from GET /v1/grid/route_classifiers. `fallbacks.rules` holds at most one rule: when any of its `conditions` is met on `target`, the gateway tries its `targets` in order, moving to the next on any failure until one succeeds, and returns the primary error if all fail. UPSTREAM_ERROR is met by an upstream status of 400 or above.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -13725,14 +13725,14 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/grid/routes/{route_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"description\": \"Assistant for code review and debugging.\",\n  \"display_name\": \"Assistant\"\n}'"
+                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/grid/routes/{route_id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"description\": \"Assistant for code review and debugging.\",\n  \"display_name\": \"Assistant\",\n  \"fallbacks\": {\n    \"rules\": [\n      {\n        \"conditions\": [\n          {\n            \"type\": \"UPSTREAM_ERROR\"\n          }\n        ],\n        \"targets\": [\n          {\n            \"connection_id\": \"abc1234\",\n            \"model\": \"claude-opus-5-5\",\n            \"type\": \"CONNECTION\"\n          }\n        ]\n      }\n    ]\n  }\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/routes/{route_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'description': 'Assistant for code review and debugging.', 'display_name': 'Assistant'}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/grid/routes/{route_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'description': 'Assistant for code review and debugging.', 'display_name': 'Assistant', 'fallbacks': {'rules': [{'conditions': [{'type': 'UPSTREAM_ERROR'}], 'targets': [{'connection_id': 'abc1234', 'model': 'claude-opus-5-5', 'type': 'CONNECTION'}]}]}}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "The route name, target, and owning team are immutable.",
+                "description": "The route name, target, and owning team are immutable. `fallbacks` replaces the route's fallbacks, and `fallbacks.rules` holds at most one rule: when any of its `conditions` is met on `target`, the gateway tries its `targets` in order, moving to the next on any failure until one succeeds, and returns the primary error if all fail. UPSTREAM_ERROR is met by an upstream status of 400 or above. Send {\"rules\": []} to clear the fallbacks.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -21941,6 +21941,7 @@
                                 "ORGANIZATION_ACCESS_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationAccessSettingsUpdatedV1",
                                 "ORGANIZATION_API_KEY_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationApiKeySettingsUpdatedV1",
                                 "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED": "#/components/schemas/AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1",
+                                "ORGANIZATION_DEFAULT_ROLES_UPDATED": "#/components/schemas/AuditLogEventOrganizationDefaultRolesUpdatedV1",
                                 "PROVIDER_CONNECTION_CREATED": "#/components/schemas/AuditLogEventProviderConnectionCreatedV1",
                                 "PROVIDER_CONNECTION_DELETED": "#/components/schemas/AuditLogEventProviderConnectionDeletedV1",
                                 "PROVIDER_CONNECTION_UPDATED": "#/components/schemas/AuditLogEventProviderConnectionUpdatedV1",
@@ -22268,6 +22269,9 @@
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventOrganizationAccessSettingsUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventOrganizationDefaultRolesUpdatedV1"
                             }
                         ],
                         "title": "Event Data"
@@ -23942,6 +23946,27 @@
                     "changes"
                 ],
                 "title": "AuditLogEventCustomRoleUpdatedV1",
+                "type": "object"
+            },
+            "AuditLogEventDefaultRoleV1": {
+                "description": "A role new members start with. Not itself an event payload.",
+                "properties": {
+                    "role_id": {
+                        "description": "ID of the role.",
+                        "title": "Role Id",
+                        "type": "string"
+                    },
+                    "role_name": {
+                        "description": "Name of the role.",
+                        "title": "Role Name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "role_id",
+                    "role_name"
+                ],
+                "title": "AuditLogEventDefaultRoleV1",
                 "type": "object"
             },
             "AuditLogEventDirectoryGroupRoleUpdatedV1": {
@@ -26311,6 +26336,63 @@
                 "title": "AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1",
                 "type": "object"
             },
+            "AuditLogEventOrganizationDefaultRolesUpdatedV1": {
+                "description": "An administrator changed the roles new members start with.",
+                "properties": {
+                    "event_type": {
+                        "const": "ORGANIZATION_DEFAULT_ROLES_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "organization_id": {
+                        "description": "ID of the organization.",
+                        "title": "Organization Id",
+                        "type": "string"
+                    },
+                    "previous_organization_roles": {
+                        "description": "Organization roles new members started with before the change.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Previous Organization Roles",
+                        "type": "array"
+                    },
+                    "new_organization_roles": {
+                        "description": "Organization roles new members start with.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "New Organization Roles",
+                        "type": "array"
+                    },
+                    "previous_team_roles": {
+                        "description": "Roles new members started with in the default team before the change.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Previous Team Roles",
+                        "type": "array"
+                    },
+                    "new_team_roles": {
+                        "description": "Roles new members start with in the default team.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "New Team Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "organization_id",
+                    "previous_organization_roles",
+                    "new_organization_roles",
+                    "previous_team_roles",
+                    "new_team_roles"
+                ],
+                "title": "AuditLogEventOrganizationDefaultRolesUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventPredefinedIdentityProviderConfigV1": {
                 "description": "Settings of a predefined identity provider, as recorded on an identity provider event. Not\nitself an event payload.",
                 "properties": {
@@ -27834,7 +27916,8 @@
                     "CUSTOM_ROLE_DELETED",
                     "ROLE_ASSIGNMENT_CREATED",
                     "ROLE_ASSIGNMENT_DELETED",
-                    "ORGANIZATION_ACCESS_SETTINGS_UPDATED"
+                    "ORGANIZATION_ACCESS_SETTINGS_UPDATED",
+                    "ORGANIZATION_DEFAULT_ROLES_UPDATED"
                 ],
                 "title": "AuditLogEventTypeV1",
                 "type": "string"
@@ -31445,6 +31528,19 @@
                         "format": "date-time",
                         "title": "Ssh Cert Expires At",
                         "type": "string"
+                    },
+                    "ssh_host_public_key": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "The ed25519 host public key most recently reported by the replica's pod, in 'ssh-ed25519 <base64>' form. Null when no key has been recorded for that replica yet, and always null for inference deployments. It changes when the pod is recreated. Clients should pin it for the connection and treat null or a mismatch as a failure, not as permission to connect unverified. After pod replacement, the previous key may be returned until the new pod successfully reports its key. On mismatch, request a new certificate and retry with the newly returned key. The replica offers only this ed25519 host key.",
+                        "title": "Ssh Host Public Key"
                     }
                 },
                 "required": [
@@ -34037,7 +34133,7 @@
                     },
                     "instance_type": {
                         "$ref": "#/components/schemas/InstanceTypeV1",
-                        "description": "Instance type of the training job."
+                        "description": "Instance type per node. GPU jobs report CPU and host memory limits from the current cloud resource profile when available. Otherwise, the instance catalog provides both values. Limits can differ from historical container limits."
                     },
                     "node_count": {
                         "default": 1,
@@ -44824,7 +44920,6 @@
                     "MODEL_API",
                     "SECRET",
                     "SERVICE_ACCOUNT",
-                    "TRAINING_LOOPS",
                     "TRAINING_PROJECT",
                     "VOLUME",
                     "WEBHOOK_CONFIG",
@@ -45885,7 +45980,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, or Azure Kubernetes Service, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.",
+                        "description": "The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, or Google Kubernetes Engine, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.",
                         "title": "Issuer Url"
                     }
                 },
@@ -46032,7 +46127,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, or Azure Kubernetes Service, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.",
+                        "description": "The `iss` claim of the provider's tokens. When adding AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, or Google Kubernetes Engine, pass your issuer in the format the predefined identity providers endpoint shows; it's unique in the organization. Can't be passed for other providers, or changed. Always set in responses.",
                         "title": "Issuer Url"
                     }
                 },
@@ -46187,7 +46282,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "The issuer to check, for AWS IAM, Amazon EKS, Azure managed identity, and Azure Kubernetes Service, in the format the predefined identity providers endpoint shows",
+                        "description": "The issuer to check, for AWS IAM, Amazon EKS, Azure managed identity, Azure Kubernetes Service, and Google Kubernetes Engine, in the format the predefined identity providers endpoint shows",
                         "title": "Issuer Url"
                     }
                 },
@@ -48534,6 +48629,77 @@
                 "title": "GridRouteClassifierV1",
                 "type": "object"
             },
+            "GridRouteFallbackRuleV1": {
+                "properties": {
+                    "targets": {
+                        "description": "Fallback waterfall, in the order it is tried. Entered when any of `conditions` is met on `target`; each failure moves to the next target until one succeeds.",
+                        "items": {
+                            "discriminator": {
+                                "mapping": {
+                                    "BASETEN_MODEL_API": "#/components/schemas/GridRouteTargetBasetenModelAPIV1",
+                                    "CONNECTION": "#/components/schemas/GridRouteTargetConnectionV1",
+                                    "INTELLIGENT": "#/components/schemas/GridRouteTargetIntelligentV1"
+                                },
+                                "propertyName": "type"
+                            },
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/GridRouteTargetBasetenModelAPIV1"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/GridRouteTargetConnectionV1"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/GridRouteTargetIntelligentV1"
+                                }
+                            ]
+                        },
+                        "title": "Targets",
+                        "type": "array"
+                    },
+                    "conditions": {
+                        "description": "Conditions on `target` that send a request down `targets`.",
+                        "items": {
+                            "discriminator": {
+                                "mapping": {
+                                    "UPSTREAM_ERROR": "#/components/schemas/GridRouteUpstreamErrorFallbackConditionV1"
+                                },
+                                "propertyName": "type"
+                            },
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/GridRouteUpstreamErrorFallbackConditionV1"
+                                }
+                            ]
+                        },
+                        "title": "Conditions",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "targets",
+                    "conditions"
+                ],
+                "title": "GridRouteFallbackRuleV1",
+                "type": "object"
+            },
+            "GridRouteFallbacksV1": {
+                "properties": {
+                    "rules": {
+                        "description": "Fallback rules for the route. At most one rule is supported today. Empty when the route has no fallback rules.",
+                        "items": {
+                            "$ref": "#/components/schemas/GridRouteFallbackRuleV1"
+                        },
+                        "title": "Rules",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "rules"
+                ],
+                "title": "GridRouteFallbacksV1",
+                "type": "object"
+            },
             "GridRouteMetadataV1": {
                 "properties": {
                     "slug": {
@@ -48807,6 +48973,21 @@
                 "title": "GridRouteTargetIntelligentV1",
                 "type": "object"
             },
+            "GridRouteUpstreamErrorFallbackConditionV1": {
+                "properties": {
+                    "type": {
+                        "const": "UPSTREAM_ERROR",
+                        "description": "Met by an upstream status of 400 or above.",
+                        "title": "Type",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "title": "GridRouteUpstreamErrorFallbackConditionV1",
+                "type": "object"
+            },
             "GridRouteV1": {
                 "properties": {
                     "id": {
@@ -48870,6 +49051,10 @@
                         ],
                         "title": "Target"
                     },
+                    "fallbacks": {
+                        "$ref": "#/components/schemas/GridRouteFallbacksV1",
+                        "description": "Fallback settings for the route. When any condition in a rule's `conditions` is met on `target`, the gateway enters that rule's `targets` waterfall: it tries `targets` in order, moving to the next one on any failure, until one succeeds. If all of them fail, the primary error is returned. UPSTREAM_ERROR is met by an upstream status of 400 or above."
+                    },
                     "metadata": {
                         "anyOf": [
                             {
@@ -48901,6 +49086,7 @@
                     "team_name",
                     "description",
                     "target",
+                    "fallbacks",
                     "metadata",
                     "invoke_url",
                     "created_at"
@@ -48987,6 +49173,116 @@
                     }
                 },
                 "title": "GridRoutesRequestV1",
+                "type": "object"
+            },
+            "UpsertGridRouteFallbackRuleV1": {
+                "additionalProperties": false,
+                "properties": {
+                    "targets": {
+                        "description": "Fallback waterfall, in the order it is tried. Entered when any of `conditions` is met on `target`; each failure moves to the next target until one succeeds, and the primary error is returned if all fail. At least one, with no target listed twice. Each needs known API formats and, unless the route is INTELLIGENT, must share an API format with `target`. INTELLIGENT targets are not supported as fallback targets.",
+                        "examples": [
+                            [
+                                {
+                                    "connection_id": "abc1234",
+                                    "model": "claude-opus-5-5",
+                                    "type": "CONNECTION"
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "discriminator": {
+                                "mapping": {
+                                    "BASETEN_MODEL_API": "#/components/schemas/UpsertGridRouteTargetBasetenModelAPIV1",
+                                    "CONNECTION": "#/components/schemas/UpsertGridRouteTargetConnectionV1",
+                                    "INTELLIGENT": "#/components/schemas/UpsertGridRouteTargetIntelligentV1"
+                                },
+                                "propertyName": "type"
+                            },
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/UpsertGridRouteTargetBasetenModelAPIV1"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/UpsertGridRouteTargetConnectionV1"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/UpsertGridRouteTargetIntelligentV1"
+                                }
+                            ]
+                        },
+                        "minItems": 1,
+                        "title": "Targets",
+                        "type": "array"
+                    },
+                    "conditions": {
+                        "description": "Conditions on `target` that send a request down `targets`. At least one, with no condition type listed twice.",
+                        "examples": [
+                            [
+                                {
+                                    "type": "UPSTREAM_ERROR"
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "discriminator": {
+                                "mapping": {
+                                    "UPSTREAM_ERROR": "#/components/schemas/UpsertGridRouteUpstreamErrorFallbackConditionV1"
+                                },
+                                "propertyName": "type"
+                            },
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/UpsertGridRouteUpstreamErrorFallbackConditionV1"
+                                }
+                            ]
+                        },
+                        "minItems": 1,
+                        "title": "Conditions",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "targets",
+                    "conditions"
+                ],
+                "title": "UpsertGridRouteFallbackRuleV1",
+                "type": "object"
+            },
+            "UpsertGridRouteFallbacksV1": {
+                "additionalProperties": false,
+                "properties": {
+                    "rules": {
+                        "description": "Fallback rules for the route. At most one rule is supported today. Send [] for no fallback rules.",
+                        "examples": [
+                            [
+                                {
+                                    "conditions": [
+                                        {
+                                            "type": "UPSTREAM_ERROR"
+                                        }
+                                    ],
+                                    "targets": [
+                                        {
+                                            "connection_id": "abc1234",
+                                            "model": "claude-opus-5-5",
+                                            "type": "CONNECTION"
+                                        }
+                                    ]
+                                }
+                            ]
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/UpsertGridRouteFallbackRuleV1"
+                        },
+                        "maxItems": 1,
+                        "title": "Rules",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "rules"
+                ],
+                "title": "UpsertGridRouteFallbacksV1",
                 "type": "object"
             },
             "UpsertGridRouteTargetBasetenModelAPIV1": {
@@ -49082,6 +49378,22 @@
                 "title": "UpsertGridRouteTargetIntelligentV1",
                 "type": "object"
             },
+            "UpsertGridRouteUpstreamErrorFallbackConditionV1": {
+                "additionalProperties": false,
+                "properties": {
+                    "type": {
+                        "const": "UPSTREAM_ERROR",
+                        "description": "Met by an upstream status of 400 or above.",
+                        "title": "Type",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "title": "UpsertGridRouteUpstreamErrorFallbackConditionV1",
+                "type": "object"
+            },
             "CreateGridRouteRequestV1": {
                 "additionalProperties": false,
                 "properties": {
@@ -49165,6 +49477,38 @@
                             "Assistant for code review and debugging."
                         ],
                         "title": "Description"
+                    },
+                    "fallbacks": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UpsertGridRouteFallbacksV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Fallback settings for the route. When any condition in a rule's `conditions` is met on `target`, the gateway enters that rule's `targets` waterfall: it tries `targets` in order, moving to the next one on any failure, until one succeeds. If all of them fail, the primary error is returned. UPSTREAM_ERROR is met by an upstream status of 400 or above. Omit for no fallbacks; null is not accepted.",
+                        "examples": [
+                            {
+                                "rules": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "type": "UPSTREAM_ERROR"
+                                            }
+                                        ],
+                                        "targets": [
+                                            {
+                                                "connection_id": "abc1234",
+                                                "model": "claude-opus-5-5",
+                                                "type": "CONNECTION"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -49217,7 +49561,8 @@
                     "CLAUDE_CODE",
                     "OPENCODE",
                     "CODEX",
-                    "PI"
+                    "PI",
+                    "OMP"
                 ],
                 "title": "GridRouteUsageHarnessV1",
                 "type": "string"
@@ -49606,6 +49951,38 @@
                             "Assistant"
                         ],
                         "title": "Display Name"
+                    },
+                    "fallbacks": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UpsertGridRouteFallbacksV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Fallback settings for the route. When any condition in a rule's `conditions` is met on `target`, the gateway enters that rule's `targets` waterfall: it tries `targets` in order, moving to the next one on any failure, until one succeeds. If all of them fail, the primary error is returned. UPSTREAM_ERROR is met by an upstream status of 400 or above. Replaces the route's fallbacks. Omit to keep the current fallbacks; send {\"rules\": []} to remove them. Null is not accepted.",
+                        "examples": [
+                            {
+                                "rules": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "type": "UPSTREAM_ERROR"
+                                            }
+                                        ],
+                                        "targets": [
+                                            {
+                                                "connection_id": "abc1234",
+                                                "model": "claude-opus-5-5",
+                                                "type": "CONNECTION"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 },
                 "title": "UpdateGridRouteRequestV1",
@@ -49628,13 +50005,18 @@
                     "pi": {
                         "$ref": "#/components/schemas/GridHarnessModelsV1",
                         "description": "Default models for Pi."
+                    },
+                    "omp": {
+                        "$ref": "#/components/schemas/GridHarnessModelsV1",
+                        "description": "Default models for omp."
                     }
                 },
                 "required": [
                     "claude_code",
                     "opencode",
                     "codex",
-                    "pi"
+                    "pi",
+                    "omp"
                 ],
                 "title": "GridHarnessDefaultsV1",
                 "type": "object"
@@ -49643,7 +50025,7 @@
                 "properties": {
                     "source": {
                         "$ref": "#/components/schemas/GridSettingSourceV1",
-                        "description": "Where this role's route comes from. `team` covers both a route a team admin set and the default chosen from the team's Model API routes."
+                        "description": "`team` covers explicit team choices and automatic defaults from the team's routes."
                     },
                     "route": {
                         "$ref": "#/components/schemas/GridRouteV1",
@@ -49757,7 +50139,7 @@
                     },
                     "harness_defaults": {
                         "$ref": "#/components/schemas/GridHarnessDefaultsV1",
-                        "description": "Route for each model role of each coding harness. A role with no route set by a team admin uses the default chosen from the team's Model API routes: the recommended model for `primary` and the lowest-priced model for `background`. These defaults never use external-provider routes."
+                        "description": "Unless set by a team admin, `primary` uses the recommended Model API route. `background` uses the compatible direct team route with the lowest uncached input price, then output price, across Model APIs and external providers. Routes without both prices are skipped."
                     },
                     "spend_limit": {
                         "$ref": "#/components/schemas/GridTeamSpendLimitSettingV1",
@@ -49840,6 +50222,19 @@
                         "x-null-distinct": true
                     },
                     "pi": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/UpdateGridHarnessModelsV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Route IDs for the model roles to change; roles left out are unchanged. Every route must belong to the team. Pass null to clear every role, or omit to leave the harness unchanged.",
+                        "x-null-distinct": true
+                    },
+                    "omp": {
                         "anyOf": [
                             {
                                 "$ref": "#/components/schemas/UpdateGridHarnessModelsV1"
