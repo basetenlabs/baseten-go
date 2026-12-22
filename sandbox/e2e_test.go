@@ -1774,7 +1774,7 @@ func TestE2ENetworkProxyInjectsSecretHeader(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, info.Network)
 	require.Len(t, info.Network.Proxy.Routing, 1)
-	require.Nil(t, info.Network.Proxy.Routing[0].Secrets)
+	require.True(t, len(info.Network.Proxy.Routing[0].Secrets) == 0, "secrets are never returned")
 	require.True(t, maps.Equal(network.Proxy.Routing[0].Headers, info.Network.Proxy.Routing[0].Headers),
 		"headers read back as %v", info.Network.Proxy.Routing[0].Headers)
 
