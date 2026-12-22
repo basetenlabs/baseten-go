@@ -259,8 +259,8 @@ func TestCreate(t *testing.T) {
 	t.Run("NetworkFeatureNotEnabled", func(t *testing.T) {
 		cp := newControlPlane(t)
 		cp.respond("POST", "/v1/sandboxes/instances", 403,
-			`{"code":"FORBIDDEN","message":"Sandbox network feature is not enabled",`+
-				`"details":{"error_code":"FEATURE_NOT_ENABLED","feature":"sandbox-network"}}`)
+			`{"code":"FORBIDDEN","message":"Sandbox network settings are not enabled for this team. Remove the network field to create the sandbox.",`+
+				`"details":{"error_code":"FEATURE_NOT_ENABLED","feature":"baseten-sandbox-network"}}`)
 		_, err := cp.client(t, ClientOptions{}).Create(t.Context(), CreateOptions{
 			Network: &Network{Proxy: &Proxy{AllowedDomains: []string{"pypi.org"}}},
 		})
