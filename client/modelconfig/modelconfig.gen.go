@@ -315,9 +315,9 @@ type DockerServer struct {
 	// system_packages, and build_commands. Cannot be set together with no_build.
 	NoBuildWithStartScript *bool `json:"no_build_with_start_script,omitempty,omitzero" yaml:"no_build_with_start_script,omitempty"`
 
-	// The endpoint for inference requests. This is mapped to Baseten's /predict
-	// route.
-	PredictEndpoint string `json:"predict_endpoint" yaml:"predict_endpoint"`
+	// The endpoint for inference requests, mapped to Baseten's /predict route.
+	// Required when no_build is not true.
+	PredictEndpoint *string `json:"predict_endpoint,omitempty,omitzero" yaml:"predict_endpoint,omitempty"`
 
 	// The endpoint for readiness probes. Determines when the container can accept
 	// traffic.

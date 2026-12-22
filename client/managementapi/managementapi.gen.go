@@ -317,6 +317,7 @@ const (
 	AuditLogEventTelemetryExportCreatedExportType_genai_traces AuditLogEventTelemetryExportCreatedExportType = "genai_traces"
 	AuditLogEventTelemetryExportCreatedExportType_logs         AuditLogEventTelemetryExportCreatedExportType = "logs"
 	AuditLogEventTelemetryExportCreatedExportType_metrics      AuditLogEventTelemetryExportCreatedExportType = "metrics"
+	AuditLogEventTelemetryExportCreatedExportType_traces       AuditLogEventTelemetryExportCreatedExportType = "traces"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportCreatedExportType enum.
@@ -328,6 +329,8 @@ func (e AuditLogEventTelemetryExportCreatedExportType) Valid() bool {
 		return true
 	case AuditLogEventTelemetryExportCreatedExportType_metrics:
 		return true
+	case AuditLogEventTelemetryExportCreatedExportType_traces:
+		return true
 	default:
 		return false
 	}
@@ -338,6 +341,7 @@ const (
 	AuditLogEventTelemetryExportDeletedExportType_genai_traces AuditLogEventTelemetryExportDeletedExportType = "genai_traces"
 	AuditLogEventTelemetryExportDeletedExportType_logs         AuditLogEventTelemetryExportDeletedExportType = "logs"
 	AuditLogEventTelemetryExportDeletedExportType_metrics      AuditLogEventTelemetryExportDeletedExportType = "metrics"
+	AuditLogEventTelemetryExportDeletedExportType_traces       AuditLogEventTelemetryExportDeletedExportType = "traces"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportDeletedExportType enum.
@@ -349,6 +353,8 @@ func (e AuditLogEventTelemetryExportDeletedExportType) Valid() bool {
 		return true
 	case AuditLogEventTelemetryExportDeletedExportType_metrics:
 		return true
+	case AuditLogEventTelemetryExportDeletedExportType_traces:
+		return true
 	default:
 		return false
 	}
@@ -359,6 +365,7 @@ const (
 	AuditLogEventTelemetryExportUpdatedExportType_genai_traces AuditLogEventTelemetryExportUpdatedExportType = "genai_traces"
 	AuditLogEventTelemetryExportUpdatedExportType_logs         AuditLogEventTelemetryExportUpdatedExportType = "logs"
 	AuditLogEventTelemetryExportUpdatedExportType_metrics      AuditLogEventTelemetryExportUpdatedExportType = "metrics"
+	AuditLogEventTelemetryExportUpdatedExportType_traces       AuditLogEventTelemetryExportUpdatedExportType = "traces"
 )
 
 // Valid indicates whether the value is a known member of the AuditLogEventTelemetryExportUpdatedExportType enum.
@@ -369,6 +376,8 @@ func (e AuditLogEventTelemetryExportUpdatedExportType) Valid() bool {
 	case AuditLogEventTelemetryExportUpdatedExportType_logs:
 		return true
 	case AuditLogEventTelemetryExportUpdatedExportType_metrics:
+		return true
+	case AuditLogEventTelemetryExportUpdatedExportType_traces:
 		return true
 	default:
 		return false
@@ -409,6 +418,10 @@ const (
 	AuditLogEventType_IDENTITY_PROVIDER_CREATED                              AuditLogEventType = "IDENTITY_PROVIDER_CREATED"
 	AuditLogEventType_IDENTITY_PROVIDER_DELETED                              AuditLogEventType = "IDENTITY_PROVIDER_DELETED"
 	AuditLogEventType_IDENTITY_PROVIDER_UPDATED                              AuditLogEventType = "IDENTITY_PROVIDER_UPDATED"
+	AuditLogEventType_INVITED_USER_REMOVED                                   AuditLogEventType = "INVITED_USER_REMOVED"
+	AuditLogEventType_INVITED_USER_REMOVED_FROM_TEAM                         AuditLogEventType = "INVITED_USER_REMOVED_FROM_TEAM"
+	AuditLogEventType_INVITED_USER_ROLE_UPDATED                              AuditLogEventType = "INVITED_USER_ROLE_UPDATED"
+	AuditLogEventType_INVITED_USER_TEAM_ROLE_UPDATED                         AuditLogEventType = "INVITED_USER_TEAM_ROLE_UPDATED"
 	AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED                           AuditLogEventType = "LOOPS_CHECKPOINT_TTL_UPDATED"
 	AuditLogEventType_MODEL_DELETED                                          AuditLogEventType = "MODEL_DELETED"
 	AuditLogEventType_MODEL_DEPLOYED                                         AuditLogEventType = "MODEL_DEPLOYED"
@@ -426,6 +439,7 @@ const (
 	AuditLogEventType_ORGANIZATION_API_KEY_SETTINGS_UPDATED                  AuditLogEventType = "ORGANIZATION_API_KEY_SETTINGS_UPDATED"
 	AuditLogEventType_ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED             AuditLogEventType = "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED"
 	AuditLogEventType_ORGANIZATION_DEFAULT_ROLES_UPDATED                     AuditLogEventType = "ORGANIZATION_DEFAULT_ROLES_UPDATED"
+	AuditLogEventType_ORGANIZATION_IP_ALLOWLIST_UPDATED                      AuditLogEventType = "ORGANIZATION_IP_ALLOWLIST_UPDATED"
 	AuditLogEventType_PROVIDER_CONNECTION_CREATED                            AuditLogEventType = "PROVIDER_CONNECTION_CREATED"
 	AuditLogEventType_PROVIDER_CONNECTION_DELETED                            AuditLogEventType = "PROVIDER_CONNECTION_DELETED"
 	AuditLogEventType_PROVIDER_CONNECTION_UPDATED                            AuditLogEventType = "PROVIDER_CONNECTION_UPDATED"
@@ -441,6 +455,7 @@ const (
 	AuditLogEventType_SSH_CERTIFICATE_SIGNED                                 AuditLogEventType = "SSH_CERTIFICATE_SIGNED"
 	AuditLogEventType_TEAM_CREATED                                           AuditLogEventType = "TEAM_CREATED"
 	AuditLogEventType_TEAM_DELETED                                           AuditLogEventType = "TEAM_DELETED"
+	AuditLogEventType_TEAM_IP_ALLOWLIST_UPDATED                              AuditLogEventType = "TEAM_IP_ALLOWLIST_UPDATED"
 	AuditLogEventType_TEAM_UPDATED                                           AuditLogEventType = "TEAM_UPDATED"
 	AuditLogEventType_TELEMETRY_EXPORT_CREATED                               AuditLogEventType = "TELEMETRY_EXPORT_CREATED"
 	AuditLogEventType_TELEMETRY_EXPORT_DELETED                               AuditLogEventType = "TELEMETRY_EXPORT_DELETED"
@@ -540,6 +555,14 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_IDENTITY_PROVIDER_UPDATED:
 		return true
+	case AuditLogEventType_INVITED_USER_REMOVED:
+		return true
+	case AuditLogEventType_INVITED_USER_REMOVED_FROM_TEAM:
+		return true
+	case AuditLogEventType_INVITED_USER_ROLE_UPDATED:
+		return true
+	case AuditLogEventType_INVITED_USER_TEAM_ROLE_UPDATED:
+		return true
 	case AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED:
 		return true
 	case AuditLogEventType_MODEL_DELETED:
@@ -574,6 +597,8 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_ORGANIZATION_DEFAULT_ROLES_UPDATED:
 		return true
+	case AuditLogEventType_ORGANIZATION_IP_ALLOWLIST_UPDATED:
+		return true
 	case AuditLogEventType_PROVIDER_CONNECTION_CREATED:
 		return true
 	case AuditLogEventType_PROVIDER_CONNECTION_DELETED:
@@ -603,6 +628,8 @@ func (e AuditLogEventType) Valid() bool {
 	case AuditLogEventType_TEAM_CREATED:
 		return true
 	case AuditLogEventType_TEAM_DELETED:
+		return true
+	case AuditLogEventType_TEAM_IP_ALLOWLIST_UPDATED:
 		return true
 	case AuditLogEventType_TEAM_UPDATED:
 		return true
@@ -1014,45 +1041,6 @@ func (e CheckpointSyncStatus) Valid() bool {
 	case CheckpointSyncStatus_COMPLETED:
 		return true
 	case CheckpointSyncStatus_SYNCING:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CreateTelemetryExportConfigRequestExportType.
-const (
-	CreateTelemetryExportConfigRequestExportType_genai_traces CreateTelemetryExportConfigRequestExportType = "genai_traces"
-	CreateTelemetryExportConfigRequestExportType_logs         CreateTelemetryExportConfigRequestExportType = "logs"
-	CreateTelemetryExportConfigRequestExportType_metrics      CreateTelemetryExportConfigRequestExportType = "metrics"
-)
-
-// Valid indicates whether the value is a known member of the CreateTelemetryExportConfigRequestExportType enum.
-func (e CreateTelemetryExportConfigRequestExportType) Valid() bool {
-	switch e {
-	case CreateTelemetryExportConfigRequestExportType_genai_traces:
-		return true
-	case CreateTelemetryExportConfigRequestExportType_logs:
-		return true
-	case CreateTelemetryExportConfigRequestExportType_metrics:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CreateTelemetryExportConfigRequestMetricsTemporality.
-const (
-	CreateTelemetryExportConfigRequestMetricsTemporality_cumulative CreateTelemetryExportConfigRequestMetricsTemporality = "cumulative"
-	CreateTelemetryExportConfigRequestMetricsTemporality_delta      CreateTelemetryExportConfigRequestMetricsTemporality = "delta"
-)
-
-// Valid indicates whether the value is a known member of the CreateTelemetryExportConfigRequestMetricsTemporality enum.
-func (e CreateTelemetryExportConfigRequestMetricsTemporality) Valid() bool {
-	switch e {
-	case CreateTelemetryExportConfigRequestMetricsTemporality_cumulative:
-		return true
-	case CreateTelemetryExportConfigRequestMetricsTemporality_delta:
 		return true
 	default:
 		return false
@@ -1947,24 +1935,6 @@ func (e Name) Valid() bool {
 	}
 }
 
-// Defines values for PatchTelemetryExportConfigRequestMetricsTemporality.
-const (
-	PatchTelemetryExportConfigRequestMetricsTemporality_cumulative PatchTelemetryExportConfigRequestMetricsTemporality = "cumulative"
-	PatchTelemetryExportConfigRequestMetricsTemporality_delta      PatchTelemetryExportConfigRequestMetricsTemporality = "delta"
-)
-
-// Valid indicates whether the value is a known member of the PatchTelemetryExportConfigRequestMetricsTemporality enum.
-func (e PatchTelemetryExportConfigRequestMetricsTemporality) Valid() bool {
-	switch e {
-	case PatchTelemetryExportConfigRequestMetricsTemporality_cumulative:
-		return true
-	case PatchTelemetryExportConfigRequestMetricsTemporality_delta:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for PredefinedIdentityProviderKind.
 const (
 	PredefinedIdentityProviderKind_AWS_EKS                   PredefinedIdentityProviderKind = "AWS_EKS"
@@ -2646,39 +2616,57 @@ func (e TeamRole) Valid() bool {
 	}
 }
 
-// Defines values for TelemetryExportConfigExportType.
+// Defines values for TelemetryExportMetricsTemporality.
 const (
-	TelemetryExportConfigExportType_genai_traces TelemetryExportConfigExportType = "genai_traces"
-	TelemetryExportConfigExportType_logs         TelemetryExportConfigExportType = "logs"
-	TelemetryExportConfigExportType_metrics      TelemetryExportConfigExportType = "metrics"
+	TelemetryExportMetricsTemporality_CUMULATIVE TelemetryExportMetricsTemporality = "CUMULATIVE"
+	TelemetryExportMetricsTemporality_DELTA      TelemetryExportMetricsTemporality = "DELTA"
 )
 
-// Valid indicates whether the value is a known member of the TelemetryExportConfigExportType enum.
-func (e TelemetryExportConfigExportType) Valid() bool {
+// Valid indicates whether the value is a known member of the TelemetryExportMetricsTemporality enum.
+func (e TelemetryExportMetricsTemporality) Valid() bool {
 	switch e {
-	case TelemetryExportConfigExportType_genai_traces:
+	case TelemetryExportMetricsTemporality_CUMULATIVE:
 		return true
-	case TelemetryExportConfigExportType_logs:
-		return true
-	case TelemetryExportConfigExportType_metrics:
+	case TelemetryExportMetricsTemporality_DELTA:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for TelemetryExportConfigMetricsTemporality.
+// Defines values for TelemetryExportProtocol.
 const (
-	TelemetryExportConfigMetricsTemporality_cumulative TelemetryExportConfigMetricsTemporality = "cumulative"
-	TelemetryExportConfigMetricsTemporality_delta      TelemetryExportConfigMetricsTemporality = "delta"
+	TelemetryExportProtocol_OTLP_HTTP TelemetryExportProtocol = "OTLP_HTTP"
 )
 
-// Valid indicates whether the value is a known member of the TelemetryExportConfigMetricsTemporality enum.
-func (e TelemetryExportConfigMetricsTemporality) Valid() bool {
+// Valid indicates whether the value is a known member of the TelemetryExportProtocol enum.
+func (e TelemetryExportProtocol) Valid() bool {
 	switch e {
-	case TelemetryExportConfigMetricsTemporality_cumulative:
+	case TelemetryExportProtocol_OTLP_HTTP:
 		return true
-	case TelemetryExportConfigMetricsTemporality_delta:
+	default:
+		return false
+	}
+}
+
+// Defines values for TelemetryExportType.
+const (
+	TelemetryExportType_GENAI_TRACES TelemetryExportType = "GENAI_TRACES"
+	TelemetryExportType_LOGS         TelemetryExportType = "LOGS"
+	TelemetryExportType_METRICS      TelemetryExportType = "METRICS"
+	TelemetryExportType_TRACES       TelemetryExportType = "TRACES"
+)
+
+// Valid indicates whether the value is a known member of the TelemetryExportType enum.
+func (e TelemetryExportType) Valid() bool {
+	switch e {
+	case TelemetryExportType_GENAI_TRACES:
+		return true
+	case TelemetryExportType_LOGS:
+		return true
+	case TelemetryExportType_METRICS:
+		return true
+	case TelemetryExportType_TRACES:
 		return true
 	default:
 		return false
@@ -2997,27 +2985,6 @@ func (e VolumeTokenScope) Valid() bool {
 	case VolumeTokenScope_PUSH:
 		return true
 	case VolumeTokenScope_TAG:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetV1TelemetryExportConfigParamsExportType.
-const (
-	GetV1TelemetryExportConfigParamsExportType_genai_traces GetV1TelemetryExportConfigParamsExportType = "genai_traces"
-	GetV1TelemetryExportConfigParamsExportType_logs         GetV1TelemetryExportConfigParamsExportType = "logs"
-	GetV1TelemetryExportConfigParamsExportType_metrics      GetV1TelemetryExportConfigParamsExportType = "metrics"
-)
-
-// Valid indicates whether the value is a known member of the GetV1TelemetryExportConfigParamsExportType enum.
-func (e GetV1TelemetryExportConfigParamsExportType) Valid() bool {
-	switch e {
-	case GetV1TelemetryExportConfigParamsExportType_genai_traces:
-		return true
-	case GetV1TelemetryExportConfigParamsExportType_logs:
-		return true
-	case GetV1TelemetryExportConfigParamsExportType_metrics:
 		return true
 	default:
 		return false
@@ -3816,7 +3783,8 @@ type AuditLogEventCustomRoleUpdated struct {
 	RoleId    string                      `json:"role_id"`
 }
 
-// AuditLogEventDefaultRole A role new members start with. Not itself an event payload.
+// AuditLogEventDefaultRole A role summary: a role new members start with, or a role an invitation grants. Not
+// itself an event payload.
 type AuditLogEventDefaultRole struct {
 	// RoleId ID of the role.
 	RoleId string `json:"role_id"`
@@ -4049,6 +4017,86 @@ type AuditLogEventIdentityProviderUpdated struct {
 	Name               string                      `json:"name"`
 }
 
+// AuditLogEventInvitedUserRemoved A pending invitation was revoked.
+type AuditLogEventInvitedUserRemoved struct {
+	EventType        string `json:"event_type"`
+	InvitedUserEmail string `json:"invited_user_email"`
+
+	// OrgRoles Roles the invitation granted in the organization at revocation.
+	OrgRoles []AuditLogEventDefaultRole `json:"org_roles"`
+
+	// RoleName Membership role name in the organization. For a custom-role invitation this is an internal placeholder, and org_roles carries the granted roles.
+	RoleName string `json:"role_name"`
+}
+
+// AuditLogEventInvitedUserRemovedFromTeam A pending invitation was removed from a team.
+type AuditLogEventInvitedUserRemovedFromTeam struct {
+	EventType        string `json:"event_type"`
+	InvitedUserEmail string `json:"invited_user_email"`
+
+	// RoleName Membership role name the invitation held in the team, or null if none was set. For a custom team role this is an internal placeholder, and team_roles carries the granted roles.
+	RoleName *string `json:"role_name"`
+	TeamId   string  `json:"team_id"`
+	TeamName string  `json:"team_name"`
+
+	// TeamRoles Roles the invitation held in the team at removal.
+	TeamRoles []AuditLogEventDefaultRole `json:"team_roles"`
+}
+
+// AuditLogEventInvitedUserRoleUpdated A pending invitation's organization role was changed.
+type AuditLogEventInvitedUserRoleUpdated struct {
+	EventType        string `json:"event_type"`
+	InvitedUserEmail string `json:"invited_user_email"`
+
+	// NewOrgRoles Roles the invitation grants in the organization after the change.
+	NewOrgRoles []AuditLogEventDefaultRole `json:"new_org_roles"`
+
+	// NewRoleName New membership role name. For a custom role this is an internal placeholder, and new_org_roles carries the granted roles.
+	NewRoleName string `json:"new_role_name"`
+
+	// PreviousOrgRoles Roles the invitation granted in the organization before the change.
+	PreviousOrgRoles []AuditLogEventDefaultRole `json:"previous_org_roles"`
+
+	// PreviousRoleName Previous membership role name. For a custom role this is an internal placeholder, and previous_org_roles carries the granted roles.
+	PreviousRoleName string `json:"previous_role_name"`
+}
+
+// AuditLogEventInvitedUserTeamAssignment A team and team role an invitation grants when accepted. Not itself an event
+// payload.
+type AuditLogEventInvitedUserTeamAssignment struct {
+	// TeamId ID of the team.
+	TeamId string `json:"team_id"`
+
+	// TeamName Name of the team.
+	TeamName string `json:"team_name"`
+
+	// TeamRoleName Membership role name in the team, or null if none was set. For a custom team role this is an internal placeholder, and team_roles carries the granted roles.
+	TeamRoleName *string `json:"team_role_name"`
+
+	// TeamRoles Roles the invitation grants in the team. Null on rows recorded before roles were recorded.
+	TeamRoles *[]AuditLogEventDefaultRole `json:"team_roles,omitempty"`
+}
+
+// AuditLogEventInvitedUserTeamRoleUpdated A pending invitation was added to a team, or its team role was changed.
+type AuditLogEventInvitedUserTeamRoleUpdated struct {
+	EventType        string `json:"event_type"`
+	InvitedUserEmail string `json:"invited_user_email"`
+
+	// NewRoleName New membership role name in the team. For a custom team role this is an internal placeholder, and new_team_roles carries the granted roles.
+	NewRoleName string `json:"new_role_name"`
+
+	// NewTeamRoles Roles the invitation grants in the team after the change.
+	NewTeamRoles []AuditLogEventDefaultRole `json:"new_team_roles"`
+
+	// PreviousRoleName Previous membership role name in the team. Null when the invitation was newly added to the team. For a custom team role this is an internal placeholder, and previous_team_roles carries the granted roles.
+	PreviousRoleName *string `json:"previous_role_name"`
+
+	// PreviousTeamRoles Roles the invitation granted in the team before the change. Empty when the invitation was newly added to the team.
+	PreviousTeamRoles []AuditLogEventDefaultRole `json:"previous_team_roles"`
+	TeamId            string                     `json:"team_id"`
+	TeamName          string                     `json:"team_name"`
+}
+
 // AuditLogEventLoopsCheckpointTtlUpdated A Loops checkpoint's TTL was set or removed.
 type AuditLogEventLoopsCheckpointTtlUpdated struct {
 	// CheckpointName Name of the checkpoint.
@@ -4268,6 +4316,15 @@ type AuditLogEventOrganizationDefaultRolesUpdated struct {
 
 	// PreviousTeamRoles Roles new members started with in the default team before the change.
 	PreviousTeamRoles []AuditLogEventDefaultRole `json:"previous_team_roles"`
+}
+
+// AuditLogEventOrganizationIpAllowlistUpdated An administrator changed the organization's inference IP allowlist.
+type AuditLogEventOrganizationIpAllowlistUpdated struct {
+	EventType        string   `json:"event_type"`
+	NewCidrs         []string `json:"new_cidrs"`
+	OrganizationId   string   `json:"organization_id"`
+	OrganizationName string   `json:"organization_name"`
+	PreviousCidrs    []string `json:"previous_cidrs"`
 }
 
 // AuditLogEventPredefinedIdentityProviderConfig Settings of a predefined identity provider, as recorded on an identity provider event. Not
@@ -4493,6 +4550,15 @@ type AuditLogEventTeamDeleted struct {
 	TeamName  string `json:"team_name"`
 }
 
+// AuditLogEventTeamIpAllowlistUpdated An administrator changed a team's inference IP allowlist.
+type AuditLogEventTeamIpAllowlistUpdated struct {
+	EventType     string   `json:"event_type"`
+	NewCidrs      []string `json:"new_cidrs"`
+	PreviousCidrs []string `json:"previous_cidrs"`
+	TeamId        string   `json:"team_id"`
+	TeamName      string   `json:"team_name"`
+}
+
 // AuditLogEventTeamUpdated A team was updated.
 type AuditLogEventTeamUpdated struct {
 	// Changes The fields the update changed, keyed by field name.
@@ -4530,11 +4596,17 @@ type AuditLogEventTelemetryExportDeletedExportType string
 // paused or resumed exporting and null when only the endpoint, protocol, headers, or credential
 // changed; a pause whose actor is the Baseten system was Baseten's own.
 type AuditLogEventTelemetryExportUpdated struct {
-	CredentialRotated              bool                                           `json:"credential_rotated"`
-	Enabled                        *bool                                          `json:"enabled"`
-	EventType                      string                                         `json:"event_type"`
-	ExportType                     *AuditLogEventTelemetryExportUpdatedExportType `json:"export_type"`
-	TelemetryExportConfigurationId string                                         `json:"telemetry_export_configuration_id"`
+	CredentialRotated bool                                           `json:"credential_rotated"`
+	Enabled           *bool                                          `json:"enabled"`
+	EventType         string                                         `json:"event_type"`
+	ExportType        *AuditLogEventTelemetryExportUpdatedExportType `json:"export_type"`
+
+	// NewEndpointOrigin Scheme, host, and optional port after an endpoint change. Null for older events or when the endpoint did not change.
+	NewEndpointOrigin *string `json:"new_endpoint_origin"`
+
+	// PreviousEndpointOrigin Scheme, host, and optional port before an endpoint change. Null for older events or when the endpoint did not change.
+	PreviousEndpointOrigin         *string `json:"previous_endpoint_origin"`
+	TelemetryExportConfigurationId string  `json:"telemetry_export_configuration_id"`
 }
 
 // AuditLogEventTelemetryExportUpdatedExportType defines model for AuditLogEventTelemetryExportUpdated.ExportType.
@@ -4696,7 +4768,15 @@ type AuditLogEventTypeGroup string
 type AuditLogEventUserInvited struct {
 	EventType        string `json:"event_type"`
 	InvitedUserEmail string `json:"invited_user_email"`
-	RoleName         string `json:"role_name"`
+
+	// OrgRoles Roles the invitation grants in the organization. Null on rows recorded before roles were recorded, or when the inviting path did not record them.
+	OrgRoles *[]AuditLogEventDefaultRole `json:"org_roles,omitempty"`
+
+	// RoleName Membership role name in the organization. For a custom-role invitation this is an internal placeholder, and org_roles carries the granted roles.
+	RoleName string `json:"role_name"`
+
+	// Teams Teams and team roles the invite grants when accepted. Null when the inviting path did not record teams.
+	Teams *[]AuditLogEventInvitedUserTeamAssignment `json:"teams,omitempty"`
 }
 
 // AuditLogEventUserJoinedOrganization A user joined the organization.
@@ -5211,7 +5291,7 @@ type Chain struct {
 	// CreatedAt Time the chain was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
-	// DeploymentsCount Number of deployments of the chain
+	// DeploymentsCount Number of chain deployments the caller can read
 	DeploymentsCount int `json:"deployments_count"`
 
 	// Id Unique identifier of the chain
@@ -5265,7 +5345,7 @@ type ChainDeployments struct {
 
 // ChainEnvironment Environment for oracles.
 type ChainEnvironment struct {
-	// CandidateDeployment Candidate chain deployment being promoted to the environment, if a promotion is in progress
+	// CandidateDeployment Candidate chain deployment being promoted to the environment, if a promotion is in progress. Null if the caller can't read the environment's deployments
 	CandidateDeployment *ChainDeployment `json:"candidate_deployment,omitempty"`
 
 	// ChainId Unique identifier of the chain
@@ -5277,10 +5357,10 @@ type ChainEnvironment struct {
 	// CreatedAt Time the environment was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
-	// CurrentDeployment Current chain deployment of the environment
+	// CurrentDeployment Current chain deployment of the environment, or null if it has none or the caller can't read the environment's deployments
 	CurrentDeployment *ChainDeployment `json:"current_deployment"`
 
-	// InProgressPromotion Details of the in-progress promotion, if any
+	// InProgressPromotion Details of the in-progress promotion, if any. Null if the caller can't read the environment's deployments
 	InProgressPromotion *InProgressPromotion `json:"in_progress_promotion,omitempty"`
 
 	// Name Name of the environment
@@ -5764,6 +5844,9 @@ type CreateLLMModelRequest struct {
 	// Runtime Runtime configuration for the deployment
 	Runtime *LLMRuntime `json:"runtime,omitempty"`
 
+	// RuntimeSecrets Names of the secrets the deployment's pods may read, as in a Truss config. When set, the pods get only these and hf_access_token. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here. Can't be set with secrets.
+	RuntimeSecrets *[]string `json:"runtime_secrets,omitempty"`
+
 	// Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
 	Secrets *CreateLLMModelRequest_Secrets `json:"secrets,omitempty"`
 
@@ -5825,6 +5908,9 @@ type CreateLLMModelVersionRequest struct {
 
 	// Runtime Runtime configuration for the deployment
 	Runtime *LLMRuntime `json:"runtime,omitempty"`
+
+	// RuntimeSecrets Names of the secrets the deployment's pods may read, as in a Truss config. When set, the pods get only these and hf_access_token. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here. Can't be set with secrets.
+	RuntimeSecrets *[]string `json:"runtime_secrets,omitempty"`
 
 	// Secrets Names of the secrets the deployment declares, as in a Truss config. Values are ignored. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here.
 	Secrets *CreateLLMModelVersionRequest_Secrets `json:"secrets,omitempty"`
@@ -6203,16 +6289,16 @@ type CreateTeamUserRequest struct {
 	UserId string `json:"user_id"`
 }
 
-// CreateTelemetryExportConfigRequest defines model for CreateTelemetryExportConfigRequest.
+// CreateTelemetryExportConfigRequest Settings for a new telemetry export.
 type CreateTelemetryExportConfigRequest struct {
-	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration.
 	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
 
 	// AuthHeaderName Authentication header name
 	AuthHeaderName string `json:"auth_header_name"`
 
 	// AuthHeaderValue Authentication header value
-	AuthHeaderValue string `json:"auth_header_value"`
+	AuthHeaderValue *string `json:"auth_header_value,omitempty"`
 
 	// Enabled Whether exporting is enabled
 	Enabled bool `json:"enabled"`
@@ -6223,21 +6309,20 @@ type CreateTelemetryExportConfigRequest struct {
 	// EnrollExistingDeployments For a metrics export: also enroll the organization's existing deployments. A one-time action that is not stored. New deployments are enrolled automatically.
 	EnrollExistingDeployments *bool `json:"enroll_existing_deployments,omitempty"`
 
-	// ExportType Kind of telemetry to export. An organization has at most one configuration per kind.
-	ExportType *CreateTelemetryExportConfigRequestExportType `json:"export_type,omitempty"`
+	// ExportType Kind of telemetry to export (Logs, Metrics, Traces, or GenAI Traces).
+	ExportType TelemetryExportType `json:"export_type"`
 
-	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
-	MetricsTemporality *CreateTelemetryExportConfigRequestMetricsTemporality `json:"metrics_temporality,omitempty"`
+	// MetricsTemporality Applies only to METRICS exports. Defaults to CUMULATIVE if omitted or null. Datadog requires DELTA.
+	MetricsTemporality *TelemetryExportMetricsTemporality `json:"metrics_temporality,omitempty"`
 
-	// Protocol OTLP protocol (otlp_http supported)
-	Protocol *string `json:"protocol,omitempty"`
+	// Protocol Protocol used to send telemetry to the export endpoint.
+	//
+	// Only OTLP_HTTP is currently supported.
+	Protocol *TelemetryExportProtocol `json:"protocol,omitempty"`
+
+	// SamplePercentage Percentage of requests traced, from 1 to 100. Applies only to TRACES exports. Defaults to 100.
+	SamplePercentage *int `json:"sample_percentage,omitempty"`
 }
-
-// CreateTelemetryExportConfigRequestExportType Kind of telemetry to export. An organization has at most one configuration per kind.
-type CreateTelemetryExportConfigRequestExportType string
-
-// CreateTelemetryExportConfigRequestMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
-type CreateTelemetryExportConfigRequestMetricsTemporality string
 
 // CreateTokenRequest defines model for CreateTokenRequest.
 type CreateTokenRequest struct {
@@ -6328,11 +6413,20 @@ type CreateTrainingJobCompute struct {
 	// CpuCount Number of cpus for the training job.
 	CpuCount *int `json:"cpu_count,omitempty"`
 
+	// Fabric Network fabric requirements for the training job. RDMA is available only to organizations with it enabled, on supported Alibaba clusters.
+	Fabric *CreateTrainingJobFabric `json:"fabric,omitempty"`
+
 	// Memory Memory for the training job.
 	Memory *string `json:"memory,omitempty"`
 
 	// NodeCount Number of nodes for the training job.
 	NodeCount *int `json:"node_count,omitempty"`
+}
+
+// CreateTrainingJobFabric Network fabric requirements for a training job.
+type CreateTrainingJobFabric struct {
+	// UseRdma Whether the job needs an RDMA network fabric. Requires a GPU.
+	UseRdma *bool `json:"use_rdma,omitempty"`
 }
 
 // CreateTrainingJobImage Configuration to create a training job image.
@@ -6379,6 +6473,7 @@ type CreateTrainingJobRuntime struct {
 	// LoadCheckpointConfig Configuration for loading checkpoints
 	LoadCheckpointConfig *LoadCheckpointConfig        `json:"load_checkpoint_config,omitempty"`
 	Oidc                 *CreateTrainingJobOIDCConfig `json:"oidc,omitempty"`
+	RuntimeSecrets       *[]string                    `json:"runtime_secrets,omitempty"`
 
 	// StartCommands Commands to execute when starting the runtime.
 	StartCommands *[]string `json:"start_commands,omitempty"`
@@ -7486,16 +7581,16 @@ type Environment struct {
 	// AutoscalingSettings Autoscaling settings for a deployment.
 	AutoscalingSettings AutoscalingSettings `json:"autoscaling_settings"`
 
-	// CandidateDeployment Candidate deployment being promoted to the environment, if a promotion is in progress
+	// CandidateDeployment Candidate deployment being promoted to the environment, if a promotion is in progress. Null if the caller can't read the environment's deployments
 	CandidateDeployment *Deployment `json:"candidate_deployment,omitempty"`
 
 	// CreatedAt Time the environment was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
-	// CurrentDeployment Current deployment of the environment
+	// CurrentDeployment Current deployment of the environment, or null if it has none or the caller can't read the environment's deployments
 	CurrentDeployment *Deployment `json:"current_deployment"`
 
-	// InProgressPromotion Details of the in-progress promotion, if any
+	// InProgressPromotion Details of the in-progress promotion, if any. Null if the caller can't read the environment's deployments
 	InProgressPromotion *InProgressPromotion `json:"in_progress_promotion,omitempty"`
 
 	// InstanceType An instance type.
@@ -9970,22 +10065,22 @@ type Model struct {
 	// CreatedAt Time the model was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
-	// DeploymentsCount Number of deployments of the model
+	// DeploymentsCount Number of deployments of the model that the caller can read
 	DeploymentsCount int `json:"deployments_count"`
 
-	// DevelopmentDeploymentId Unique identifier of the development deployment of the model
+	// DevelopmentDeploymentId Unique identifier of the development deployment of the model, or null if it has none or the caller can't read it
 	DevelopmentDeploymentId *string `json:"development_deployment_id"`
 
 	// Id Unique identifier of the model
 	Id string `json:"id"`
 
-	// InstanceTypeName Name of the instance type for the production deployment of the model
+	// InstanceTypeName Instance type of a readable deployment, or an empty string when deployment access is withheld
 	InstanceTypeName string `json:"instance_type_name"`
 
 	// Name Name of the model
 	Name string `json:"name"`
 
-	// ProductionDeploymentId Unique identifier of the production deployment of the model
+	// ProductionDeploymentId Unique identifier of the production deployment of the model, or null if it has none or the caller can't read it
 	ProductionDeploymentId *string `json:"production_deployment_id"`
 
 	// TeamName Name of the team associated with the model.
@@ -10557,33 +10652,6 @@ type PatchTeamTrainingGpuCapacityResponse struct {
 	// TeamGpuCapacity Per-team GPU capacity and current usage for one GPU type.
 	TeamGpuCapacity TeamTrainingGpuCapacityItem `json:"team_gpu_capacity"`
 }
-
-// PatchTelemetryExportConfigRequest defines model for PatchTelemetryExportConfigRequest.
-type PatchTelemetryExportConfigRequest struct {
-	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
-	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
-
-	// AuthHeaderName Authentication header name
-	AuthHeaderName *string `json:"auth_header_name,omitempty"`
-
-	// AuthHeaderValue Authentication header value
-	AuthHeaderValue *string `json:"auth_header_value,omitempty"`
-
-	// Enabled Whether exporting is enabled
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Endpoint OTLP endpoint
-	Endpoint *string `json:"endpoint,omitempty"`
-
-	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
-	MetricsTemporality *PatchTelemetryExportConfigRequestMetricsTemporality `json:"metrics_temporality,omitempty"`
-
-	// Protocol OTLP protocol (otlp_http supported)
-	Protocol *string `json:"protocol,omitempty"`
-}
-
-// PatchTelemetryExportConfigRequestMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
-type PatchTelemetryExportConfigRequestMetricsTemporality string
 
 // PatchVolumeRequest defines model for PatchVolumeRequest.
 type PatchVolumeRequest struct {
@@ -12198,10 +12266,10 @@ type Teams struct {
 	Teams []Team `json:"teams"`
 }
 
-// TelemetryExportConfig defines model for TelemetryExportConfig.
+// TelemetryExportConfig An organization’s telemetry export destination.
 type TelemetryExportConfig struct {
-	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request
-	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration. Without edit permission, you receive null. With edit permission, you receive an empty object if no headers are configured.
+	AdditionalHeaders *map[string]string `json:"additional_headers"`
 
 	// AuthHeaderName Authentication header name
 	AuthHeaderName string `json:"auth_header_name"`
@@ -12215,24 +12283,48 @@ type TelemetryExportConfig struct {
 	// Endpoint OTLP endpoint
 	Endpoint string `json:"endpoint"`
 
-	// ExportType Kind of telemetry the configuration exports
-	ExportType TelemetryExportConfigExportType `json:"export_type"`
+	// ExportType Kind of telemetry to export (Logs, Metrics, Traces, or GenAI Traces).
+	ExportType TelemetryExportType `json:"export_type"`
 
 	// Id Unique identifier of the export configuration
 	Id string `json:"id"`
 
 	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types.
-	MetricsTemporality *TelemetryExportConfigMetricsTemporality `json:"metrics_temporality,omitempty"`
+	MetricsTemporality *TelemetryExportMetricsTemporality `json:"metrics_temporality"`
 
-	// Protocol OTLP protocol (otlp_http supported)
-	Protocol string `json:"protocol"`
+	// Protocol Protocol used to send telemetry to the export endpoint.
+	//
+	// Only OTLP_HTTP is currently supported.
+	Protocol TelemetryExportProtocol `json:"protocol"`
+
+	// SamplePercentage Percentage of requests traced for TRACES exports, from 1 to 100. Null for other export types.
+	SamplePercentage *int `json:"sample_percentage"`
 }
 
-// TelemetryExportConfigExportType Kind of telemetry the configuration exports
-type TelemetryExportConfigExportType string
+// TelemetryExportConfigTombstone A deleted telemetry export configuration.
+type TelemetryExportConfigTombstone struct {
+	// Id Unique identifier of the deleted export configuration
+	Id string `json:"id"`
+}
 
-// TelemetryExportConfigMetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types.
-type TelemetryExportConfigMetricsTemporality string
+// TelemetryExportConfigs Telemetry export configurations available to the organization.
+type TelemetryExportConfigs struct {
+	// Configs Telemetry export configurations
+	Configs []TelemetryExportConfig `json:"configs"`
+}
+
+// TelemetryExportMetricsTemporality Whether counters and histograms report running totals or changes since the previous data point.
+//
+// Applies only to METRICS exports.
+type TelemetryExportMetricsTemporality string
+
+// TelemetryExportProtocol Protocol used to send telemetry to the export endpoint.
+//
+// Only OTLP_HTTP is currently supported.
+type TelemetryExportProtocol string
+
+// TelemetryExportType Kind of telemetry to export (Logs, Metrics, Traces, or GenAI Traces).
+type TelemetryExportType string
 
 // TerminateReplicaResponse The response to a request to terminate a replica in a deployment.
 type TerminateReplicaResponse struct {
@@ -12249,19 +12341,27 @@ type Token struct {
 	Token string `json:"token"`
 }
 
-// TokenExchangeRequest An RFC 8693 token exchange request naming the trust rule to check as its audience.
+// TokenExchangeRequest A token exchange request (RFC 8693). The trust rule goes in `audience`. Clients that can't
+// send `audience`, such as the OpenAI Python SDK, send `identity_provider_id` and
+// `service_account_id` instead.
 type TokenExchangeRequest struct {
 	// AccessTokenLifetimeSeconds Lifetime of the access token, in seconds. At most the rule's maximum.
 	AccessTokenLifetimeSeconds *int `json:"access_token_lifetime_seconds,omitempty"`
 
-	// Audience ID of the trust rule to check the JWT against
-	Audience string `json:"audience"`
+	// Audience ID of the trust rule to check the JWT against. Leave it out when you send `identity_provider_id`.
+	Audience *string `json:"audience,omitempty"`
 
 	// GrantType Always `urn:ietf:params:oauth:grant-type:token-exchange`
 	GrantType string `json:"grant_type"`
 
+	// IdentityProviderId Only for clients that can't send `audience`, such as the OpenAI Python SDK. Despite its name, this is not a Baseten identity provider ID: it holds `trust-rule-` followed by the trust rule's ID. Send it with `service_account_id` and without `audience`.
+	IdentityProviderId *string `json:"identity_provider_id,omitempty"`
+
 	// RequestedTokenType Optional; only `urn:ietf:params:oauth:token-type:access_token` is issued
 	RequestedTokenType *string `json:"requested_token_type,omitempty"`
+
+	// ServiceAccountId ID of the trust rule's service account. Required with `identity_provider_id`, and accepted only with it. The exchange fails if this isn't the rule's service account.
+	ServiceAccountId *string `json:"service_account_id,omitempty"`
 
 	// SubjectToken The identity provider's JWT
 	SubjectToken string `json:"subject_token"`
@@ -12339,7 +12439,7 @@ type TrafficRoutingRule struct {
 	// session is shadowed.
 	SamplingMode TrafficRoutingRuleShadowSamplingMode `json:"sampling_mode"`
 
-	// Targets Where the rule sends traffic. Empty if the target has been deleted.
+	// Targets Where the rule sends traffic. Empty if the target was deleted or the caller cannot read the target deployment.
 	Targets []TrafficRoutingTarget `json:"targets"`
 
 	// Type Rule type. A shadow rule sends a copy of the environment's traffic to its target.
@@ -13322,6 +13422,33 @@ type UpdateTeamUserRequest struct {
 	//
 	// Temporary; may be removed once fine-grained access control is available.
 	TeamRole TeamRole `json:"team_role"`
+}
+
+// UpdateTelemetryExportConfigRequest Changes to an existing telemetry export. Omit fields to leave them unchanged. Do not send null.
+type UpdateTelemetryExportConfigRequest struct {
+	// AdditionalHeaders Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration. This replaces all additional headers. Send an empty object to clear them.
+	AdditionalHeaders *map[string]string `json:"additional_headers,omitempty"`
+
+	// AuthHeaderName Authentication header name
+	AuthHeaderName *string `json:"auth_header_name,omitempty"`
+
+	// AuthHeaderValue Authentication header value
+	AuthHeaderValue *string `json:"auth_header_value,omitempty"`
+
+	// Enabled Whether exporting is enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Endpoint OTLP endpoint
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// MetricsTemporality Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)
+	MetricsTemporality *TelemetryExportMetricsTemporality `json:"metrics_temporality,omitempty"`
+
+	// Protocol OTLP protocol
+	Protocol *TelemetryExportProtocol `json:"protocol,omitempty"`
+
+	// SamplePercentage Percentage of requests traced, from 1 to 100. Applies only to TRACES exports.
+	SamplePercentage *int `json:"sample_percentage,omitempty"`
 }
 
 // UpdateTrafficRoutingSettings Partial update of an environment's traffic routing rules.
@@ -15324,15 +15451,6 @@ type GetV1TeamsTeamIdUsersParams struct {
 	DirectOnly *bool `form:"direct_only,omitempty" json:"direct_only,omitempty"`
 }
 
-// GetV1TelemetryExportConfigParams defines parameters for GetV1TelemetryExportConfig.
-type GetV1TelemetryExportConfigParams struct {
-	// ExportType Kind of telemetry export configuration to get
-	ExportType *GetV1TelemetryExportConfigParamsExportType `form:"export_type,omitempty" json:"export_type,omitempty"`
-}
-
-// GetV1TelemetryExportConfigParamsExportType defines parameters for GetV1TelemetryExportConfig.
-type GetV1TelemetryExportConfigParamsExportType string
-
 // GetV1TrainingProjectsParams defines parameters for GetV1TrainingProjects.
 type GetV1TrainingProjectsParams struct {
 	// Name Return only the project with this exact name.
@@ -15744,11 +15862,11 @@ type PostV1TeamsTeamIdUsersJSONRequestBody = CreateTeamUserRequest
 // PatchV1TeamsTeamIdUsersUserIdJSONRequestBody defines body for PatchV1TeamsTeamIdUsersUserId for application/json ContentType.
 type PatchV1TeamsTeamIdUsersUserIdJSONRequestBody = UpdateTeamUserRequest
 
-// PostV1TelemetryExportConfigJSONRequestBody defines body for PostV1TelemetryExportConfig for application/json ContentType.
-type PostV1TelemetryExportConfigJSONRequestBody = CreateTelemetryExportConfigRequest
+// PostV1TelemetryExportConfigsJSONRequestBody defines body for PostV1TelemetryExportConfigs for application/json ContentType.
+type PostV1TelemetryExportConfigsJSONRequestBody = CreateTelemetryExportConfigRequest
 
-// PatchV1TelemetryExportConfigIdJSONRequestBody defines body for PatchV1TelemetryExportConfigId for application/json ContentType.
-type PatchV1TelemetryExportConfigIdJSONRequestBody = PatchTelemetryExportConfigRequest
+// PatchV1TelemetryExportConfigsIdJSONRequestBody defines body for PatchV1TelemetryExportConfigsId for application/json ContentType.
+type PatchV1TelemetryExportConfigsIdJSONRequestBody = UpdateTelemetryExportConfigRequest
 
 // PostV1TokenJSONRequestBody defines body for PostV1Token for application/json ContentType.
 type PostV1TokenJSONRequestBody = CreateTokenRequest
@@ -16378,6 +16496,36 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationApiKeySettingsUpd
 	return err
 }
 
+// AsAuditLogEventOrganizationIpAllowlistUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventOrganizationIpAllowlistUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventOrganizationIpAllowlistUpdated() (AuditLogEventOrganizationIpAllowlistUpdated, error) {
+	var body AuditLogEventOrganizationIpAllowlistUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventOrganizationIpAllowlistUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventOrganizationIpAllowlistUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventOrganizationIpAllowlistUpdated(v AuditLogEventOrganizationIpAllowlistUpdated) error {
+	v.EventType = "ORGANIZATION_IP_ALLOWLIST_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTeamIpAllowlistUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTeamIpAllowlistUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventTeamIpAllowlistUpdated() (AuditLogEventTeamIpAllowlistUpdated, error) {
+	var body AuditLogEventTeamIpAllowlistUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTeamIpAllowlistUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTeamIpAllowlistUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTeamIpAllowlistUpdated(v AuditLogEventTeamIpAllowlistUpdated) error {
+	v.EventType = "TEAM_IP_ALLOWLIST_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventGatewayEndpointCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventGatewayEndpointCreated
 func (t AuditLogEntry_EventData) AsAuditLogEventGatewayEndpointCreated() (AuditLogEventGatewayEndpointCreated, error) {
 	var body AuditLogEventGatewayEndpointCreated
@@ -16688,6 +16836,66 @@ func (t AuditLogEntry_EventData) AsAuditLogEventUserRemoved() (AuditLogEventUser
 // FromAuditLogEventUserRemoved overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventUserRemoved
 func (t *AuditLogEntry_EventData) FromAuditLogEventUserRemoved(v AuditLogEventUserRemoved) error {
 	v.EventType = "USER_REMOVED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventInvitedUserRoleUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventInvitedUserRoleUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventInvitedUserRoleUpdated() (AuditLogEventInvitedUserRoleUpdated, error) {
+	var body AuditLogEventInvitedUserRoleUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventInvitedUserRoleUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventInvitedUserRoleUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventInvitedUserRoleUpdated(v AuditLogEventInvitedUserRoleUpdated) error {
+	v.EventType = "INVITED_USER_ROLE_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventInvitedUserTeamRoleUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventInvitedUserTeamRoleUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventInvitedUserTeamRoleUpdated() (AuditLogEventInvitedUserTeamRoleUpdated, error) {
+	var body AuditLogEventInvitedUserTeamRoleUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventInvitedUserTeamRoleUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventInvitedUserTeamRoleUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventInvitedUserTeamRoleUpdated(v AuditLogEventInvitedUserTeamRoleUpdated) error {
+	v.EventType = "INVITED_USER_TEAM_ROLE_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventInvitedUserRemovedFromTeam returns the union data inside the AuditLogEntry_EventData as a AuditLogEventInvitedUserRemovedFromTeam
+func (t AuditLogEntry_EventData) AsAuditLogEventInvitedUserRemovedFromTeam() (AuditLogEventInvitedUserRemovedFromTeam, error) {
+	var body AuditLogEventInvitedUserRemovedFromTeam
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventInvitedUserRemovedFromTeam overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventInvitedUserRemovedFromTeam
+func (t *AuditLogEntry_EventData) FromAuditLogEventInvitedUserRemovedFromTeam(v AuditLogEventInvitedUserRemovedFromTeam) error {
+	v.EventType = "INVITED_USER_REMOVED_FROM_TEAM"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventInvitedUserRemoved returns the union data inside the AuditLogEntry_EventData as a AuditLogEventInvitedUserRemoved
+func (t AuditLogEntry_EventData) AsAuditLogEventInvitedUserRemoved() (AuditLogEventInvitedUserRemoved, error) {
+	var body AuditLogEventInvitedUserRemoved
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventInvitedUserRemoved overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventInvitedUserRemoved
+func (t *AuditLogEntry_EventData) FromAuditLogEventInvitedUserRemoved(v AuditLogEventInvitedUserRemoved) error {
+	v.EventType = "INVITED_USER_REMOVED"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17461,6 +17669,14 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventIdentityProviderDeleted()
 	case "IDENTITY_PROVIDER_UPDATED":
 		return t.AsAuditLogEventIdentityProviderUpdated()
+	case "INVITED_USER_REMOVED":
+		return t.AsAuditLogEventInvitedUserRemoved()
+	case "INVITED_USER_REMOVED_FROM_TEAM":
+		return t.AsAuditLogEventInvitedUserRemovedFromTeam()
+	case "INVITED_USER_ROLE_UPDATED":
+		return t.AsAuditLogEventInvitedUserRoleUpdated()
+	case "INVITED_USER_TEAM_ROLE_UPDATED":
+		return t.AsAuditLogEventInvitedUserTeamRoleUpdated()
 	case "LOOPS_CHECKPOINT_TTL_UPDATED":
 		return t.AsAuditLogEventLoopsCheckpointTtlUpdated()
 	case "MODEL_DELETED":
@@ -17495,6 +17711,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventOrganizationCheckpointTtlPolicyUpdated()
 	case "ORGANIZATION_DEFAULT_ROLES_UPDATED":
 		return t.AsAuditLogEventOrganizationDefaultRolesUpdated()
+	case "ORGANIZATION_IP_ALLOWLIST_UPDATED":
+		return t.AsAuditLogEventOrganizationIpAllowlistUpdated()
 	case "PROVIDER_CONNECTION_CREATED":
 		return t.AsAuditLogEventProviderConnectionCreated()
 	case "PROVIDER_CONNECTION_DELETED":
@@ -17525,6 +17743,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventTeamCreated()
 	case "TEAM_DELETED":
 		return t.AsAuditLogEventTeamDeleted()
+	case "TEAM_IP_ALLOWLIST_UPDATED":
+		return t.AsAuditLogEventTeamIpAllowlistUpdated()
 	case "TEAM_UPDATED":
 		return t.AsAuditLogEventTeamUpdated()
 	case "TELEMETRY_EXPORT_CREATED":

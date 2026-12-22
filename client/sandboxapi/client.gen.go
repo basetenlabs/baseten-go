@@ -400,6 +400,24 @@ func (c *Client) GetProcessLogs(ctx context.Context, identifier string) (*Proces
 	})
 }
 
+// GetProcessLogsRawRaw: Read a range of process output
+//
+// Requests application/octet-stream and returns the response unread. The caller must close
+// the response body.
+//
+// Returns [*ResponseErrorResponse] on HTTP 400, 404, 416.
+func (c *Client) GetProcessLogsRawRaw(ctx context.Context, identifier string, params GetProcessIdentifierLogsRawParams) (*http.Response, error) {
+	return c.do(ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/process/%s/logs/raw",
+		pathArgs:     []any{identifier},
+		queryParams:  params,
+		accept:       "application/octet-stream",
+		successCodes: []int{200},
+		errorCodes:   map[int]errorType{400: errorTypeErrorResponse, 404: errorTypeErrorResponse, 416: errorTypeErrorResponse},
+	})
+}
+
 // GetProcessLogsStreamRawApplicationXNdjson: Stream process logs in real time
 //
 // Requests application/x-ndjson and returns the response unread. The caller must close
