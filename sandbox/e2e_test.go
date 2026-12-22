@@ -12,6 +12,7 @@ import (
 	"log"
 	"maps"
 	"net/http"
+	"net/url"
 	"os"
 	"runtime/debug"
 	"slices"
@@ -1685,6 +1686,107 @@ func TestE2EProcessExitWebhook(t *testing.T) {
 		Body: body, Signature: signature, Secret: strings.Repeat("x", 64),
 	})
 	require.ErrorAs[*sandbox.WebhookError](t, err)
+}
+
+// headerRecorder writes the X-E2E-Injected header of the last GET to the
+// directory it is formatted with, renamed into place so a reader never sees a
+// partial write. Formatted with the directory and port.
+const headerRecorder = `import http.server, os
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        with open("%[1]s/header.tmp", "w") as f:
+            f.write(self.headers.get("X-E2E-Injected", ""))
+        os.rename("%[1]s/header.tmp", "%[1]s/header")
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+http.server.ThreadingHTTPServer(("0.0.0.0", %[2]d), Handler).serve_forever()
+`
+
+// proxyFetch GETs the URL it is given through the sandbox's proxy, retrying
+// while a new preview starts serving, and prints the final status.
+const proxyFetch = `import sys, time, urllib.error, urllib.request
+for attempt in range(20):
+    try:
+        print(urllib.request.urlopen(sys.argv[1], timeout=10).status)
+        break
+    except (urllib.error.URLError, OSError) as error:
+        print(error, file=sys.stderr)
+        time.sleep(1)
+`
+
+// A sandbox whose firewall sends all egress through the proxy calls a server
+// in another sandbox, through a public preview, and the proxy injects a
+// secret header the calling sandbox never holds.
+func TestE2ENetworkProxyInjectsSecretHeader(t *testing.T) {
+	client := e2eClient(t)
+	receiver := sharedSandboxHandle(t)
+	ctx := t.Context()
+	const port = 8126
+	dir := "/tmp/e2e-proxy/" + uniqueName()
+	secretBytes := make([]byte, 16)
+	rand.Read(secretBytes)
+	secret := hex.EncodeToString(secretBytes)
+
+	require.NoError(t, receiver.FS().Mkdir(ctx, sandbox.FileSystemMkdirOptions{Path: dir}))
+	require.NoError(t, receiver.FS().Write(ctx, sandbox.FileSystemWriteOptions{
+		Path: dir + "/server.py", Content: fmt.Sprintf(headerRecorder, dir, port),
+	}))
+	startProcess(t, receiver, sandbox.ProcessExecOptions{Command: "python3 server.py", WorkingDir: dir, WaitForPorts: []int{port}})
+	previewName := uniqueName()
+	t.Cleanup(func() {
+		_, _ = receiver.Previews().Delete(context.Background(), sandbox.PreviewDeleteOptions{Name: previewName})
+	})
+	preview, err := receiver.Previews().Create(ctx, sandbox.PreviewCreateOptions{Port: port, Name: previewName, Public: true})
+	require.NoError(t, err)
+	previewURL, err := url.Parse(preview.URL)
+	require.NoError(t, err)
+	host := previewURL.Hostname()
+
+	network := &sandbox.Network{
+		Firewall: &sandbox.Firewall{Rulesets: []sandbox.FirewallRuleset{sandbox.FirewallRulesetProxy}},
+		Proxy: &sandbox.Proxy{
+			AllowedDomains: []string{host},
+			Routing: []sandbox.ProxyRoutingRule{{
+				Destinations: []string{host},
+				Headers:      map[string]string{"X-E2E-Injected": "{{SECRET:e2e}}"},
+				Secrets:      map[string]string{"e2e": secret},
+			}},
+		},
+	}
+	senderName := uniqueName()
+	t.Logf("proxied sender sandbox %s", senderName)
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		return deleteSandboxAndWait(ctx, client, senderName)
+	})
+	t.Cleanup(func() {
+		// Logged rather than failing, so cleanup never hides the test's own
+		// failure.
+		if _, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: senderName}); err != nil && !isNotFound(err) {
+			t.Logf("cleanup of sandbox %s failed: %v", senderName, err)
+		}
+	})
+	created, err := client.Create(ctx, sandbox.CreateOptions{
+		Name: senderName, Region: e2eRegion, Labels: e2eLabels, Network: network,
+	})
+	require.NoError(t, err)
+	info, err := waitDeployed(ctx, client, senderName)
+	require.NoError(t, err)
+	require.NotNil(t, info.Network)
+	require.Len(t, info.Network.Proxy.Routing, 1)
+	require.Nil(t, info.Network.Proxy.Routing[0].Secrets)
+	require.True(t, maps.Equal(network.Proxy.Routing[0].Headers, info.Network.Proxy.Routing[0].Headers),
+		"headers read back as %v", info.Network.Proxy.Routing[0].Headers)
+
+	fetched, err := created.Sandbox.Process().Exec(ctx, sandbox.ProcessExecOptions{
+		Command:           "python3 -c '" + proxyFetch + "' " + preview.URL,
+		WaitForCompletion: true,
+	})
+	require.NoError(t, err)
+	require.True(t, strings.TrimSpace(fetched.Stdout) == "200", "fetch printed %q, stderr: %s", fetched.Stdout, fetched.Stderr)
+	header, err := receiver.FS().Read(ctx, sandbox.FileSystemReadOptions{Path: dir + "/header"})
+	require.NoError(t, err)
+	require.Equal(t, secret, header)
 }
 
 // fetchPreview GETs a preview URL until accept takes the status and body, and
