@@ -53973,6 +53973,276 @@
                     }
                 }
             },
+            "SandboxNetworkV1": {
+                "type": "object",
+                "description": "Network configuration for a sandbox including firewall rulesets, domain filtering, and proxy settings. Creating a sandbox with a non-empty network requires the sandbox network feature for the team; without it, creation returns 403 with details.error_code FEATURE_NOT_ENABLED.",
+                "properties": {
+                    "firewall": {
+                        "description": "Restricts the sandbox's outbound traffic to the platform proxy. Enforced on the host, so processes that ignore the proxy settings cannot bypass it.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SandboxFirewallConfigV1"
+                            }
+                        ]
+                    },
+                    "proxy": {
+                        "description": "Proxy configuration for routing sandbox HTTP traffic through the platform proxy with MITM inspection and per-destination header/body injection",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SandboxProxyConfigV1"
+                            }
+                        ],
+                        "example": {
+                            "allowed_domains": [
+                                "api.openai.com",
+                                "pypi.org",
+                                "files.pythonhosted.org",
+                                "registry.npmjs.org"
+                            ],
+                            "bypass": [
+                                "registry.npmjs.org"
+                            ],
+                            "routing": [
+                                {
+                                    "destinations": [
+                                        "api.openai.com"
+                                    ],
+                                    "headers": {
+                                        "Authorization": "Bearer {{SECRET:openai-key}}"
+                                    },
+                                    "body": {
+                                        "user": "baseten-api-review-0916"
+                                    },
+                                    "secrets": {
+                                        "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "subnet": {
+                        "type": "string",
+                        "description": "Subnet name for the sandbox. Always default; creation refuses any value.",
+                        "example": "default"
+                    }
+                },
+                "example": {
+                    "firewall": {
+                        "rulesets": [
+                            "proxy"
+                        ]
+                    },
+                    "proxy": {
+                        "allowed_domains": [
+                            "api.openai.com",
+                            "pypi.org",
+                            "files.pythonhosted.org",
+                            "registry.npmjs.org"
+                        ],
+                        "bypass": [
+                            "registry.npmjs.org"
+                        ],
+                        "routing": [
+                            {
+                                "destinations": [
+                                    "api.openai.com"
+                                ],
+                                "headers": {
+                                    "Authorization": "Bearer {{SECRET:openai-key}}"
+                                },
+                                "body": {
+                                    "user": "baseten-api-review-0916"
+                                },
+                                "secrets": {
+                                    "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "SandboxFirewallConfigV1": {
+                "type": "object",
+                "description": "Firewall rulesets applied to the sandbox's outbound traffic",
+                "properties": {
+                    "rulesets": {
+                        "type": "array",
+                        "description": "Rulesets to apply. default applies no restriction; proxy allows outbound traffic only to the platform proxy (plus DNS and the platform's own traffic) and requires proxy settings.",
+                        "minItems": 1,
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "default",
+                                "proxy"
+                            ],
+                            "example": "proxy"
+                        },
+                        "example": [
+                            "proxy"
+                        ]
+                    }
+                },
+                "example": {
+                    "rulesets": [
+                        "proxy"
+                    ]
+                }
+            },
+            "SandboxProxyConfigV1": {
+                "type": "object",
+                "description": "Proxy configuration for routing sandbox HTTP traffic through the platform proxy with MITM inspection and per-destination header/body injection",
+                "properties": {
+                    "allowed_domains": {
+                        "type": "array",
+                        "description": "List of allowed external domains (allowlist). When set, only these domains are reachable. Supports wildcards (e.g. *.storage.example.com).",
+                        "items": {
+                            "type": "string",
+                            "example": "api.openai.com"
+                        },
+                        "example": [
+                            "api.openai.com",
+                            "pypi.org",
+                            "files.pythonhosted.org",
+                            "registry.npmjs.org"
+                        ]
+                    },
+                    "bypass": {
+                        "type": "array",
+                        "description": "Domains that bypass the proxy entirely via the NO_PROXY directive. Traffic to these destinations goes direct, not through the CONNECT tunnel. Supports wildcards. Note that localhost, private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), 169.254.169.254, .local and .internal are always bypassed by default.",
+                        "items": {
+                            "type": "string",
+                            "example": "registry.npmjs.org"
+                        },
+                        "example": [
+                            "registry.npmjs.org"
+                        ]
+                    },
+                    "forbidden_domains": {
+                        "type": "array",
+                        "description": "List of forbidden external domains (denylist). When set, all domains except these are reachable. Supports wildcards (e.g. *.malware.com). Cannot be combined with allowed_domains.",
+                        "items": {
+                            "type": "string",
+                            "example": "facebook.com"
+                        },
+                        "example": [
+                            "facebook.com",
+                            "*.facebook.com"
+                        ]
+                    },
+                    "routing": {
+                        "type": "array",
+                        "description": "Per-destination routing rules with header/body injection and secrets. Use destinations [\"*\"] for global rules that apply to all destinations.",
+                        "items": {
+                            "$ref": "#/components/schemas/SandboxProxyTargetV1"
+                        },
+                        "example": [
+                            {
+                                "destinations": [
+                                    "api.openai.com"
+                                ],
+                                "headers": {
+                                    "Authorization": "Bearer {{SECRET:openai-key}}"
+                                },
+                                "body": {
+                                    "user": "baseten-api-review-0916"
+                                },
+                                "secrets": {
+                                    "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                                }
+                            }
+                        ]
+                    }
+                },
+                "example": {
+                    "allowed_domains": [
+                        "api.openai.com",
+                        "pypi.org",
+                        "files.pythonhosted.org",
+                        "registry.npmjs.org"
+                    ],
+                    "bypass": [
+                        "registry.npmjs.org"
+                    ],
+                    "routing": [
+                        {
+                            "destinations": [
+                                "api.openai.com"
+                            ],
+                            "headers": {
+                                "Authorization": "Bearer {{SECRET:openai-key}}"
+                            },
+                            "body": {
+                                "user": "baseten-api-review-0916"
+                            },
+                            "secrets": {
+                                "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                            }
+                        }
+                    ]
+                }
+            },
+            "SandboxProxyTargetV1": {
+                "type": "object",
+                "description": "Routing rule that injects headers and body fields into requests matching the given destinations. Use destinations [\"*\"] for a global rule that applies to all proxied traffic.",
+                "properties": {
+                    "body": {
+                        "type": "object",
+                        "description": "Body fields to inject into matching requests. Values may contain {{SECRET:name}} references resolved from this rule's secrets.",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "example": {
+                            "user": "baseten-api-review-0916"
+                        }
+                    },
+                    "destinations": {
+                        "type": "array",
+                        "description": "Destination domains this rule applies to. Use [\"*\"] for a global rule that matches all destinations.",
+                        "items": {
+                            "type": "string",
+                            "example": "api.openai.com"
+                        },
+                        "example": [
+                            "api.openai.com"
+                        ]
+                    },
+                    "headers": {
+                        "type": "object",
+                        "description": "Headers to inject into matching requests. Values may contain {{SECRET:name}} references resolved from this rule's secrets.",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "example": {
+                            "Authorization": "Bearer {{SECRET:openai-key}}"
+                        }
+                    },
+                    "secrets": {
+                        "type": "object",
+                        "description": "Named secret values for this routing rule, referenced in headers/body via {{SECRET:name}}. Stored encrypted at rest. Write-only: never returned in API responses.",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "example": {
+                            "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                        },
+                        "writeOnly": true
+                    }
+                },
+                "example": {
+                    "destinations": [
+                        "api.openai.com"
+                    ],
+                    "headers": {
+                        "Authorization": "Bearer {{SECRET:openai-key}}"
+                    },
+                    "body": {
+                        "user": "baseten-api-review-0916"
+                    },
+                    "secrets": {
+                        "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                    }
+                }
+            },
             "SandboxConfigurationV1": {
                 "type": "object",
                 "description": "Writable sandbox configuration. Fields are serialized at the root of the request or resource.",
@@ -54081,6 +54351,43 @@
                                 "target": 3000
                             }
                         ]
+                    },
+                    "network": {
+                        "description": "Network configuration for a sandbox including firewall rulesets, domain filtering, and proxy settings",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SandboxNetworkV1"
+                            }
+                        ],
+                        "example": {
+                            "proxy": {
+                                "allowed_domains": [
+                                    "api.openai.com",
+                                    "pypi.org",
+                                    "files.pythonhosted.org",
+                                    "registry.npmjs.org"
+                                ],
+                                "bypass": [
+                                    "registry.npmjs.org"
+                                ],
+                                "routing": [
+                                    {
+                                        "destinations": [
+                                            "api.openai.com"
+                                        ],
+                                        "headers": {
+                                            "Authorization": "Bearer {{SECRET:openai-key}}"
+                                        },
+                                        "body": {
+                                            "user": "baseten-api-review-0916"
+                                        },
+                                        "secrets": {
+                                            "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     },
                     "external_id": {
                         "type": "string",
@@ -54274,6 +54581,43 @@
                                 "target": 3000
                             }
                         ]
+                    },
+                    "network": {
+                        "description": "Network configuration for a sandbox including firewall rulesets, domain filtering, and proxy settings. Creating a sandbox with a non-empty network requires the sandbox network feature for the team; without it, creation returns 403 with details.error_code FEATURE_NOT_ENABLED.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SandboxNetworkV1"
+                            }
+                        ],
+                        "example": {
+                            "proxy": {
+                                "allowed_domains": [
+                                    "api.openai.com",
+                                    "pypi.org",
+                                    "files.pythonhosted.org",
+                                    "registry.npmjs.org"
+                                ],
+                                "bypass": [
+                                    "registry.npmjs.org"
+                                ],
+                                "routing": [
+                                    {
+                                        "destinations": [
+                                            "api.openai.com"
+                                        ],
+                                        "headers": {
+                                            "Authorization": "Bearer {{SECRET:openai-key}}"
+                                        },
+                                        "body": {
+                                            "user": "baseten-api-review-0916"
+                                        },
+                                        "secrets": {
+                                            "openai-key": "sk-proj-demo-not-a-valid-api-key"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     },
                     "external_id": {
                         "type": "string",

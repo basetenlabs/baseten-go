@@ -105,6 +105,13 @@ func TestTypeParity(t *testing.T) {
 		},
 		{name: "VolumeMount", ours: VolumeMount{}, generated: managementapi.SandboxVolumeAttachment{}},
 		{
+			name: "Network", ours: Network{}, generated: managementapi.SandboxNetwork{},
+			generatedOnly: map[string]string{"Subnet": "always default; creation refuses any other value"},
+		},
+		{name: "Firewall", ours: Firewall{}, generated: managementapi.SandboxFirewallConfig{}},
+		{name: "Proxy", ours: Proxy{}, generated: managementapi.SandboxProxyConfig{}},
+		{name: "ProxyRoutingRule", ours: ProxyRoutingRule{}, generated: managementapi.SandboxProxyTarget{}},
+		{
 			name: "DriveMount/Info", ours: DriveMount{}, generated: sandboxapi.DriveMountInfo{},
 			generatedOnly: map[string]string{
 				"GidMap": "ownership remapping is not exposed",

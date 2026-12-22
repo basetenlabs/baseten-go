@@ -231,6 +231,45 @@ func TestCreate(t *testing.T) {
 		require.Equal(t, `{}`, request.body)
 	})
 
+	t.Run("SendsNetwork", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances", 201,
+			`{"name":"sb","url":"https://sb.example","status":"DEPLOYING",`+
+				`"network":{"firewall":{"rulesets":["proxy"]},"proxy":{"routing":[{"destinations":["*"],"headers":{"X-Key":"{{SECRET:key}}"}}]}}}`)
+		result, err := cp.client(t, ClientOptions{}).Create(t.Context(), CreateOptions{
+			Network: &Network{
+				Firewall: &Firewall{Rulesets: []FirewallRuleset{FirewallRulesetProxy}},
+				Proxy: &Proxy{Routing: []ProxyRoutingRule{{
+					Destinations: []string{"*"},
+					Headers:      map[string]string{"X-Key": "{{SECRET:key}}"},
+					Secrets:      map[string]string{"key": "value"},
+				}}},
+			},
+		})
+		require.NoError(t, err)
+		require.Equal(t,
+			`{"network":{"firewall":{"rulesets":["proxy"]},"proxy":{"routing":[{"destinations":["*"],`+
+				`"headers":{"X-Key":"{{SECRET:key}}"},"secrets":{"key":"value"}}]}}}`,
+			cp.lastRequest(t).body)
+		rule := result.Info.Network.Proxy.Routing[0]
+		require.MapEqual(t, rule.Headers, "X-Key", "{{SECRET:key}}")
+		require.True(t, rule.Secrets == nil, "secrets are never returned")
+	})
+
+	t.Run("NetworkFeatureNotEnabled", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances", 403,
+			`{"code":"FORBIDDEN","message":"Sandbox network feature is not enabled",`+
+				`"details":{"error_code":"FEATURE_NOT_ENABLED","feature":"sandbox-network"}}`)
+		_, err := cp.client(t, ClientOptions{}).Create(t.Context(), CreateOptions{
+			Network: &Network{Proxy: &Proxy{AllowedDomains: []string{"pypi.org"}}},
+		})
+		apiErr := require.ErrorAs[*APIError](t, err)
+		require.Equal(t, 403, apiErr.Status)
+		require.Equal(t, "FORBIDDEN", apiErr.Code)
+		require.Equal(t, "FEATURE_NOT_ENABLED", apiErr.Details.(map[string]any)["error_code"])
+	})
+
 	t.Run("NoURLNamesCreatedSandbox", func(t *testing.T) {
 		cp := newControlPlane(t)
 		cp.respond("POST", "/v1/sandboxes/instances", 201, `{"name":"sb","status":"DEPLOYING"}`)
