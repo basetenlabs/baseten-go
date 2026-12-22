@@ -193,7 +193,7 @@ func (c *WorkloadIdentityCredentials) exchange(ctx context.Context) (tokenauth.T
 		GrantType:        tokenExchangeGrantType,
 		SubjectToken:     assertion,
 		SubjectTokenType: jwtTokenType,
-		Audience:         c.opts.TrustRuleID,
+		Audience:         &c.opts.TrustRuleID,
 	})
 	if err != nil {
 		// The server sends every refusal as the same OAuth invalid_grant, so

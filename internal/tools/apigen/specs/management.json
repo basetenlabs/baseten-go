@@ -15,44 +15,27 @@
         }
     ],
     "paths": {
-        "/v1/telemetry_export_config": {
+        "/v1/telemetry_export_configs": {
             "get": {
-                "summary": "Gets the telemetry export configuration",
+                "summary": "Lists telemetry export configurations",
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/telemetry_export_config \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/telemetry_export_configs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_config\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    params={}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_configs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "parameters": [
-                    {
-                        "name": "export_type",
-                        "in": "query",
-                        "required": false,
-                        "description": "Kind of telemetry export configuration to get",
-                        "schema": {
-                            "default": "logs",
-                            "enum": [
-                                "logs",
-                                "metrics",
-                                "genai_traces"
-                            ],
-                            "title": "Export Type",
-                            "type": "string"
-                        }
-                    }
-                ],
+                "description": "Includes paused configurations. Omits export types unavailable to your organization.",
                 "responses": {
                     "200": {
                         "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TelemetryExportConfigV1"
+                                    "$ref": "#/components/schemas/TelemetryExportConfigsV1"
                                 }
                             }
                         }
@@ -65,11 +48,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/telemetry_export_config \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"endpoint\": \"https://otel.example.com:4318\",\n  \"auth_header_name\": \"DD-API-KEY\",\n  \"auth_header_value\": \"my-api-key-123\",\n  \"additional_headers\": null,\n  \"enabled\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/telemetry_export_configs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"export_type\": \"LOGS\",\n  \"endpoint\": \"https://otel.example.com:4318\",\n  \"protocol\": \"OTLP_HTTP\",\n  \"metrics_temporality\": null,\n  \"auth_header_name\": \"DD-API-KEY\",\n  \"auth_header_value\": \"my-api-key-123\",\n  \"additional_headers\": {},\n  \"enabled\": true,\n  \"sample_percentage\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_config\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'endpoint': 'https://otel.example.com:4318', 'auth_header_name': 'DD-API-KEY', 'auth_header_value': 'my-api-key-123', 'additional_headers': None, 'enabled': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_configs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'export_type': 'LOGS', 'endpoint': 'https://otel.example.com:4318', 'protocol': 'OTLP_HTTP', 'metrics_temporality': None, 'auth_header_name': 'DD-API-KEY', 'auth_header_value': 'my-api-key-123', 'additional_headers': {}, 'enabled': True, 'sample_percentage': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -97,24 +80,82 @@
                 "x-stability": "unstable"
             }
         },
-        "/v1/telemetry_export_config/{id}": {
+        "/v1/telemetry_export_configs/{id}": {
+            "delete": {
+                "summary": "Deletes a telemetry export configuration",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request DELETE \\\n--url https://api.baseten.co/v1/telemetry_export_configs/{id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_configs/{id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "description": "Stops the export and attempts to remove its stored credential. To pause the export instead, set `enabled` to `false` with PATCH.",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TelemetryExportConfigTombstoneV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/id"
+                }
+            ],
+            "get": {
+                "summary": "Gets a telemetry export configuration by ID",
+                "x-codeSamples": [
+                    {
+                        "lang": "bash",
+                        "source": "curl --request GET \\\n--url https://api.baseten.co/v1/telemetry_export_configs/{id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\"\n"
+                    },
+                    {
+                        "lang": "python",
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_configs/{id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"GET\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TelemetryExportConfigV1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-stability": "unstable"
+            },
             "patch": {
                 "summary": "Partially updates a telemetry export configuration",
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/telemetry_export_config/{id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"endpoint\": \"https://otel.example.com:4318\",\n  \"protocol\": null,\n  \"metrics_temporality\": null,\n  \"auth_header_name\": \"DD-API-KEY\",\n  \"auth_header_value\": \"my-api-key-123\",\n  \"additional_headers\": null,\n  \"enabled\": null\n}'"
+                        "source": "curl --request PATCH \\\n--url https://api.baseten.co/v1/telemetry_export_configs/{id} \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"enabled\": false\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_config/{id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'endpoint': 'https://otel.example.com:4318', 'protocol': None, 'metrics_temporality': None, 'auth_header_name': 'DD-API-KEY', 'auth_header_value': 'my-api-key-123', 'additional_headers': None, 'enabled': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/telemetry_export_configs/{id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'enabled': False}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/PatchTelemetryExportConfigRequestV1"
+                                "$ref": "#/components/schemas/UpdateTelemetryExportConfigRequestV1"
                             }
                         }
                     },
@@ -133,12 +174,7 @@
                     }
                 },
                 "x-stability": "unstable"
-            },
-            "parameters": [
-                {
-                    "$ref": "#/components/parameters/id"
-                }
-            ]
+            }
         },
         "/v1/volumes": {
             "get": {
@@ -1567,7 +1603,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'name': 'ml-platform', 'icon': '\ud83d\ude80'}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Updates the fields you send. Renaming a team keeps its ID. Requires an organization admin.",
+                "description": "Updates the fields you send. Renaming a team keeps its ID. Requires an admin of this team or an organization admin. Returns 403 if you can see the team but can't manage it, or 404 if you can't see it.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1681,7 +1717,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'user_id': '4kq2v9p', 'team_role': 'TEAM_VIEWER'}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Gives the user a team role. Returns 409 when the user already has a team role on the team; to change it, update their team role instead. Organization admins have access to every team and can't be given a team role. In an organization without teams enabled, giving a user `TEAM_ADMIN` on the default team returns 409. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "description": "Gives the user a team role. Returns 409 when the user already has a team role on the team; to change it, update their team role instead. Organization admins have access to every team and can't be given a team role. In an organization without teams enabled, giving a user `TEAM_ADMIN` on the default team returns 409. Requires an admin of this team or an organization admin. Returns 403 if you can see the team but can't manage it, or 404 if you can't see it. Temporary; may be removed once fine-grained access control is available.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -1720,7 +1756,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"DELETE\",\n    url,\n    headers=headers,\n    json={}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Removes the team role the user was given, which removes them from the team, and, unless they retain organization admin access, reassigns their models, chains, and training projects in the team to an organization admin. Access through a directory group or from being an organization admin remains. Returns 404 when the user wasn't given a team role. Users can't be removed from the default team. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "description": "Removes the team role the user was given, which removes them from the team, and, unless they retain organization admin access, reassigns their models, chains, and training projects in the team to an organization admin. Access through a directory group or from being an organization admin remains. Returns 404 when the user wasn't given a team role. Users can't be removed from the default team. Requires an admin of this team or an organization admin. Returns 403 if you can see the team but can't manage it, or 404 if you can't see it. Temporary; may be removed once fine-grained access control is available.",
                 "responses": {
                     "200": {
                         "description": "",
@@ -1782,7 +1818,7 @@
                         "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/users/{user_id}\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"PATCH\",\n    url,\n    headers=headers,\n    json={'team_role': 'TEAM_VIEWER'}\n)\n\nprint(response.text)"
                     }
                 ],
-                "description": "Replaces the team role the user was given. Setting the team role they already have changes nothing. Returns 404 when the user wasn't given a team role; to give them one, add them to the team instead. In an organization without teams enabled, giving a user `TEAM_ADMIN` on the default team returns 409. Requires an organization admin. Temporary; may be removed once fine-grained access control is available.",
+                "description": "Replaces the team role the user was given. Setting the team role they already have changes nothing. Returns 404 when the user wasn't given a team role; to give them one, add them to the team instead. In an organization without teams enabled, giving a user `TEAM_ADMIN` on the default team returns 409. Requires an admin of this team or an organization admin. Returns 403 if you can see the team but can't manage it, or 404 if you can't see it. Temporary; may be removed once fine-grained access control is available.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -7028,11 +7064,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/training_projects/{training_project_id}/jobs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"training_job\": {\n    \"bdn\": {},\n    \"image\": {\n      \"base_image\": \"hello-world\",\n      \"docker_auth\": null\n    },\n    \"compute\": {\n      \"node_count\": 1,\n      \"cpu_count\": 1,\n      \"memory\": \"2Gi\",\n      \"accelerator\": {\n        \"accelerator\": \"H100\",\n        \"count\": 2\n      },\n      \"availability_model\": \"spot\"\n    },\n    \"runtime\": {\n      \"start_commands\": [\n        \"python main.py\"\n      ],\n      \"environment_variables\": {\n        \"API_KEY\": \"your_api_key_here\",\n        \"PATH\": \"/usr/bin\"\n      },\n      \"enable_cache\": true,\n      \"cache_config\": {\n        \"enable_legacy_hf_mount\": true,\n        \"enabled\": true,\n        \"mount_base_path\": \"/root/.cache\",\n        \"persistent_home\": false,\n        \"require_cache_affinity\": true\n      },\n      \"checkpointing_config\": {\n        \"enabled\": true,\n        \"checkpoint_path\": \"/mnt/ckpts\",\n        \"volume_size_gib\": 10\n      },\n      \"load_checkpoint_config\": null,\n      \"oidc\": {}\n    },\n    \"name\": \"gpt-oss-job\",\n    \"truss_user_env\": null,\n    \"interactive_session\": null,\n    \"weights\": [\n      {\n        \"allow_patterns\": null,\n        \"auth\": null,\n        \"auth_secret_name\": null,\n        \"ignore_patterns\": null,\n        \"mount_location\": \"/app/models/base\",\n        \"source\": \"hf://meta-llama/Llama-3-8B@main\"\n      }\n    ],\n    \"enable_baseten_workdir\": false,\n    \"priority\": 0\n  }\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/training_projects/{training_project_id}/jobs \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"training_job\": {\n    \"bdn\": {},\n    \"image\": {\n      \"base_image\": \"hello-world\",\n      \"docker_auth\": null\n    },\n    \"compute\": {\n      \"node_count\": 1,\n      \"cpu_count\": 1,\n      \"memory\": \"2Gi\",\n      \"accelerator\": {\n        \"accelerator\": \"H100\",\n        \"count\": 2\n      },\n      \"availability_model\": \"spot\",\n      \"fabric\": null\n    },\n    \"runtime\": {\n      \"start_commands\": [\n        \"python main.py\"\n      ],\n      \"environment_variables\": {\n        \"API_KEY\": \"your_api_key_here\",\n        \"PATH\": \"/usr/bin\"\n      },\n      \"runtime_secrets\": null,\n      \"enable_cache\": true,\n      \"cache_config\": {\n        \"enable_legacy_hf_mount\": true,\n        \"enabled\": true,\n        \"mount_base_path\": \"/root/.cache\",\n        \"persistent_home\": false,\n        \"require_cache_affinity\": true\n      },\n      \"checkpointing_config\": {\n        \"enabled\": true,\n        \"checkpoint_path\": \"/mnt/ckpts\",\n        \"volume_size_gib\": 10\n      },\n      \"load_checkpoint_config\": null,\n      \"oidc\": {}\n    },\n    \"name\": \"gpt-oss-job\",\n    \"truss_user_env\": null,\n    \"interactive_session\": null,\n    \"weights\": [\n      {\n        \"allow_patterns\": null,\n        \"auth\": null,\n        \"auth_secret_name\": null,\n        \"ignore_patterns\": null,\n        \"mount_location\": \"/app/models/base\",\n        \"source\": \"hf://meta-llama/Llama-3-8B@main\"\n      }\n    ],\n    \"enable_baseten_workdir\": false,\n    \"priority\": 0\n  }\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training_projects/{training_project_id}/jobs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'training_job': {'bdn': {}, 'image': {'base_image': 'hello-world', 'docker_auth': None}, 'compute': {'node_count': 1, 'cpu_count': 1, 'memory': '2Gi', 'accelerator': {'accelerator': 'H100', 'count': 2}, 'availability_model': 'spot'}, 'runtime': {'start_commands': ['python main.py'], 'environment_variables': {'API_KEY': 'your_api_key_here', 'PATH': '/usr/bin'}, 'enable_cache': True, 'cache_config': {'enable_legacy_hf_mount': True, 'enabled': True, 'mount_base_path': '/root/.cache', 'persistent_home': False, 'require_cache_affinity': True}, 'checkpointing_config': {'enabled': True, 'checkpoint_path': '/mnt/ckpts', 'volume_size_gib': 10}, 'load_checkpoint_config': None, 'oidc': {}}, 'name': 'gpt-oss-job', 'truss_user_env': None, 'interactive_session': None, 'weights': [{'allow_patterns': None, 'auth': None, 'auth_secret_name': None, 'ignore_patterns': None, 'mount_location': '/app/models/base', 'source': 'hf://meta-llama/Llama-3-8B@main'}], 'enable_baseten_workdir': False, 'priority': 0}}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/training_projects/{training_project_id}/jobs\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'training_job': {'bdn': {}, 'image': {'base_image': 'hello-world', 'docker_auth': None}, 'compute': {'node_count': 1, 'cpu_count': 1, 'memory': '2Gi', 'accelerator': {'accelerator': 'H100', 'count': 2}, 'availability_model': 'spot', 'fabric': None}, 'runtime': {'start_commands': ['python main.py'], 'environment_variables': {'API_KEY': 'your_api_key_here', 'PATH': '/usr/bin'}, 'runtime_secrets': None, 'enable_cache': True, 'cache_config': {'enable_legacy_hf_mount': True, 'enabled': True, 'mount_base_path': '/root/.cache', 'persistent_home': False, 'require_cache_affinity': True}, 'checkpointing_config': {'enabled': True, 'checkpoint_path': '/mnt/ckpts', 'volume_size_gib': 10}, 'load_checkpoint_config': None, 'oidc': {}}, 'name': 'gpt-oss-job', 'truss_user_env': None, 'interactive_session': None, 'weights': [{'allow_patterns': None, 'auth': None, 'auth_secret_name': None, 'ignore_patterns': None, 'mount_location': '/app/models/base', 'source': 'hf://meta-llama/Llama-3-8B@main'}], 'enable_baseten_workdir': False, 'priority': 0}}\n)\n\nprint(response.text)"
                     }
                 ],
                 "description": "Creates a training job with the specified configuration.",
@@ -10507,11 +10543,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"runtime_secrets\": null,\n  \"name\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'runtime_secrets': None, 'name': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -10544,11 +10580,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams/{team_id}/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"name\": null\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/teams/{team_id}/llm_models \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"runtime_secrets\": null,\n  \"name\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'name': None}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/teams/{team_id}/llm_models\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'runtime_secrets': None, 'name': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -10586,11 +10622,11 @@
                 "x-codeSamples": [
                     {
                         "lang": "bash",
-                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models/{model_id}/deployments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  }\n}'"
+                        "source": "curl --request POST \\\n--url https://api.baseten.co/v1/llm_models/{model_id}/deployments \\\n--header \"Authorization: Bearer $BASETEN_API_KEY\" \\\n--data '{\n  \"resources\": null,\n  \"deployment_name\": null,\n  \"region\": null,\n  \"llm_version\": null,\n  \"model_metadata\": null,\n  \"autoscaling_settings\": {\n    \"autoscaling_window\": 600,\n    \"concurrency_target\": null,\n    \"max_replica\": 5,\n    \"max_scale_down_rate\": null,\n    \"min_replica\": 1,\n    \"scale_down_delay\": 300,\n    \"target_in_flight_tokens\": null,\n    \"target_utilization_percentage\": null\n  },\n  \"additional_autoscaling_config\": {\n    \"metrics\": [\n      {\n        \"name\": \"in_flight_tokens\",\n        \"target\": 40000\n      }\n    ]\n  },\n  \"metadata\": {\n    \"environment\": \"production\",\n    \"git_sha\": \"abc123\"\n  },\n  \"weights\": [\n    {\n      \"mount_location\": \"/models/base\",\n      \"source\": \"hf://meta-llama/Llama-3-8B\"\n    }\n  ],\n  \"bdn\": null,\n  \"egress_restrictions\": null,\n  \"runtime\": null,\n  \"metrics_endpoint\": null,\n  \"secrets\": {\n    \"DOCKER_REGISTRY_https://index.docker.io/v1/\": null\n  },\n  \"runtime_secrets\": null\n}'"
                     },
                     {
                         "lang": "python",
-                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models/{model_id}/deployments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}}\n)\n\nprint(response.text)"
+                        "source": "import requests\nimport os\nAPI_KEY = os.environ.get(\"BASETEN_API_KEY\", \"<YOUR_API_KEY>\")\nurl = \"https://api.baseten.co/v1/llm_models/{model_id}/deployments\"\n\nheaders = {\"Authorization\": f\"Bearer {API_KEY}\"}\n\nresponse = requests.request(\n    \"POST\",\n    url,\n    headers=headers,\n    json={'resources': None, 'deployment_name': None, 'region': None, 'llm_version': None, 'model_metadata': None, 'autoscaling_settings': {'autoscaling_window': 600, 'concurrency_target': None, 'max_replica': 5, 'max_scale_down_rate': None, 'min_replica': 1, 'scale_down_delay': 300, 'target_in_flight_tokens': None, 'target_utilization_percentage': None}, 'additional_autoscaling_config': {'metrics': [{'name': 'in_flight_tokens', 'target': 40000}]}, 'metadata': {'environment': 'production', 'git_sha': 'abc123'}, 'weights': [{'mount_location': '/models/base', 'source': 'hf://meta-llama/Llama-3-8B'}], 'bdn': None, 'egress_restrictions': None, 'runtime': None, 'metrics_endpoint': None, 'secrets': {'DOCKER_REGISTRY_https://index.docker.io/v1/': None}, 'runtime_secrets': None}\n)\n\nprint(response.text)"
                     }
                 ],
                 "requestBody": {
@@ -13021,7 +13057,7 @@
             "post": {
                 "summary": "Exchanges an identity provider's JWT for an access token",
                 "security": [],
-                "description": "Exchanges a JWT from your identity provider for a short-lived Baseten access token, as described in RFC 8693. Send no API key: the JWT is the credential. Name the trust rule to check the JWT against as the `audience`, and send the access token as `Authorization: Bearer` on later requests. Errors follow RFC 6749 section 5.2: a 400 response with an `error` of `invalid_request`, `unsupported_grant_type`, or `invalid_grant`. A well-formed request that fails a check always returns `invalid_grant`, whatever the check. Exchanges are rate limited per trust rule, per organization and per client IP. Over a limit, the response is a 429 with an `error` of `slow_down` and a `Retry-After` header.",
+                "description": "Exchanges a JWT from your identity provider for a short-lived Baseten access token, as described in RFC 8693. Send no API key: the JWT is the credential. Name the trust rule to check the JWT against in `audience`. Clients that can't send `audience`, such as the OpenAI Python SDK, send `identity_provider_id` as `trust-rule-<trust rule ID>` (not a Baseten identity provider ID) and the rule's `service_account_id` instead. Send the access token as `Authorization: Bearer` on later requests. Errors follow RFC 6749 section 5.2: a 400 response with an `error` of `invalid_request`, `unsupported_grant_type`, or `invalid_grant`. A well-formed request that fails a check always returns `invalid_grant`, whatever the check. Exchanges are rate limited per trust rule, per organization and per client IP. Over a limit, the response is a 429 with an `error` of `slow_down` and a `Retry-After` header.",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -17103,6 +17139,7 @@
     "components": {
         "schemas": {
             "TelemetryExportConfigV1": {
+                "description": "An organization\u2019s telemetry export destination.",
                 "properties": {
                     "id": {
                         "description": "Unique identifier of the export configuration",
@@ -17110,14 +17147,8 @@
                         "type": "string"
                     },
                     "export_type": {
-                        "description": "Kind of telemetry the configuration exports",
-                        "enum": [
-                            "logs",
-                            "metrics",
-                            "genai_traces"
-                        ],
-                        "title": "Export Type",
-                        "type": "string"
+                        "$ref": "#/components/schemas/TelemetryExportTypeV1",
+                        "description": "Kind of telemetry the configuration exports"
                     },
                     "endpoint": {
                         "description": "OTLP endpoint",
@@ -17125,26 +17156,19 @@
                         "type": "string"
                     },
                     "protocol": {
-                        "description": "OTLP protocol (otlp_http supported)",
-                        "title": "Protocol",
-                        "type": "string"
+                        "$ref": "#/components/schemas/TelemetryExportProtocolV1",
+                        "description": "OTLP protocol"
                     },
                     "metrics_temporality": {
                         "anyOf": [
                             {
-                                "enum": [
-                                    "cumulative",
-                                    "delta"
-                                ],
-                                "type": "string"
+                                "$ref": "#/components/schemas/TelemetryExportMetricsTemporalityV1"
                             },
                             {
                                 "type": "null"
                             }
                         ],
-                        "default": null,
-                        "description": "Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types.",
-                        "title": "Metrics Temporality"
+                        "description": "Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog). Null for other export types."
                     },
                     "auth_header_name": {
                         "description": "Authentication header name",
@@ -17163,14 +17187,27 @@
                                 "type": "null"
                             }
                         ],
-                        "default": null,
-                        "description": "Up to 3 additional HTTP headers sent with each export request",
+                        "description": "Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration. Without edit permission, you receive null. With edit permission, you receive an empty object if no headers are configured.",
                         "title": "Additional Headers"
                     },
                     "enabled": {
                         "description": "Whether exporting is enabled",
                         "title": "Enabled",
                         "type": "boolean"
+                    },
+                    "sample_percentage": {
+                        "anyOf": [
+                            {
+                                "maximum": 100,
+                                "minimum": 1,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Percentage of requests traced for TRACES exports, from 1 to 100. Null for other export types.",
+                        "title": "Sample Percentage"
                     },
                     "created_at": {
                         "description": "Time the configuration was created in ISO 8601 format",
@@ -17184,42 +17221,69 @@
                     "export_type",
                     "endpoint",
                     "protocol",
+                    "metrics_temporality",
                     "auth_header_name",
+                    "additional_headers",
                     "enabled",
+                    "sample_percentage",
                     "created_at"
                 ],
                 "title": "TelemetryExportConfigV1",
                 "type": "object"
             },
-            "GetTelemetryExportConfigRequestV1": {
+            "TelemetryExportMetricsTemporalityV1": {
+                "description": "Whether counters and histograms report running totals or changes since the previous data point.\n\nApplies only to METRICS exports.",
+                "enum": [
+                    "CUMULATIVE",
+                    "DELTA"
+                ],
+                "title": "TelemetryExportMetricsTemporalityV1",
+                "type": "string"
+            },
+            "TelemetryExportProtocolV1": {
+                "description": "Protocol used to send telemetry to the export endpoint.\n\nOnly OTLP_HTTP is currently supported.",
+                "enum": [
+                    "OTLP_HTTP"
+                ],
+                "title": "TelemetryExportProtocolV1",
+                "type": "string"
+            },
+            "TelemetryExportTypeV1": {
+                "description": "Kind of telemetry to export (Logs, Metrics, Traces, or GenAI Traces).",
+                "enum": [
+                    "LOGS",
+                    "METRICS",
+                    "GENAI_TRACES",
+                    "TRACES"
+                ],
+                "title": "TelemetryExportTypeV1",
+                "type": "string"
+            },
+            "TelemetryExportConfigsV1": {
+                "description": "Telemetry export configurations available to the organization.",
                 "properties": {
-                    "export_type": {
-                        "default": "logs",
-                        "description": "Kind of telemetry export configuration to get",
-                        "enum": [
-                            "logs",
-                            "metrics",
-                            "genai_traces"
-                        ],
-                        "title": "Export Type",
-                        "type": "string"
+                    "configs": {
+                        "description": "Telemetry export configurations",
+                        "items": {
+                            "$ref": "#/components/schemas/TelemetryExportConfigV1"
+                        },
+                        "title": "Configs",
+                        "type": "array"
                     }
                 },
-                "title": "GetTelemetryExportConfigRequestV1",
+                "required": [
+                    "configs"
+                ],
+                "title": "TelemetryExportConfigsV1",
                 "type": "object"
             },
             "CreateTelemetryExportConfigRequestV1": {
+                "additionalProperties": false,
+                "description": "Settings for a new telemetry export.",
                 "properties": {
                     "export_type": {
-                        "default": "logs",
-                        "description": "Kind of telemetry to export. An organization has at most one configuration per kind.",
-                        "enum": [
-                            "logs",
-                            "metrics",
-                            "genai_traces"
-                        ],
-                        "title": "Export Type",
-                        "type": "string"
+                        "$ref": "#/components/schemas/TelemetryExportTypeV1",
+                        "description": "Kind of telemetry to export. An organization has at most one configuration per kind."
                     },
                     "endpoint": {
                         "description": "OTLP endpoint",
@@ -17230,21 +17294,21 @@
                         "type": "string"
                     },
                     "protocol": {
-                        "const": "otlp_http",
-                        "default": "otlp_http",
-                        "description": "OTLP protocol (otlp_http supported)",
-                        "title": "Protocol",
-                        "type": "string"
+                        "$ref": "#/components/schemas/TelemetryExportProtocolV1",
+                        "default": "OTLP_HTTP",
+                        "description": "OTLP protocol"
                     },
                     "metrics_temporality": {
-                        "default": "cumulative",
-                        "description": "Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)",
-                        "enum": [
-                            "cumulative",
-                            "delta"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/TelemetryExportMetricsTemporalityV1"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ],
-                        "title": "Metrics Temporality",
-                        "type": "string"
+                        "default": null,
+                        "description": "Applies only to METRICS exports. Defaults to CUMULATIVE if omitted or null. Datadog requires DELTA."
                     },
                     "auth_header_name": {
                         "description": "Authentication header name",
@@ -17259,27 +17323,27 @@
                         "examples": [
                             "my-api-key-123"
                         ],
+                        "format": "password",
                         "title": "Auth Header Value",
-                        "type": "string"
+                        "type": "string",
+                        "writeOnly": true
                     },
                     "additional_headers": {
-                        "anyOf": [
-                            {
-                                "additionalProperties": {
-                                    "type": "string"
-                                },
-                                "type": "object"
-                            },
-                            {
-                                "type": "null"
-                            }
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration.",
+                        "examples": [
+                            {}
                         ],
-                        "default": null,
-                        "description": "Up to 3 additional HTTP headers sent with each export request",
-                        "title": "Additional Headers"
+                        "title": "Additional Headers",
+                        "type": "object"
                     },
                     "enabled": {
                         "description": "Whether exporting is enabled",
+                        "examples": [
+                            true
+                        ],
                         "title": "Enabled",
                         "type": "boolean"
                     },
@@ -17288,9 +17352,25 @@
                         "description": "For a metrics export: also enroll the organization's existing deployments. A one-time action that is not stored. New deployments are enrolled automatically.",
                         "title": "Enroll Existing Deployments",
                         "type": "boolean"
+                    },
+                    "sample_percentage": {
+                        "anyOf": [
+                            {
+                                "maximum": 100,
+                                "minimum": 1,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Percentage of requests traced, from 1 to 100. Applies only to TRACES exports. Defaults to 100.",
+                        "title": "Sample Percentage"
                     }
                 },
                 "required": [
+                    "export_type",
                     "endpoint",
                     "auth_header_name",
                     "auth_header_value",
@@ -17299,7 +17379,24 @@
                 "title": "CreateTelemetryExportConfigRequestV1",
                 "type": "object"
             },
-            "PatchTelemetryExportConfigRequestV1": {
+            "TelemetryExportConfigTombstoneV1": {
+                "description": "A deleted telemetry export configuration.",
+                "properties": {
+                    "id": {
+                        "description": "Unique identifier of the deleted export configuration",
+                        "title": "Id",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "TelemetryExportConfigTombstoneV1",
+                "type": "object"
+            },
+            "UpdateTelemetryExportConfigRequestV1": {
+                "additionalProperties": false,
+                "description": "Changes to an existing telemetry export. Omit fields to leave them unchanged. Do not send null.",
                 "properties": {
                     "endpoint": {
                         "anyOf": [
@@ -17320,25 +17417,22 @@
                     "protocol": {
                         "anyOf": [
                             {
-                                "const": "otlp_http",
-                                "type": "string"
+                                "$ref": "#/components/schemas/TelemetryExportProtocolV1"
                             },
                             {
                                 "type": "null"
                             }
                         ],
                         "default": null,
-                        "description": "OTLP protocol (otlp_http supported)",
-                        "title": "Protocol"
+                        "description": "OTLP protocol",
+                        "examples": [
+                            "OTLP_HTTP"
+                        ]
                     },
                     "metrics_temporality": {
                         "anyOf": [
                             {
-                                "enum": [
-                                    "cumulative",
-                                    "delta"
-                                ],
-                                "type": "string"
+                                "$ref": "#/components/schemas/TelemetryExportMetricsTemporalityV1"
                             },
                             {
                                 "type": "null"
@@ -17346,7 +17440,9 @@
                         ],
                         "default": null,
                         "description": "Temporality of counters and histograms for a metrics export: cumulative totals, or deltas since the previous point (required by Datadog)",
-                        "title": "Metrics Temporality"
+                        "examples": [
+                            "CUMULATIVE"
+                        ]
                     },
                     "auth_header_name": {
                         "anyOf": [
@@ -17367,7 +17463,9 @@
                     "auth_header_value": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "format": "password",
+                                "type": "string",
+                                "writeOnly": true
                             },
                             {
                                 "type": "null"
@@ -17393,7 +17491,12 @@
                             }
                         ],
                         "default": null,
-                        "description": "Up to 3 additional HTTP headers sent with each export request",
+                        "description": "Up to 3 additional HTTP headers sent with each export request. Do not include secrets. Baseten stores these values in plaintext and returns them to callers who can edit the export configuration. This replaces all additional headers. Send an empty object to clear them.",
+                        "examples": [
+                            {
+                                "X-Tenant": "example"
+                            }
+                        ],
                         "title": "Additional Headers"
                     },
                     "enabled": {
@@ -17407,10 +17510,31 @@
                         ],
                         "default": null,
                         "description": "Whether exporting is enabled",
+                        "examples": [
+                            true
+                        ],
                         "title": "Enabled"
+                    },
+                    "sample_percentage": {
+                        "anyOf": [
+                            {
+                                "maximum": 100,
+                                "minimum": 1,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Percentage of requests traced, from 1 to 100. Applies only to TRACES exports.",
+                        "examples": [
+                            25
+                        ],
+                        "title": "Sample Percentage"
                     }
                 },
-                "title": "PatchTelemetryExportConfigRequestV1",
+                "title": "UpdateTelemetryExportConfigRequestV1",
                 "type": "object"
             },
             "PaginationResponseV1": {
@@ -21925,6 +22049,10 @@
                                 "IDENTITY_PROVIDER_CREATED": "#/components/schemas/AuditLogEventIdentityProviderCreatedV1",
                                 "IDENTITY_PROVIDER_DELETED": "#/components/schemas/AuditLogEventIdentityProviderDeletedV1",
                                 "IDENTITY_PROVIDER_UPDATED": "#/components/schemas/AuditLogEventIdentityProviderUpdatedV1",
+                                "INVITED_USER_REMOVED": "#/components/schemas/AuditLogEventInvitedUserRemovedV1",
+                                "INVITED_USER_REMOVED_FROM_TEAM": "#/components/schemas/AuditLogEventInvitedUserRemovedFromTeamV1",
+                                "INVITED_USER_ROLE_UPDATED": "#/components/schemas/AuditLogEventInvitedUserRoleUpdatedV1",
+                                "INVITED_USER_TEAM_ROLE_UPDATED": "#/components/schemas/AuditLogEventInvitedUserTeamRoleUpdatedV1",
                                 "LOOPS_CHECKPOINT_TTL_UPDATED": "#/components/schemas/AuditLogEventLoopsCheckpointTtlUpdatedV1",
                                 "MODEL_DELETED": "#/components/schemas/AuditLogEventModelDeletedV1",
                                 "MODEL_DEPLOYED": "#/components/schemas/AuditLogEventModelDeployedV1",
@@ -21942,6 +22070,7 @@
                                 "ORGANIZATION_API_KEY_SETTINGS_UPDATED": "#/components/schemas/AuditLogEventOrganizationApiKeySettingsUpdatedV1",
                                 "ORGANIZATION_CHECKPOINT_TTL_POLICY_UPDATED": "#/components/schemas/AuditLogEventOrganizationCheckpointTtlPolicyUpdatedV1",
                                 "ORGANIZATION_DEFAULT_ROLES_UPDATED": "#/components/schemas/AuditLogEventOrganizationDefaultRolesUpdatedV1",
+                                "ORGANIZATION_IP_ALLOWLIST_UPDATED": "#/components/schemas/AuditLogEventOrganizationIpAllowlistUpdatedV1",
                                 "PROVIDER_CONNECTION_CREATED": "#/components/schemas/AuditLogEventProviderConnectionCreatedV1",
                                 "PROVIDER_CONNECTION_DELETED": "#/components/schemas/AuditLogEventProviderConnectionDeletedV1",
                                 "PROVIDER_CONNECTION_UPDATED": "#/components/schemas/AuditLogEventProviderConnectionUpdatedV1",
@@ -21957,6 +22086,7 @@
                                 "SSH_CERTIFICATE_SIGNED": "#/components/schemas/AuditLogEventSshCertificateSignedV1",
                                 "TEAM_CREATED": "#/components/schemas/AuditLogEventTeamCreatedV1",
                                 "TEAM_DELETED": "#/components/schemas/AuditLogEventTeamDeletedV1",
+                                "TEAM_IP_ALLOWLIST_UPDATED": "#/components/schemas/AuditLogEventTeamIpAllowlistUpdatedV1",
                                 "TEAM_UPDATED": "#/components/schemas/AuditLogEventTeamUpdatedV1",
                                 "TELEMETRY_EXPORT_CREATED": "#/components/schemas/AuditLogEventTelemetryExportCreatedV1",
                                 "TELEMETRY_EXPORT_DELETED": "#/components/schemas/AuditLogEventTelemetryExportDeletedV1",
@@ -22073,6 +22203,12 @@
                                 "$ref": "#/components/schemas/AuditLogEventOrganizationApiKeySettingsUpdatedV1"
                             },
                             {
+                                "$ref": "#/components/schemas/AuditLogEventOrganizationIpAllowlistUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventTeamIpAllowlistUpdatedV1"
+                            },
+                            {
                                 "$ref": "#/components/schemas/AuditLogEventGatewayEndpointCreatedV1"
                             },
                             {
@@ -22134,6 +22270,18 @@
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventUserRemovedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventInvitedUserRoleUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventInvitedUserTeamRoleUpdatedV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventInvitedUserRemovedFromTeamV1"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AuditLogEventInvitedUserRemovedV1"
                             },
                             {
                                 "$ref": "#/components/schemas/AuditLogEventTeamCreatedV1"
@@ -23949,7 +24097,7 @@
                 "type": "object"
             },
             "AuditLogEventDefaultRoleV1": {
-                "description": "A role new members start with. Not itself an event payload.",
+                "description": "A role summary: a role new members start with, or a role an invitation grants. Not\nitself an event payload.",
                 "properties": {
                     "role_id": {
                         "description": "ID of the role.",
@@ -25354,6 +25502,260 @@
                 "title": "AuditLogEventIdentityProviderUpdatedV1",
                 "type": "object"
             },
+            "AuditLogEventInvitedUserRemovedFromTeamV1": {
+                "description": "A pending invitation was removed from a team.",
+                "properties": {
+                    "event_type": {
+                        "const": "INVITED_USER_REMOVED_FROM_TEAM",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "invited_user_email": {
+                        "title": "Invited User Email",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "role_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Membership role name the invitation held in the team, or null if none was set. For a custom team role this is an internal placeholder, and team_roles carries the granted roles.",
+                        "title": "Role Name"
+                    },
+                    "team_roles": {
+                        "description": "Roles the invitation held in the team at removal.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Team Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "invited_user_email",
+                    "team_id",
+                    "team_name",
+                    "role_name",
+                    "team_roles"
+                ],
+                "title": "AuditLogEventInvitedUserRemovedFromTeamV1",
+                "type": "object"
+            },
+            "AuditLogEventInvitedUserRemovedV1": {
+                "description": "A pending invitation was revoked.",
+                "properties": {
+                    "event_type": {
+                        "const": "INVITED_USER_REMOVED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "invited_user_email": {
+                        "title": "Invited User Email",
+                        "type": "string"
+                    },
+                    "role_name": {
+                        "description": "Membership role name in the organization. For a custom-role invitation this is an internal placeholder, and org_roles carries the granted roles.",
+                        "title": "Role Name",
+                        "type": "string"
+                    },
+                    "org_roles": {
+                        "description": "Roles the invitation granted in the organization at revocation.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Org Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "invited_user_email",
+                    "role_name",
+                    "org_roles"
+                ],
+                "title": "AuditLogEventInvitedUserRemovedV1",
+                "type": "object"
+            },
+            "AuditLogEventInvitedUserRoleUpdatedV1": {
+                "description": "A pending invitation's organization role was changed.",
+                "properties": {
+                    "event_type": {
+                        "const": "INVITED_USER_ROLE_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "invited_user_email": {
+                        "title": "Invited User Email",
+                        "type": "string"
+                    },
+                    "previous_role_name": {
+                        "description": "Previous membership role name. For a custom role this is an internal placeholder, and previous_org_roles carries the granted roles.",
+                        "title": "Previous Role Name",
+                        "type": "string"
+                    },
+                    "new_role_name": {
+                        "description": "New membership role name. For a custom role this is an internal placeholder, and new_org_roles carries the granted roles.",
+                        "title": "New Role Name",
+                        "type": "string"
+                    },
+                    "previous_org_roles": {
+                        "description": "Roles the invitation granted in the organization before the change.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Previous Org Roles",
+                        "type": "array"
+                    },
+                    "new_org_roles": {
+                        "description": "Roles the invitation grants in the organization after the change.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "New Org Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "invited_user_email",
+                    "previous_role_name",
+                    "new_role_name",
+                    "previous_org_roles",
+                    "new_org_roles"
+                ],
+                "title": "AuditLogEventInvitedUserRoleUpdatedV1",
+                "type": "object"
+            },
+            "AuditLogEventInvitedUserTeamAssignmentV1": {
+                "description": "A team and team role an invitation grants when accepted. Not itself an event\npayload.",
+                "properties": {
+                    "team_id": {
+                        "description": "ID of the team.",
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "description": "Name of the team.",
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "team_role_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Membership role name in the team, or null if none was set. For a custom team role this is an internal placeholder, and team_roles carries the granted roles.",
+                        "title": "Team Role Name"
+                    },
+                    "team_roles": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Roles the invitation grants in the team. Null on rows recorded before roles were recorded.",
+                        "title": "Team Roles"
+                    }
+                },
+                "required": [
+                    "team_id",
+                    "team_name",
+                    "team_role_name"
+                ],
+                "title": "AuditLogEventInvitedUserTeamAssignmentV1",
+                "type": "object"
+            },
+            "AuditLogEventInvitedUserTeamRoleUpdatedV1": {
+                "description": "A pending invitation was added to a team, or its team role was changed.",
+                "properties": {
+                    "event_type": {
+                        "const": "INVITED_USER_TEAM_ROLE_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "invited_user_email": {
+                        "title": "Invited User Email",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "previous_role_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Previous membership role name in the team. Null when the invitation was newly added to the team. For a custom team role this is an internal placeholder, and previous_team_roles carries the granted roles.",
+                        "title": "Previous Role Name"
+                    },
+                    "new_role_name": {
+                        "description": "New membership role name in the team. For a custom team role this is an internal placeholder, and new_team_roles carries the granted roles.",
+                        "title": "New Role Name",
+                        "type": "string"
+                    },
+                    "previous_team_roles": {
+                        "description": "Roles the invitation granted in the team before the change. Empty when the invitation was newly added to the team.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "Previous Team Roles",
+                        "type": "array"
+                    },
+                    "new_team_roles": {
+                        "description": "Roles the invitation grants in the team after the change.",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                        },
+                        "title": "New Team Roles",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "invited_user_email",
+                    "team_id",
+                    "team_name",
+                    "previous_role_name",
+                    "new_role_name",
+                    "previous_team_roles",
+                    "new_team_roles"
+                ],
+                "title": "AuditLogEventInvitedUserTeamRoleUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventLoopsCheckpointTtlUpdatedV1": {
                 "description": "A Loops checkpoint's TTL was set or removed.",
                 "properties": {
@@ -26393,6 +26795,47 @@
                 "title": "AuditLogEventOrganizationDefaultRolesUpdatedV1",
                 "type": "object"
             },
+            "AuditLogEventOrganizationIpAllowlistUpdatedV1": {
+                "description": "An administrator changed the organization's inference IP allowlist.",
+                "properties": {
+                    "event_type": {
+                        "const": "ORGANIZATION_IP_ALLOWLIST_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "organization_id": {
+                        "title": "Organization Id",
+                        "type": "string"
+                    },
+                    "organization_name": {
+                        "title": "Organization Name",
+                        "type": "string"
+                    },
+                    "previous_cidrs": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Previous Cidrs",
+                        "type": "array"
+                    },
+                    "new_cidrs": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "New Cidrs",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "organization_id",
+                    "organization_name",
+                    "previous_cidrs",
+                    "new_cidrs"
+                ],
+                "title": "AuditLogEventOrganizationIpAllowlistUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventPredefinedIdentityProviderConfigV1": {
                 "description": "Settings of a predefined identity provider, as recorded on an identity provider event. Not\nitself an event payload.",
                 "properties": {
@@ -27215,6 +27658,47 @@
                 "title": "AuditLogEventTeamDeletedV1",
                 "type": "object"
             },
+            "AuditLogEventTeamIpAllowlistUpdatedV1": {
+                "description": "An administrator changed a team's inference IP allowlist.",
+                "properties": {
+                    "event_type": {
+                        "const": "TEAM_IP_ALLOWLIST_UPDATED",
+                        "title": "Event Type",
+                        "type": "string"
+                    },
+                    "team_id": {
+                        "title": "Team Id",
+                        "type": "string"
+                    },
+                    "team_name": {
+                        "title": "Team Name",
+                        "type": "string"
+                    },
+                    "previous_cidrs": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Previous Cidrs",
+                        "type": "array"
+                    },
+                    "new_cidrs": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "New Cidrs",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "event_type",
+                    "team_id",
+                    "team_name",
+                    "previous_cidrs",
+                    "new_cidrs"
+                ],
+                "title": "AuditLogEventTeamIpAllowlistUpdatedV1",
+                "type": "object"
+            },
             "AuditLogEventTeamUpdatedV1": {
                 "description": "A team was updated.",
                 "properties": {
@@ -27263,7 +27747,8 @@
                                 "enum": [
                                     "logs",
                                     "metrics",
-                                    "genai_traces"
+                                    "genai_traces",
+                                    "traces"
                                 ],
                                 "type": "string"
                             },
@@ -27306,7 +27791,8 @@
                                 "enum": [
                                     "logs",
                                     "metrics",
-                                    "genai_traces"
+                                    "genai_traces",
+                                    "traces"
                                 ],
                                 "type": "string"
                             },
@@ -27343,7 +27829,8 @@
                                 "enum": [
                                     "logs",
                                     "metrics",
-                                    "genai_traces"
+                                    "genai_traces",
+                                    "traces"
                                 ],
                                 "type": "string"
                             },
@@ -27372,6 +27859,30 @@
                             }
                         ],
                         "title": "Enabled"
+                    },
+                    "previous_endpoint_origin": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Scheme, host, and optional port before an endpoint change. Null for older events or when the endpoint did not change.",
+                        "title": "Previous Endpoint Origin"
+                    },
+                    "new_endpoint_origin": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Scheme, host, and optional port after an endpoint change. Null for older events or when the endpoint did not change.",
+                        "title": "New Endpoint Origin"
                     }
                 },
                 "required": [
@@ -27379,7 +27890,9 @@
                     "export_type",
                     "event_type",
                     "credential_rotated",
-                    "enabled"
+                    "enabled",
+                    "previous_endpoint_origin",
+                    "new_endpoint_origin"
                 ],
                 "title": "AuditLogEventTelemetryExportUpdatedV1",
                 "type": "object"
@@ -27871,6 +28384,10 @@
                     "USER_TEAM_ROLE_UPDATED",
                     "USER_REMOVED_FROM_TEAM",
                     "USER_REMOVED",
+                    "INVITED_USER_ROLE_UPDATED",
+                    "INVITED_USER_TEAM_ROLE_UPDATED",
+                    "INVITED_USER_REMOVED_FROM_TEAM",
+                    "INVITED_USER_REMOVED",
                     "TEAM_CREATED",
                     "TEAM_UPDATED",
                     "TEAM_DELETED",
@@ -27911,6 +28428,8 @@
                     "TRUST_RULE_UPDATED",
                     "TRUST_RULE_DELETED",
                     "ORGANIZATION_API_KEY_SETTINGS_UPDATED",
+                    "ORGANIZATION_IP_ALLOWLIST_UPDATED",
+                    "TEAM_IP_ALLOWLIST_UPDATED",
                     "CUSTOM_ROLE_CREATED",
                     "CUSTOM_ROLE_UPDATED",
                     "CUSTOM_ROLE_DELETED",
@@ -27935,8 +28454,41 @@
                         "type": "string"
                     },
                     "role_name": {
+                        "description": "Membership role name in the organization. For a custom-role invitation this is an internal placeholder, and org_roles carries the granted roles.",
                         "title": "Role Name",
                         "type": "string"
+                    },
+                    "teams": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "$ref": "#/components/schemas/AuditLogEventInvitedUserTeamAssignmentV1"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Teams and team roles the invite grants when accepted. Null when the inviting path did not record teams.",
+                        "title": "Teams"
+                    },
+                    "org_roles": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "$ref": "#/components/schemas/AuditLogEventDefaultRoleV1"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Roles the invitation grants in the organization. Null on rows recorded before roles were recorded, or when the inviting path did not record them.",
+                        "title": "Org Roles"
                     }
                 },
                 "required": [
@@ -28722,7 +29274,7 @@
                         "type": "string"
                     },
                     "deployments_count": {
-                        "description": "Number of deployments of the model",
+                        "description": "Number of deployments of the model that the caller can read",
                         "title": "Deployments Count",
                         "type": "integer"
                     },
@@ -28735,7 +29287,7 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "Unique identifier of the production deployment of the model",
+                        "description": "Unique identifier of the production deployment of the model, or null if it has none or the caller can't read it",
                         "title": "Production Deployment Id"
                     },
                     "development_deployment_id": {
@@ -28747,11 +29299,11 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "Unique identifier of the development deployment of the model",
+                        "description": "Unique identifier of the development deployment of the model, or null if it has none or the caller can't read it",
                         "title": "Development Deployment Id"
                     },
                     "instance_type_name": {
-                        "description": "Name of the instance type for the production deployment of the model",
+                        "description": "Instance type of a readable deployment, or an empty string when deployment access is withheld",
                         "title": "Instance Type Name",
                         "type": "string"
                     },
@@ -31866,7 +32418,7 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "Current deployment of the environment"
+                        "description": "Current deployment of the environment, or null if it has none or the caller can't read the environment's deployments"
                     },
                     "candidate_deployment": {
                         "anyOf": [
@@ -31878,7 +32430,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Candidate deployment being promoted to the environment, if a promotion is in progress"
+                        "description": "Candidate deployment being promoted to the environment, if a promotion is in progress. Null if the caller can't read the environment's deployments"
                     },
                     "in_progress_promotion": {
                         "anyOf": [
@@ -31890,7 +32442,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Details of the in-progress promotion, if any"
+                        "description": "Details of the in-progress promotion, if any. Null if the caller can't read the environment's deployments"
                     },
                     "autoscaling_settings": {
                         "$ref": "#/components/schemas/AutoscalingSettingsV1",
@@ -32226,7 +32778,7 @@
                         "type": "string"
                     },
                     "targets": {
-                        "description": "Where the rule sends traffic. Empty if the target has been deleted.",
+                        "description": "Where the rule sends traffic. Empty if the target was deleted or the caller cannot read the target deployment.",
                         "items": {
                             "$ref": "#/components/schemas/TrafficRoutingTargetV1"
                         },
@@ -33156,7 +33708,7 @@
                         "type": "string"
                     },
                     "deployments_count": {
-                        "description": "Number of deployments of the chain",
+                        "description": "Number of chain deployments the caller can read",
                         "title": "Deployments Count",
                         "type": "integer"
                     },
@@ -33676,7 +34228,7 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "Current chain deployment of the environment"
+                        "description": "Current chain deployment of the environment, or null if it has none or the caller can't read the environment's deployments"
                     },
                     "candidate_deployment": {
                         "anyOf": [
@@ -33688,7 +34240,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Candidate chain deployment being promoted to the environment, if a promotion is in progress"
+                        "description": "Candidate chain deployment being promoted to the environment, if a promotion is in progress. Null if the caller can't read the environment's deployments"
                     },
                     "in_progress_promotion": {
                         "anyOf": [
@@ -33700,7 +34252,7 @@
                             }
                         ],
                         "default": null,
-                        "description": "Details of the in-progress promotion, if any"
+                        "description": "Details of the in-progress promotion, if any. Null if the caller can't read the environment's deployments"
                     }
                 },
                 "required": [
@@ -34950,9 +35502,45 @@
                         "examples": [
                             "spot"
                         ]
+                    },
+                    "fabric": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CreateTrainingJobFabricV1"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Network fabric requirements for the training job. RDMA is available only to organizations with it enabled, on supported Alibaba clusters."
                     }
                 },
                 "title": "CreateTrainingJobComputeV1",
+                "type": "object"
+            },
+            "CreateTrainingJobFabricV1": {
+                "additionalProperties": false,
+                "description": "Network fabric requirements for a training job.",
+                "properties": {
+                    "use_rdma": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Whether the job needs an RDMA network fabric. Requires a GPU.",
+                        "examples": [
+                            true
+                        ],
+                        "title": "Use Rdma"
+                    }
+                },
+                "title": "CreateTrainingJobFabricV1",
                 "type": "object"
             },
             "CreateTrainingJobImageV1": {
@@ -35033,6 +35621,21 @@
                         ],
                         "title": "Environment Variables",
                         "type": "object"
+                    },
+                    "runtime_secrets": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Runtime Secrets"
                     },
                     "artifacts": {
                         "description": "Runtime artifacts for the training job.",
@@ -35158,6 +35761,7 @@
                                 },
                                 "availability_model": "spot",
                                 "cpu_count": 1,
+                                "fabric": null,
                                 "memory": "2Gi",
                                 "node_count": 1
                             }
@@ -35184,6 +35788,7 @@
                                 "oidc": {
                                     "enabled": false
                                 },
+                                "runtime_secrets": null,
                                 "start_commands": [
                                     "python main.py"
                                 ]
@@ -42058,6 +42663,22 @@
                         ],
                         "title": "Secrets"
                     },
+                    "runtime_secrets": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Names of the secrets the deployment's pods may read, as in a Truss config. When set, the pods get only these and hf_access_token. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here. Can't be set with secrets.",
+                        "title": "Runtime Secrets"
+                    },
                     "name": {
                         "description": "Name of the model",
                         "title": "Name",
@@ -42352,6 +42973,22 @@
                             }
                         ],
                         "title": "Secrets"
+                    },
+                    "runtime_secrets": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Names of the secrets the deployment's pods may read, as in a Truss config. When set, the pods get only these and hf_access_token. A custom engine build pulls the engine image with the DOCKER_REGISTRY_<host> secrets named here. Can't be set with secrets.",
+                        "title": "Runtime Secrets"
                     }
                 },
                 "required": [
@@ -47804,7 +48441,7 @@
                 "type": "object"
             },
             "TokenExchangeRequestV1": {
-                "description": "An RFC 8693 token exchange request naming the trust rule to check as its audience.",
+                "description": "A token exchange request (RFC 8693). The trust rule goes in `audience`. Clients that can't\nsend `audience`, such as the OpenAI Python SDK, send `identity_provider_id` and\n`service_account_id` instead.",
                 "properties": {
                     "grant_type": {
                         "description": "Always `urn:ietf:params:oauth:grant-type:token-exchange`",
@@ -47832,13 +48469,55 @@
                         "type": "string"
                     },
                     "audience": {
-                        "description": "ID of the trust rule to check the JWT against",
+                        "anyOf": [
+                            {
+                                "maxLength": 64,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "ID of the trust rule to check the JWT against. Leave it out when you send `identity_provider_id`.",
                         "examples": [
                             "abcd1234"
                         ],
-                        "maxLength": 64,
-                        "title": "Audience",
-                        "type": "string"
+                        "title": "Audience"
+                    },
+                    "identity_provider_id": {
+                        "anyOf": [
+                            {
+                                "maxLength": 75,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Only for clients that can't send `audience`, such as the OpenAI Python SDK. Despite its name, this is not a Baseten identity provider ID: it holds `trust-rule-` followed by the trust rule's ID. Send it with `service_account_id` and without `audience`.",
+                        "examples": [
+                            "trust-rule-abcd1234"
+                        ],
+                        "title": "Identity Provider Id"
+                    },
+                    "service_account_id": {
+                        "anyOf": [
+                            {
+                                "maxLength": 64,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "ID of the trust rule's service account. Required with `identity_provider_id`, and accepted only with it. The exchange fails if this isn't the rule's service account.",
+                        "examples": [
+                            "wxyz5678"
+                        ],
+                        "title": "Service Account Id"
                     },
                     "requested_token_type": {
                         "anyOf": [
@@ -47871,8 +48550,7 @@
                 "required": [
                     "grant_type",
                     "subject_token",
-                    "subject_token_type",
-                    "audience"
+                    "subject_token_type"
                 ],
                 "title": "TokenExchangeRequestV1",
                 "type": "object"

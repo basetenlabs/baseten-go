@@ -472,6 +472,17 @@ func (c *Client) DeleteTeamsUsers(ctx context.Context, teamId string, userId str
 	})
 }
 
+// DeleteTelemetryExportConfigs: Deletes a telemetry export configuration
+func (c *Client) DeleteTelemetryExportConfigs(ctx context.Context, id string) (*TelemetryExportConfigTombstone, error) {
+	return doJSON[TelemetryExportConfigTombstone](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/telemetry_export_configs/%s",
+		pathArgs:     []any{id},
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // DeleteTrainingProjects: Deletes a training project
 func (c *Client) DeleteTrainingProjects(ctx context.Context, trainingProjectId string) (*TrainingProjectTombstone, error) {
 	return doJSON[TrainingProjectTombstone](c, ctx, apiRequest{
@@ -1922,13 +1933,23 @@ func (c *Client) GetTeamsUsersUserId(ctx context.Context, teamId string, userId 
 	})
 }
 
-// GetTelemetryExportConfig: Gets the telemetry export configuration
-func (c *Client) GetTelemetryExportConfig(ctx context.Context, params GetV1TelemetryExportConfigParams) (*TelemetryExportConfig, error) {
+// GetTelemetryExportConfigs: Lists telemetry export configurations
+func (c *Client) GetTelemetryExportConfigs(ctx context.Context) (*TelemetryExportConfigs, error) {
+	return doJSON[TelemetryExportConfigs](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/telemetry_export_configs",
+		pathArgs:     nil,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// GetTelemetryExportConfigsId: Gets a telemetry export configuration by ID
+func (c *Client) GetTelemetryExportConfigsId(ctx context.Context, id string) (*TelemetryExportConfig, error) {
 	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
 		method:       "GET",
-		pathFmt:      "/v1/telemetry_export_config",
-		pathArgs:     nil,
-		queryParams:  params,
+		pathFmt:      "/v1/telemetry_export_configs/%s",
+		pathArgs:     []any{id},
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})
@@ -2651,11 +2672,11 @@ func (c *Client) PatchTeamsUsers(ctx context.Context, teamId string, userId stri
 	})
 }
 
-// PatchTelemetryExportConfig: Partially updates a telemetry export configuration
-func (c *Client) PatchTelemetryExportConfig(ctx context.Context, id string, body PatchTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
+// PatchTelemetryExportConfigs: Partially updates a telemetry export configuration
+func (c *Client) PatchTelemetryExportConfigs(ctx context.Context, id string, body UpdateTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
 	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
 		method:       "PATCH",
-		pathFmt:      "/v1/telemetry_export_config/%s",
+		pathFmt:      "/v1/telemetry_export_configs/%s",
 		pathArgs:     []any{id},
 		body:         body,
 		successCodes: []int{200},
@@ -3589,11 +3610,11 @@ func (c *Client) PostTeamsUsers(ctx context.Context, teamId string, body CreateT
 	})
 }
 
-// PostTelemetryExportConfig: Creates a telemetry export configuration
-func (c *Client) PostTelemetryExportConfig(ctx context.Context, body CreateTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
+// PostTelemetryExportConfigs: Creates a telemetry export configuration
+func (c *Client) PostTelemetryExportConfigs(ctx context.Context, body CreateTelemetryExportConfigRequest) (*TelemetryExportConfig, error) {
 	return doJSON[TelemetryExportConfig](c, ctx, apiRequest{
 		method:       "POST",
-		pathFmt:      "/v1/telemetry_export_config",
+		pathFmt:      "/v1/telemetry_export_configs",
 		pathArgs:     nil,
 		body:         body,
 		successCodes: []int{200},

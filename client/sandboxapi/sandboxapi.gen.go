@@ -190,6 +190,24 @@ func (e ProcessUpgradeState) Valid() bool {
 	}
 }
 
+// Defines values for GetProcessIdentifierLogsRawParamsStream.
+const (
+	GetProcessIdentifierLogsRawParamsStream_stderr GetProcessIdentifierLogsRawParamsStream = "stderr"
+	GetProcessIdentifierLogsRawParamsStream_stdout GetProcessIdentifierLogsRawParamsStream = "stdout"
+)
+
+// Valid indicates whether the value is a known member of the GetProcessIdentifierLogsRawParamsStream enum.
+func (e GetProcessIdentifierLogsRawParamsStream) Valid() bool {
+	switch e {
+	case GetProcessIdentifierLogsRawParamsStream_stderr:
+		return true
+	case GetProcessIdentifierLogsRawParamsStream_stdout:
+		return true
+	default:
+		return false
+	}
+}
+
 // ApplyEditRequest defines model for ApplyEditRequest.
 type ApplyEditRequest struct {
 	CodeEdit string  `json:"codeEdit"`
@@ -1010,6 +1028,21 @@ type PutFilesystemPathMultipartBody struct {
 	// Permissions Octal mode applied when the file is created (default 0644); an existing file keeps its mode
 	Permissions *string `json:"permissions,omitempty"`
 }
+
+// GetProcessIdentifierLogsRawParams defines parameters for GetProcessIdentifierLogsRaw.
+type GetProcessIdentifierLogsRawParams struct {
+	// Stream Output stream: stdout (default) or stderr
+	Stream *GetProcessIdentifierLogsRawParamsStream `form:"stream,omitempty" json:"stream,omitempty"`
+
+	// Offset Absolute offset of the first byte to return. Defaults to the first retained byte.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// Limit Most bytes to return. Absent or 0: everything up to the current end of the output.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetProcessIdentifierLogsRawParamsStream defines parameters for GetProcessIdentifierLogsRaw.
+type GetProcessIdentifierLogsRawParamsStream string
 
 // GetProcessIdentifierWaitParams defines parameters for GetProcessIdentifierWait.
 type GetProcessIdentifierWaitParams struct {
