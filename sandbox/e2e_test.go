@@ -1744,10 +1744,10 @@ func TestE2ENetworkProxyInjectsSecretHeader(t *testing.T) {
 	host := previewURL.Hostname()
 
 	network := &sandbox.Network{
-		Firewall: &sandbox.Firewall{Rulesets: []sandbox.FirewallRuleset{sandbox.FirewallRulesetProxy}},
-		Proxy: &sandbox.Proxy{
+		Firewall: &sandbox.NetworkFirewall{Rulesets: []sandbox.NetworkFirewallRuleset{sandbox.NetworkFirewallRulesetProxy}},
+		Proxy: &sandbox.NetworkProxy{
 			AllowedDomains: []string{host},
-			Routing: []sandbox.ProxyRoutingRule{{
+			Routing: []sandbox.NetworkProxyRoutingRule{{
 				Destinations: []string{host},
 				Headers:      map[string]string{"X-E2E-Injected": "{{SECRET:e2e}}"},
 				Secrets:      map[string]string{"e2e": secret},

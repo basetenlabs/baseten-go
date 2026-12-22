@@ -73,7 +73,7 @@ func TestInfoFromAPI(t *testing.T) {
 		require.Equal(t, 7*day, policies[2].After)
 		require.Equal(t, Port{Target: 8080, Name: "api", Protocol: PortProtocolHTTP}, info.Ports[0])
 		require.Equal(t, FileSystem{MaxMemoryUsage: "80%"}, *info.FileSystem)
-		require.Equal(t, FirewallRulesetProxy, info.Network.Firewall.Rulesets[0])
+		require.Equal(t, NetworkFirewallRulesetProxy, info.Network.Firewall.Rulesets[0])
 		proxy := info.Network.Proxy
 		require.Len(t, proxy.AllowedDomains, 2)
 		require.Equal(t, "*.pypi.org", proxy.AllowedDomains[1])
@@ -200,12 +200,12 @@ func TestNetworkToAPI(t *testing.T) {
 			`"routing":[{"body":{"user":"sb"},"destinations":["*"],"headers":{"Authorization":"Bearer {{SECRET:key}}"},`+
 			`"secrets":{"key":"sk-test"}}]}}`,
 		marshal(t, &Network{
-			Firewall: &Firewall{Rulesets: []FirewallRuleset{FirewallRulesetProxy}},
-			Proxy: &Proxy{
+			Firewall: &NetworkFirewall{Rulesets: []NetworkFirewallRuleset{NetworkFirewallRulesetProxy}},
+			Proxy: &NetworkProxy{
 				AllowedDomains: []string{"api.openai.com"},
 				// An empty but set slice is sent.
 				Bypass: []string{},
-				Routing: []ProxyRoutingRule{{
+				Routing: []NetworkProxyRoutingRule{{
 					Destinations: []string{"*"},
 					Headers:      map[string]string{"Authorization": "Bearer {{SECRET:key}}"},
 					Body:         map[string]string{"user": "sb"},
@@ -215,7 +215,7 @@ func TestNetworkToAPI(t *testing.T) {
 		}))
 	// Unknown rulesets pass through.
 	require.Equal(t, `{"firewall":{"rulesets":["strict"]}}`,
-		marshal(t, &Network{Firewall: &Firewall{Rulesets: []FirewallRuleset{"strict"}}}))
+		marshal(t, &Network{Firewall: &NetworkFirewall{Rulesets: []NetworkFirewallRuleset{"strict"}}}))
 	require.Equal(t, `{"firewall":{},"proxy":{"forbidden_domains":["*.example.com"]}}`,
-		marshal(t, &Network{Firewall: &Firewall{}, Proxy: &Proxy{ForbiddenDomains: []string{"*.example.com"}}}))
+		marshal(t, &Network{Firewall: &NetworkFirewall{}, Proxy: &NetworkProxy{ForbiddenDomains: []string{"*.example.com"}}}))
 }

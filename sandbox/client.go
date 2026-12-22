@@ -197,8 +197,7 @@ type CreateOptions struct {
 
 	// Network is the sandbox's outbound network configuration. It cannot be
 	// updated later. A non-empty one requires the sandbox network feature for
-	// the team; without it, Create returns an [*APIError] with Status 403 and
-	// Details["error_code"] "FEATURE_NOT_ENABLED".
+	// the team; without it, Create returns an [*APIError] with Status 403.
 	Network *Network
 }
 

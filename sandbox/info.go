@@ -222,37 +222,37 @@ type VolumeMount struct {
 type Network struct {
 	// Firewall restricts the sandbox's outbound traffic, nil for no
 	// restriction.
-	Firewall *Firewall
+	Firewall *NetworkFirewall
 
 	// Proxy configures the platform proxy, nil when it is not configured.
-	Proxy *Proxy
+	Proxy *NetworkProxy
 }
 
-// FirewallRuleset is a set of firewall rules. Other values may be added, so do
-// not treat the constants as exhaustive.
-type FirewallRuleset string
+// NetworkFirewallRuleset is a set of firewall rules. Other values may be added,
+// so do not treat the constants as exhaustive.
+type NetworkFirewallRuleset string
 
-// Values for FirewallRuleset.
+// Values for NetworkFirewallRuleset.
 const (
-	// FirewallRulesetDefault applies no restriction.
-	FirewallRulesetDefault FirewallRuleset = "default"
+	// NetworkFirewallRulesetDefault applies no restriction.
+	NetworkFirewallRulesetDefault NetworkFirewallRuleset = "default"
 
-	// FirewallRulesetProxy allows outbound traffic only to the platform proxy,
-	// plus DNS and the platform's own traffic. Enforced on the host, so a
-	// process that ignores the proxy settings cannot bypass it. Requires
+	// NetworkFirewallRulesetProxy allows outbound traffic only to the platform
+	// proxy, plus DNS and the platform's own traffic. Enforced on the host, so
+	// a process that ignores the proxy settings cannot bypass it. Requires
 	// [Network.Proxy].
-	FirewallRulesetProxy FirewallRuleset = "proxy"
+	NetworkFirewallRulesetProxy NetworkFirewallRuleset = "proxy"
 )
 
-// Firewall restricts a sandbox's outbound traffic.
-type Firewall struct {
+// NetworkFirewall restricts a sandbox's outbound traffic.
+type NetworkFirewall struct {
 	// Rulesets are the rulesets to apply, at least one.
-	Rulesets []FirewallRuleset
+	Rulesets []NetworkFirewallRuleset
 }
 
-// Proxy configures the platform proxy a sandbox's HTTP traffic goes through.
-// Domains may use wildcards, such as *.example.com.
-type Proxy struct {
+// NetworkProxy configures the platform proxy a sandbox's HTTP traffic goes
+// through. Domains may use wildcards, such as *.example.com.
+type NetworkProxy struct {
 	// AllowedDomains, when set, are the only domains the sandbox can reach.
 	// Cannot be combined with ForbiddenDomains.
 	AllowedDomains []string
@@ -267,14 +267,14 @@ type Proxy struct {
 	Bypass []string
 
 	// Routing are the rules that add headers and body fields to requests.
-	Routing []ProxyRoutingRule
+	Routing []NetworkProxyRoutingRule
 }
 
-// ProxyRoutingRule adds headers and body fields to the proxied requests to
-// some destinations. Header and body values may reference the rule's secrets
+// NetworkProxyRoutingRule adds headers and body fields to the proxied requests
+// to some destinations. Header and body values may reference the rule's secrets
 // as {{SECRET:name}}, which the proxy replaces with the secret's value, so the
 // sandbox never sees it.
-type ProxyRoutingRule struct {
+type NetworkProxyRoutingRule struct {
 	// Destinations are the domains the rule applies to. ["*"] applies it to
 	// every destination.
 	Destinations []string
@@ -287,7 +287,7 @@ type ProxyRoutingRule struct {
 
 	// Secrets are the values {{SECRET:name}} references resolve to, by name.
 	// They are write-only: the server stores them encrypted and never returns
-	// them, so they are always nil in [Info.Network].
+	// them, so they are always empty in [Info.Network].
 	Secrets map[string]string
 }
 
@@ -575,19 +575,19 @@ func networkFromAPI(network *managementapi.SandboxNetwork) *Network {
 	}
 	result := &Network{}
 	if network.Firewall != nil {
-		result.Firewall = &Firewall{}
+		result.Firewall = &NetworkFirewall{}
 		for _, ruleset := range deref(network.Firewall.Rulesets) {
-			result.Firewall.Rulesets = append(result.Firewall.Rulesets, FirewallRuleset(ruleset))
+			result.Firewall.Rulesets = append(result.Firewall.Rulesets, NetworkFirewallRuleset(ruleset))
 		}
 	}
 	if proxy := network.Proxy; proxy != nil {
-		result.Proxy = &Proxy{
+		result.Proxy = &NetworkProxy{
 			AllowedDomains:   deref(proxy.AllowedDomains),
 			ForbiddenDomains: deref(proxy.ForbiddenDomains),
 			Bypass:           deref(proxy.Bypass),
 		}
 		for _, rule := range deref(proxy.Routing) {
-			result.Proxy.Routing = append(result.Proxy.Routing, ProxyRoutingRule{
+			result.Proxy.Routing = append(result.Proxy.Routing, NetworkProxyRoutingRule{
 				Destinations: deref(rule.Destinations),
 				Headers:      deref(rule.Headers),
 				Body:         deref(rule.Body),

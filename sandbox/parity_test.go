@@ -108,9 +108,9 @@ func TestTypeParity(t *testing.T) {
 			name: "Network", ours: Network{}, generated: managementapi.SandboxNetwork{},
 			generatedOnly: map[string]string{"Subnet": "always default; creation refuses any other value"},
 		},
-		{name: "Firewall", ours: Firewall{}, generated: managementapi.SandboxFirewallConfig{}},
-		{name: "Proxy", ours: Proxy{}, generated: managementapi.SandboxProxyConfig{}},
-		{name: "ProxyRoutingRule", ours: ProxyRoutingRule{}, generated: managementapi.SandboxProxyTarget{}},
+		{name: "NetworkFirewall", ours: NetworkFirewall{}, generated: managementapi.SandboxFirewallConfig{}},
+		{name: "NetworkProxy", ours: NetworkProxy{}, generated: managementapi.SandboxProxyConfig{}},
+		{name: "NetworkProxyRoutingRule", ours: NetworkProxyRoutingRule{}, generated: managementapi.SandboxProxyTarget{}},
 		{
 			name: "DriveMount/Info", ours: DriveMount{}, generated: sandboxapi.DriveMountInfo{},
 			generatedOnly: map[string]string{

@@ -238,8 +238,8 @@ func TestCreate(t *testing.T) {
 				`"network":{"firewall":{"rulesets":["proxy"]},"proxy":{"routing":[{"destinations":["*"],"headers":{"X-Key":"{{SECRET:key}}"}}]}}}`)
 		result, err := cp.client(t, ClientOptions{}).Create(t.Context(), CreateOptions{
 			Network: &Network{
-				Firewall: &Firewall{Rulesets: []FirewallRuleset{FirewallRulesetProxy}},
-				Proxy: &Proxy{Routing: []ProxyRoutingRule{{
+				Firewall: &NetworkFirewall{Rulesets: []NetworkFirewallRuleset{NetworkFirewallRulesetProxy}},
+				Proxy: &NetworkProxy{Routing: []NetworkProxyRoutingRule{{
 					Destinations: []string{"*"},
 					Headers:      map[string]string{"X-Key": "{{SECRET:key}}"},
 					Secrets:      map[string]string{"key": "value"},
@@ -262,7 +262,7 @@ func TestCreate(t *testing.T) {
 			`{"code":"FORBIDDEN","message":"Sandbox network settings are not enabled for this team. Remove the network field to create the sandbox.",`+
 				`"details":{"error_code":"FEATURE_NOT_ENABLED","feature":"baseten-sandbox-network"}}`)
 		_, err := cp.client(t, ClientOptions{}).Create(t.Context(), CreateOptions{
-			Network: &Network{Proxy: &Proxy{AllowedDomains: []string{"pypi.org"}}},
+			Network: &Network{Proxy: &NetworkProxy{AllowedDomains: []string{"pypi.org"}}},
 		})
 		apiErr := require.ErrorAs[*APIError](t, err)
 		require.Equal(t, 403, apiErr.Status)
