@@ -11507,7 +11507,7 @@ type SandboxMetrics struct {
 
 // SandboxNetwork Network configuration for a sandbox including firewall rulesets, domain filtering, and proxy settings. Creating a sandbox with a non-empty network requires the sandbox network feature for the team; without it, creation returns 403 with details.error_code FEATURE_NOT_ENABLED.
 type SandboxNetwork struct {
-	// Firewall Restricts the sandbox's outbound traffic to the platform proxy. Enforced on the host, so processes that ignore the proxy settings cannot bypass it.
+	// Firewall Restricts the sandbox's outbound traffic to the platform proxy. Enforced on the host, so processes that ignore the proxy settings cannot bypass it. Omitted from responses when the sandbox has only rulesets this API does not support.
 	Firewall *SandboxFirewallConfig `json:"firewall,omitempty"`
 
 	// Proxy Proxy configuration for routing sandbox HTTP traffic through the platform proxy with MITM inspection and per-destination header/body injection
@@ -11609,13 +11609,13 @@ type SandboxPreviewTtl = string
 
 // SandboxProxyConfig Proxy configuration for routing sandbox HTTP traffic through the platform proxy with MITM inspection and per-destination header/body injection
 type SandboxProxyConfig struct {
-	// AllowedDomains List of allowed external domains (allowlist). When set, only these domains are reachable. Supports wildcards (e.g. *.storage.example.com).
+	// AllowedDomains List of allowed external domains (allowlist). When set, only these domains are reachable through the proxy. Supports wildcards (e.g. *.storage.example.com). Enforced by the platform proxy; set firewall.rulesets to [proxy] to apply it to every process in the sandbox, including those that ignore the proxy environment variables.
 	AllowedDomains *[]string `json:"allowed_domains,omitempty"`
 
-	// Bypass Domains that bypass the proxy entirely via the NO_PROXY directive. Traffic to these destinations goes direct, not through the CONNECT tunnel. Supports wildcards. Note that localhost, private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), 169.254.169.254, .local and .internal are always bypassed by default.
+	// Bypass Domains that bypass the proxy entirely via the NO_PROXY directive. Traffic to these destinations goes direct, not through the CONNECT tunnel. Supports wildcards. Note that localhost, private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), 169.254.169.254, .local and .internal are always bypassed by default. Not usable with firewall.rulesets [proxy], which blocks direct connections to these domains.
 	Bypass *[]string `json:"bypass,omitempty"`
 
-	// ForbiddenDomains List of forbidden external domains (denylist). When set, all domains except these are reachable. Supports wildcards (e.g. *.malware.com). Cannot be combined with allowed_domains.
+	// ForbiddenDomains List of forbidden external domains (denylist). When set, all domains except these are reachable through the proxy. Supports wildcards (e.g. *.malware.com). Cannot be combined with allowed_domains. Enforced by the platform proxy; set firewall.rulesets to [proxy] to apply it to every process in the sandbox, including those that ignore the proxy environment variables.
 	ForbiddenDomains *[]string `json:"forbidden_domains,omitempty"`
 
 	// Routing Per-destination routing rules with header/body injection and secrets. Use destinations ["*"] for global rules that apply to all destinations.
