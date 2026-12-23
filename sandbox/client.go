@@ -72,6 +72,7 @@ type Client struct {
 	api        *managementapi.Client
 	images     *ImageClient
 	volumes    *VolumeClient
+	snapshots  *SnapshotClient
 }
 
 // NewClient creates a Client without making a network request.
@@ -134,6 +135,7 @@ func NewClient(opts ClientOptions) (*Client, error) {
 	}
 	c.images = &ImageClient{client: c}
 	c.volumes = &VolumeClient{client: c}
+	c.snapshots = &SnapshotClient{client: c}
 	return c, nil
 }
 
@@ -202,7 +204,7 @@ type CreateOptions struct {
 }
 
 // CreateResult is a created sandbox: a [Sandbox] to work in, plus its record
-// as of creation.
+// as of creation. [Client.Create] and [Client.Fork] return one.
 type CreateResult struct {
 	*Sandbox
 
@@ -240,6 +242,82 @@ func (c *Client) Create(ctx context.Context, opts CreateOptions) (*CreateResult,
 	if err != nil {
 		return nil, controlPlaneError(err)
 	}
+	return c.createResult(created)
+}
+
+// ForkOptions are the options for [Client.Fork], with exactly one source:
+// SourceName or SnapshotID. Unset fields are omitted, so the new sandbox
+// takes them from its source.
+type ForkOptions struct {
+	// SourceName is the name of a running sandbox to copy the current state
+	// of. It keeps running unchanged. It must not mount a persistent volume,
+	// which stays attached to it. Cannot be combined with SnapshotID.
+	SourceName string
+
+	// SnapshotID is the identifier of a [SnapshotStatusReady] snapshot to
+	// start from. Several sandboxes can be forked from one snapshot at the
+	// same time. Cannot be combined with SourceName.
+	SnapshotID string
+
+	// Name is the new sandbox's unique name. Names of failed or terminated
+	// sandboxes can be reused; an active sandbox reserves its name. Required.
+	Name string
+
+	// Envs are added on top of the source's environment variables, by name. A
+	// variable the source already has takes this value; every other one is
+	// kept.
+	Envs map[string]EnvValue
+
+	// Labels are the new sandbox's labels. The source's labels are not
+	// copied.
+	Labels map[string]string
+
+	// Lifecycle replaces the source's. Nil keeps the source sandbox's
+	// lifecycle or, for a snapshot, its sandbox's lifecycle while that sandbox
+	// exists and the default otherwise.
+	Lifecycle *Lifecycle
+}
+
+// Fork creates a sandbox from the current state of a running sandbox, or from
+// a snapshot, with its memory and filesystem. The new sandbox runs the image,
+// memory, CPU, region, and ports of the source, or of the snapshot's sandbox.
+// It becomes ready asynchronously, so check its status before using it.
+func (c *Client) Fork(ctx context.Context, opts ForkOptions) (*CreateResult, error) {
+	if (opts.SourceName == "") == (opts.SnapshotID == "") {
+		return nil, errors.New("exactly one of SourceName and SnapshotID is required")
+	}
+	if opts.Name == "" {
+		return nil, errors.New("Name is required")
+	}
+	lifecycle, err := lifecycleToAPI(opts.Lifecycle)
+	if err != nil {
+		return nil, err
+	}
+	envs, labels := envsToAPI(opts.Envs), labelsToAPI(opts.Labels)
+	var forked *managementapi.Sandbox
+	if opts.SourceName != "" {
+		forked, err = c.api.ForkSandbox(ctx, opts.SourceName, managementapi.ForkSandboxParams{TeamId: c.teamID()}, managementapi.ForkSandboxRequest{
+			Name:      opts.Name,
+			Envs:      envs,
+			Labels:    labels,
+			Lifecycle: lifecycle,
+		})
+	} else {
+		forked, err = c.api.ForkSandboxSnapshot(ctx, opts.SnapshotID, managementapi.ForkSandboxSnapshotParams{TeamId: c.teamID()}, managementapi.ForkSandboxSnapshotRequest{
+			Name:      opts.Name,
+			Envs:      envs,
+			Labels:    labels,
+			Lifecycle: lifecycle,
+		})
+	}
+	if err != nil {
+		return nil, controlPlaneError(err)
+	}
+	return c.createResult(forked)
+}
+
+// createResult converts a sandbox record just created into a CreateResult.
+func (c *Client) createResult(created *managementapi.Sandbox) (*CreateResult, error) {
 	info, err := infoFromAPI(created)
 	if err != nil {
 		return nil, err
@@ -444,6 +522,60 @@ func (c *Client) Delete(ctx context.Context, opts DeleteOptions) (*Info, error) 
 		return nil, controlPlaneError(err)
 	}
 	info, err := infoFromAPI(deleted)
+	if err != nil {
+		return nil, err
+	}
+	return &info, nil
+}
+
+// ArchiveOptions are the options for [Client.Archive].
+type ArchiveOptions struct {
+	// Name is the sandbox's name. Required.
+	Name string
+}
+
+// Archive saves a deployed sandbox's filesystem and shuts it down, keeping its
+// name and configuration so [Client.Unarchive] can bring it back. The archive
+// holds the filesystem only, not memory or running processes. Archiving
+// continues after this returns, so the record shows the sandbox as
+// [StatusArchiving]; check its status until it is [StatusArchived]. An
+// archived sandbox does not count toward the sandbox quota. Archiving again
+// replaces the previous archive.
+func (c *Client) Archive(ctx context.Context, opts ArchiveOptions) (*Info, error) {
+	if opts.Name == "" {
+		return nil, errors.New("Name is required")
+	}
+	archived, err := c.api.ArchiveSandbox(ctx, opts.Name, managementapi.ArchiveSandboxParams{TeamId: c.teamID()})
+	if err != nil {
+		return nil, controlPlaneError(err)
+	}
+	return infoResult(archived)
+}
+
+// UnarchiveOptions are the options for [Client.Unarchive].
+type UnarchiveOptions struct {
+	// Name is the sandbox's name. Required.
+	Name string
+}
+
+// Unarchive brings an archived sandbox back from its archive, under the same
+// name and configuration, and it counts toward the sandbox quota again. The
+// record shows it as [StatusUnarchiving]; check its status with
+// [Client.GetInfo] until it is [StatusDeployed], with a client whose key can
+// write sandboxes: reading it with such a key is what moves it along.
+func (c *Client) Unarchive(ctx context.Context, opts UnarchiveOptions) (*Info, error) {
+	if opts.Name == "" {
+		return nil, errors.New("Name is required")
+	}
+	unarchived, err := c.api.UnarchiveSandbox(ctx, opts.Name, managementapi.UnarchiveSandboxParams{TeamId: c.teamID()})
+	if err != nil {
+		return nil, controlPlaneError(err)
+	}
+	return infoResult(unarchived)
+}
+
+func infoResult(sandbox *managementapi.Sandbox) (*Info, error) {
+	info, err := infoFromAPI(sandbox)
 	if err != nil {
 		return nil, err
 	}

@@ -411,10 +411,7 @@ func (s *PreviewService) DeleteToken(ctx context.Context, opts PreviewDeleteToke
 
 // checkName fails for a Sandbox without a name, one from SandboxFromURL.
 func (s *PreviewService) checkName() error {
-	if s.sandbox.name == "" {
-		return errors.New("previews need the sandbox's name, which a Sandbox from SandboxFromURL does not have; use Client.Get")
-	}
-	return nil
+	return s.sandbox.checkName("previews")
 }
 
 func previewInfoResult(preview *managementapi.SandboxPreview) (*PreviewInfo, error) {
