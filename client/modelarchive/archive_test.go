@@ -157,9 +157,10 @@ func TestBuildModelArchiveExternalPackageDirs(t *testing.T) {
 	writeFile(t, filepath.Join(extDir, "sub", "x.py"), "X\n")
 
 	rc, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ExternalPackageDirs: []string{"../shared_pkg"},
-		BundledPackagesDir:  "packages",
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../shared_pkg"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
 	})
 	require.NoError(t, err)
 	names := entryNames(readArchive(t, rc))
@@ -179,9 +180,10 @@ func TestBuildModelArchiveCustomBundledPackagesDir(t *testing.T) {
 	writeFile(t, filepath.Join(extDir, "shared.py"), "S\n")
 
 	rc, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ExternalPackageDirs: []string{"../shared_pkg"},
-		BundledPackagesDir:  "vendored",
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../shared_pkg"},
+		BundledPackagesDir:                 "vendored",
+		AllowExternalPackageDirsOutsideDir: true,
 	})
 	require.NoError(t, err)
 	names := entryNames(readArchive(t, rc))
@@ -229,9 +231,10 @@ func TestBuildModelArchiveDuplicateArchivePathErrors(t *testing.T) {
 	// The collision is found while enumerating, so it fails the build outright
 	// rather than surfacing partway through a read.
 	_, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ExternalPackageDirs: []string{"../shared_pkg"},
-		BundledPackagesDir:  "packages",
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../shared_pkg"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
 	})
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "duplicate archive entry")
@@ -502,10 +505,11 @@ func TestWalkModelArchiveMatchesBuild(t *testing.T) {
 	writeFile(t, filepath.Join(trussDir, "__pycache__", "junk.pyc"), "IGNORED")
 	writeFile(t, filepath.Join(extDir, "shared.py"), "S\n")
 	opts := modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ConfigYAMLOverride:  []byte("model_name: override\n"),
-		ExternalPackageDirs: []string{extDir},
-		BundledPackagesDir:  "packages",
+		Dir:                                trussDir,
+		ConfigYAMLOverride:                 []byte("model_name: override\n"),
+		ExternalPackageDirs:                []string{extDir},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
 	}
 
 	// The walk is what the build runs on, so the two must agree on every path
@@ -627,10 +631,11 @@ func TestWalkModelArchiveSharedExternalDirs(t *testing.T) {
 	// Two external dirs contributing the same directory is normal, so it is
 	// reported once rather than colliding.
 	files := walkFiles(t, modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ExternalPackageDirs: []string{"../a", "../b"},
-		BundledPackagesDir:  "packages",
-		IncludeDirsInWalk:   true,
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../a", "../b"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
+		IncludeDirsInWalk:                  true,
 	})
 	require.Equal(t, "config.yaml,packages/sub,packages/sub/a.py,packages/sub/b.py",
 		strings.Join(walkPaths(files), ","))
@@ -638,10 +643,11 @@ func TestWalkModelArchiveSharedExternalDirs(t *testing.T) {
 	// A file and a directory landing on one path is still a collision.
 	writeFile(t, filepath.Join(root, "c", "sub"), "not a dir\n")
 	err := modelarchive.WalkModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
-		Dir:                 trussDir,
-		ExternalPackageDirs: []string{"../a", "../c"},
-		BundledPackagesDir:  "packages",
-		IncludeDirsInWalk:   true,
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../a", "../c"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
+		IncludeDirsInWalk:                  true,
 	}, func(modelarchive.File) error { return nil })
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "duplicate archive entry")
@@ -669,4 +675,146 @@ func TestWalkModelArchiveIncludeDirsInWalk(t *testing.T) {
 		modelarchive.BuildModelArchiveOptions{Dir: dir, IncludeDirsInWalk: true})
 	require.NoError(t, err)
 	require.Equal(t, "config.yaml,model/model.py", strings.Join(entryNames(readArchive(t, rc)), ","))
+}
+
+// evalPath returns p made absolute with symlinks resolved, the form
+// [modelarchive.OutsideExternalPackageDir.Resolved] reports.
+func evalPath(t *testing.T, p string) string {
+	t.Helper()
+	abs, err := filepath.Abs(p)
+	require.NoError(t, err)
+	resolved, err := filepath.EvalSymlinks(abs)
+	require.NoError(t, err)
+	return resolved
+}
+
+func TestBuildModelArchiveExternalDirOutsideDirRejected(t *testing.T) {
+	root := t.TempDir()
+	trussDir := filepath.Join(root, "truss")
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(root, "shared_pkg", "shared.py"), "S\n")
+	writeFile(t, filepath.Join(root, "abs_pkg", "a.py"), "A\n")
+	// Shares the model directory's name as a prefix, so a string prefix check
+	// would wrongly call it inside.
+	writeFile(t, filepath.Join(root, "truss-evil", "e.py"), "E\n")
+	writeFile(t, filepath.Join(trussDir, "vendor", "inside.py"), "I\n")
+	absPkg := filepath.Join(root, "abs_pkg")
+
+	_, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
+		Dir:                 trussDir,
+		ExternalPackageDirs: []string{"../shared_pkg", "vendor", absPkg, "../truss-evil"},
+		BundledPackagesDir:  "packages",
+	})
+	outside := require.ErrorAs[*modelarchive.ExternalPackageDirsOutsideError](t, err)
+	// Every offending entry is named, in config order, and the one inside the
+	// model directory is not.
+	require.Len(t, outside.Dirs, 3)
+	require.Equal(t, "../shared_pkg", outside.Dirs[0].Configured)
+	require.Equal(t, evalPath(t, filepath.Join(root, "shared_pkg")), outside.Dirs[0].Resolved)
+	require.Equal(t, absPkg, outside.Dirs[1].Configured)
+	require.Equal(t, evalPath(t, absPkg), outside.Dirs[1].Resolved)
+	require.Equal(t, "../truss-evil", outside.Dirs[2].Configured)
+	require.Contains(t, err.Error(), "../shared_pkg")
+	require.Contains(t, err.Error(), evalPath(t, absPkg))
+}
+
+func TestBuildModelArchiveExternalDirThroughSymlinkRejected(t *testing.T) {
+	skipWithoutSymlinks(t)
+	root := t.TempDir()
+	trussDir := filepath.Join(root, "truss")
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(root, "home", ".ssh", "id_ed25519"), "KEY\n")
+	// Lexically inside the model directory, but the first component is a
+	// symlink out of it, so the walk would read the user's files.
+	require.NoError(t, os.Symlink(filepath.Join(root, "home"), filepath.Join(trussDir, "lib")))
+
+	_, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
+		Dir:                 trussDir,
+		ExternalPackageDirs: []string{"lib/.ssh"},
+		BundledPackagesDir:  "packages",
+	})
+	outside := require.ErrorAs[*modelarchive.ExternalPackageDirsOutsideError](t, err)
+	require.Len(t, outside.Dirs, 1)
+	require.Equal(t, "lib/.ssh", outside.Dirs[0].Configured)
+	require.Equal(t, evalPath(t, filepath.Join(root, "home", ".ssh")), outside.Dirs[0].Resolved)
+}
+
+func TestBuildModelArchiveExternalDirInsideDirAllowed(t *testing.T) {
+	trussDir := t.TempDir()
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(trussDir, "vendor", "pkg", "p.py"), "P\n")
+
+	// Inside the model directory needs no opt-in, however the path is spelled.
+	for _, ext := range []string{"vendor/pkg", "./vendor/../vendor/pkg", filepath.Join(trussDir, "vendor", "pkg")} {
+		rc, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
+			Dir:                 trussDir,
+			ExternalPackageDirs: []string{ext},
+			BundledPackagesDir:  "packages",
+		})
+		require.NoError(t, err)
+		require.Equal(t, "config.yaml,packages/p.py,vendor/pkg/p.py", strings.Join(entryNames(readArchive(t, rc)), ","))
+	}
+}
+
+func TestBuildModelArchiveExternalDirOutsideDirAllowedWithOptIn(t *testing.T) {
+	root := t.TempDir()
+	trussDir := filepath.Join(root, "truss")
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(root, "shared_pkg", "shared.py"), "S\n")
+
+	rc, err := modelarchive.BuildModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"../shared_pkg"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
+	})
+	require.NoError(t, err)
+	require.Equal(t, "config.yaml,packages/shared.py", strings.Join(entryNames(readArchive(t, rc)), ","))
+}
+
+func TestWalkModelArchiveRejectsExternalDirOutsideDir(t *testing.T) {
+	root := t.TempDir()
+	trussDir := filepath.Join(root, "truss")
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(root, "shared_pkg", "shared.py"), "S\n")
+
+	seen := 0
+	err := modelarchive.WalkModelArchive(context.Background(), modelarchive.BuildModelArchiveOptions{
+		Dir:                 trussDir,
+		ExternalPackageDirs: []string{"../shared_pkg"},
+		BundledPackagesDir:  "packages",
+	}, func(modelarchive.File) error {
+		seen++
+		return nil
+	})
+	require.ErrorAs[*modelarchive.ExternalPackageDirsOutsideError](t, err)
+	// Rejected before anything is enumerated.
+	require.Equal(t, 0, seen)
+}
+
+func TestExternalPackageDirsOutsideDir(t *testing.T) {
+	root := t.TempDir()
+	trussDir := filepath.Join(root, "truss")
+	writeFile(t, filepath.Join(trussDir, "config.yaml"), "model_name: x\n")
+	writeFile(t, filepath.Join(trussDir, "vendor", "inside.py"), "I\n")
+	writeFile(t, filepath.Join(root, "shared_pkg", "shared.py"), "S\n")
+
+	opts := modelarchive.BuildModelArchiveOptions{
+		Dir:                                trussDir,
+		ExternalPackageDirs:                []string{"vendor", "../shared_pkg"},
+		BundledPackagesDir:                 "packages",
+		AllowExternalPackageDirsOutsideDir: true,
+	}
+	// Callers that opted in can still list what will be read from outside the
+	// model directory, for example to tell the user.
+	dirs, err := opts.ExternalPackageDirsOutsideDir()
+	require.NoError(t, err)
+	require.Len(t, dirs, 1)
+	require.Equal(t, "../shared_pkg", dirs[0].Configured)
+	require.Equal(t, evalPath(t, filepath.Join(root, "shared_pkg")), dirs[0].Resolved)
+
+	opts.ExternalPackageDirs = []string{"vendor"}
+	dirs, err = opts.ExternalPackageDirsOutsideDir()
+	require.NoError(t, err)
+	require.Len(t, dirs, 0)
 }
