@@ -194,6 +194,11 @@ type CreateOptions struct {
 	// region and not mounted elsewhere. At most one is currently supported.
 	// They cannot be updated later.
 	Volumes []VolumeMount
+
+	// Network is the sandbox's outbound network configuration. It cannot be
+	// updated later. A non-empty one requires the sandbox network feature for
+	// the team; without it, Create returns an [*APIError] with Status 403.
+	Network *Network
 }
 
 // CreateResult is a created sandbox: a [Sandbox] to work in, plus its record
@@ -230,6 +235,7 @@ func (c *Client) Create(ctx context.Context, opts CreateOptions) (*CreateResult,
 		Ports:             portsToAPI(opts.Ports),
 		Filesystem:        fileSystem,
 		Volumes:           volumeMountsToAPI(opts.Volumes),
+		Network:           networkToAPI(opts.Network),
 	})
 	if err != nil {
 		return nil, controlPlaneError(err)

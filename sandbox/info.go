@@ -77,6 +77,10 @@ type Info struct {
 	// Volumes are the persistent volumes mounted in the sandbox.
 	Volumes []VolumeMount
 
+	// Network is the sandbox's outbound network configuration, nil when it
+	// has none. Proxy routing secrets are never returned.
+	Network *Network
+
 	// CreatedAt is when the sandbox was created.
 	CreatedAt time.Time
 
@@ -212,6 +216,81 @@ type VolumeMount struct {
 	ReadOnly bool
 }
 
+// Network is a sandbox's outbound network configuration: a firewall and the
+// platform proxy that HTTP traffic goes through. It is set at creation and
+// cannot be updated.
+type Network struct {
+	// Firewall restricts the sandbox's outbound traffic, nil for no
+	// restriction.
+	Firewall *NetworkFirewall
+
+	// Proxy configures the platform proxy, nil when it is not configured.
+	Proxy *NetworkProxy
+}
+
+// NetworkFirewallRuleset is a set of firewall rules. Other values may be added,
+// so do not treat the constants as exhaustive.
+type NetworkFirewallRuleset string
+
+// Values for NetworkFirewallRuleset.
+const (
+	// NetworkFirewallRulesetDefault applies no restriction.
+	NetworkFirewallRulesetDefault NetworkFirewallRuleset = "default"
+
+	// NetworkFirewallRulesetProxy allows outbound traffic only to the platform
+	// proxy, plus DNS and the platform's own traffic. Enforced on the host, so
+	// a process that ignores the proxy settings cannot bypass it. Requires
+	// [Network.Proxy].
+	NetworkFirewallRulesetProxy NetworkFirewallRuleset = "proxy"
+)
+
+// NetworkFirewall restricts a sandbox's outbound traffic.
+type NetworkFirewall struct {
+	// Rulesets are the rulesets to apply, at least one.
+	Rulesets []NetworkFirewallRuleset
+}
+
+// NetworkProxy configures the platform proxy a sandbox's HTTP traffic goes
+// through. Domains may use wildcards, such as *.example.com.
+type NetworkProxy struct {
+	// AllowedDomains, when set, are the only domains the sandbox can reach.
+	// Cannot be combined with ForbiddenDomains.
+	AllowedDomains []string
+
+	// ForbiddenDomains, when set, are the domains the sandbox cannot reach.
+	// Cannot be combined with AllowedDomains.
+	ForbiddenDomains []string
+
+	// Bypass are the domains reached directly instead of through the proxy,
+	// through NO_PROXY. Localhost, private address ranges, 169.254.169.254,
+	// .local, and .internal are always bypassed.
+	Bypass []string
+
+	// Routing are the rules that add headers and body fields to requests.
+	Routing []NetworkProxyRoutingRule
+}
+
+// NetworkProxyRoutingRule adds headers and body fields to the proxied requests
+// to some destinations. Header and body values may reference the rule's secrets
+// as {{SECRET:name}}, which the proxy replaces with the secret's value, so the
+// sandbox never sees it.
+type NetworkProxyRoutingRule struct {
+	// Destinations are the domains the rule applies to. ["*"] applies it to
+	// every destination.
+	Destinations []string
+
+	// Headers are the headers to add, by name.
+	Headers map[string]string
+
+	// Body are the JSON body fields to add, by name.
+	Body map[string]string
+
+	// Secrets are the values {{SECRET:name}} references resolve to, by name.
+	// They are write-only: the server stores them encrypted and never returns
+	// them, so they are always empty in [Info.Network].
+	Secrets map[string]string
+}
+
 func infoFromAPI(sandbox *managementapi.Sandbox) (Info, error) {
 	info := Info{
 		Name:       deref(sandbox.Name),
@@ -226,6 +305,7 @@ func infoFromAPI(sandbox *managementapi.Sandbox) (Info, error) {
 		ExternalID: deref(sandbox.ExternalId),
 		Ports:      portsFromAPI(deref(sandbox.Ports)),
 		Volumes:    volumeMountsFromAPI(deref(sandbox.Volumes)),
+		Network:    networkFromAPI(sandbox.Network),
 		CreatedAt:  deref(sandbox.CreatedAt),
 		UpdatedAt:  deref(sandbox.UpdatedAt),
 		CreatedBy:  deref(sandbox.CreatedBy),
@@ -447,6 +527,73 @@ func volumeMountsFromAPI(mounts []managementapi.SandboxVolumeAttachment) []Volum
 			MountPath: mount.MountPath,
 			ReadOnly:  deref(mount.ReadOnly),
 		})
+	}
+	return result
+}
+
+func networkToAPI(network *Network) *managementapi.SandboxNetwork {
+	if network == nil {
+		return nil
+	}
+	result := &managementapi.SandboxNetwork{}
+	if network.Firewall != nil {
+		var rulesets *[]managementapi.SandboxFirewallConfigRulesets
+		if network.Firewall.Rulesets != nil {
+			converted := make([]managementapi.SandboxFirewallConfigRulesets, 0, len(network.Firewall.Rulesets))
+			for _, ruleset := range network.Firewall.Rulesets {
+				converted = append(converted, managementapi.SandboxFirewallConfigRulesets(ruleset))
+			}
+			rulesets = &converted
+		}
+		result.Firewall = &managementapi.SandboxFirewallConfig{Rulesets: rulesets}
+	}
+	if proxy := network.Proxy; proxy != nil {
+		result.Proxy = &managementapi.SandboxProxyConfig{
+			AllowedDomains:   optionalSlice(proxy.AllowedDomains),
+			ForbiddenDomains: optionalSlice(proxy.ForbiddenDomains),
+			Bypass:           optionalSlice(proxy.Bypass),
+		}
+		if proxy.Routing != nil {
+			routing := make([]managementapi.SandboxProxyTarget, 0, len(proxy.Routing))
+			for _, rule := range proxy.Routing {
+				routing = append(routing, managementapi.SandboxProxyTarget{
+					Destinations: optionalSlice(rule.Destinations),
+					Headers:      optionalMap(rule.Headers),
+					Body:         optionalMap(rule.Body),
+					Secrets:      optionalMap(rule.Secrets),
+				})
+			}
+			result.Proxy.Routing = &routing
+		}
+	}
+	return result
+}
+
+func networkFromAPI(network *managementapi.SandboxNetwork) *Network {
+	if network == nil {
+		return nil
+	}
+	result := &Network{}
+	if network.Firewall != nil {
+		result.Firewall = &NetworkFirewall{}
+		for _, ruleset := range deref(network.Firewall.Rulesets) {
+			result.Firewall.Rulesets = append(result.Firewall.Rulesets, NetworkFirewallRuleset(ruleset))
+		}
+	}
+	if proxy := network.Proxy; proxy != nil {
+		result.Proxy = &NetworkProxy{
+			AllowedDomains:   deref(proxy.AllowedDomains),
+			ForbiddenDomains: deref(proxy.ForbiddenDomains),
+			Bypass:           deref(proxy.Bypass),
+		}
+		for _, rule := range deref(proxy.Routing) {
+			result.Proxy.Routing = append(result.Proxy.Routing, NetworkProxyRoutingRule{
+				Destinations: deref(rule.Destinations),
+				Headers:      deref(rule.Headers),
+				Body:         deref(rule.Body),
+				Secrets:      deref(rule.Secrets),
+			})
+		}
 	}
 	return result
 }

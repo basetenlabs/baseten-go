@@ -38,6 +38,19 @@ func TestInfoFromAPI(t *testing.T) {
 			},
 			"ports": [{"target": 8080, "name": "api", "protocol": "HTTP"}],
 			"filesystem": {"max_memory_usage": "80%"},
+			"network": {
+				"firewall": {"rulesets": ["proxy"]},
+				"proxy": {
+					"allowed_domains": ["api.openai.com", "*.pypi.org"],
+					"bypass": ["registry.npmjs.org"],
+					"routing": [{
+						"destinations": ["api.openai.com"],
+						"headers": {"Authorization": "Bearer {{SECRET:openai-key}}"},
+						"body": {"user": "sb"}
+					}]
+				},
+				"subnet": "default"
+			},
 			"created_at": "2026-10-01T00:00:00Z", "expires_in": 90
 		}`))
 		require.NoError(t, err)
@@ -60,6 +73,18 @@ func TestInfoFromAPI(t *testing.T) {
 		require.Equal(t, 7*day, policies[2].After)
 		require.Equal(t, Port{Target: 8080, Name: "api", Protocol: PortProtocolHTTP}, info.Ports[0])
 		require.Equal(t, FileSystem{MaxMemoryUsage: "80%"}, *info.FileSystem)
+		require.Equal(t, NetworkFirewallRulesetProxy, info.Network.Firewall.Rulesets[0])
+		proxy := info.Network.Proxy
+		require.Len(t, proxy.AllowedDomains, 2)
+		require.Equal(t, "*.pypi.org", proxy.AllowedDomains[1])
+		require.True(t, proxy.ForbiddenDomains == nil, "unset domains are nil")
+		require.Equal(t, "registry.npmjs.org", proxy.Bypass[0])
+		require.Len(t, proxy.Routing, 1)
+		require.Equal(t, "api.openai.com", proxy.Routing[0].Destinations[0])
+		require.MapEqual(t, proxy.Routing[0].Headers, "Authorization", "Bearer {{SECRET:openai-key}}")
+		require.MapEqual(t, proxy.Routing[0].Body, "user", "sb")
+		// Secrets are write-only, so a record never carries them.
+		require.True(t, proxy.Routing[0].Secrets == nil, "secrets are never returned")
 		require.Equal(t, 90*time.Second, info.ExpiresIn)
 		require.True(t, info.UpdatedAt.IsZero(), "unset UpdatedAt is zero")
 	})
@@ -70,6 +95,7 @@ func TestInfoFromAPI(t *testing.T) {
 		require.Equal(t, "", info.URL)
 		require.Nil(t, info.Lifecycle)
 		require.Nil(t, info.FileSystem)
+		require.Nil(t, info.Network)
 		// Collections are always set, so callers can range and index them.
 		require.True(t, info.Envs != nil && info.Labels != nil && info.Ports != nil, "collections must be set")
 	})
@@ -158,4 +184,38 @@ func TestFileSystemToAPI(t *testing.T) {
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "cannot both be set")
 	})
+}
+
+func TestNetworkToAPI(t *testing.T) {
+	marshal := func(t *testing.T, network *Network) string {
+		t.Helper()
+		raw, err := json.Marshal(networkToAPI(network))
+		require.NoError(t, err)
+		return string(raw)
+	}
+	require.Equal(t, "null", marshal(t, nil))
+	require.Equal(t, `{}`, marshal(t, &Network{}))
+	require.Equal(t,
+		`{"firewall":{"rulesets":["proxy"]},"proxy":{"allowed_domains":["api.openai.com"],"bypass":[],`+
+			`"routing":[{"body":{"user":"sb"},"destinations":["*"],"headers":{"Authorization":"Bearer {{SECRET:key}}"},`+
+			`"secrets":{"key":"sk-test"}}]}}`,
+		marshal(t, &Network{
+			Firewall: &NetworkFirewall{Rulesets: []NetworkFirewallRuleset{NetworkFirewallRulesetProxy}},
+			Proxy: &NetworkProxy{
+				AllowedDomains: []string{"api.openai.com"},
+				// An empty but set slice is sent.
+				Bypass: []string{},
+				Routing: []NetworkProxyRoutingRule{{
+					Destinations: []string{"*"},
+					Headers:      map[string]string{"Authorization": "Bearer {{SECRET:key}}"},
+					Body:         map[string]string{"user": "sb"},
+					Secrets:      map[string]string{"key": "sk-test"},
+				}},
+			},
+		}))
+	// Unknown rulesets pass through.
+	require.Equal(t, `{"firewall":{"rulesets":["strict"]}}`,
+		marshal(t, &Network{Firewall: &NetworkFirewall{Rulesets: []NetworkFirewallRuleset{"strict"}}}))
+	require.Equal(t, `{"firewall":{},"proxy":{"forbidden_domains":["*.example.com"]}}`,
+		marshal(t, &Network{Firewall: &NetworkFirewall{}, Proxy: &NetworkProxy{ForbiddenDomains: []string{"*.example.com"}}}))
 }
