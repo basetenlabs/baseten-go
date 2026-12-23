@@ -536,9 +536,10 @@ func TestPushModelDryRunArchiveError(t *testing.T) {
 	_, err := cl.PushModel(context.Background(), client.PushModelOptions{
 		Config: map[string]any{"model_name": "my-model"},
 		Archive: modelarchive.BuildModelArchiveOptions{
-			Dir:                 dir,
-			ExternalPackageDirs: []string{external},
-			BundledPackagesDir:  "packages",
+			Dir:                                dir,
+			ExternalPackageDirs:                []string{external},
+			BundledPackagesDir:                 "packages",
+			AllowExternalPackageDirsOutsideDir: true,
 		},
 		DryRun: true,
 	})
@@ -570,6 +571,36 @@ func TestPushModelUnarchivableSymlinkFailsBeforePrepare(t *testing.T) {
 	// The archive is enumerated first, so nothing was created server-side for
 	// a push that could never have completed.
 	require.Len(t, srv.requests, 0)
+}
+
+func TestPushModelExternalDirOutsideDirFailsBeforePrepare(t *testing.T) {
+	srv := &pushTestServer{responses: map[string]any{
+		"/v1/prepare_model_upload": pushPrepareResponse,
+		"/v1/models":               pushCommitResponse,
+	}}
+	cl := newPushTestServer(t, srv)
+
+	dir := newPushModelDir(t)
+	home := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(home, ".ssh"), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(home, ".ssh", "id_ed25519"), []byte("KEY\n"), 0o600))
+
+	uploaded := false
+	_, err := cl.PushModel(context.Background(), client.PushModelOptions{
+		Config: map[string]any{"model_name": "my-model"},
+		Archive: modelarchive.BuildModelArchiveOptions{
+			Dir:                 dir,
+			ExternalPackageDirs: []string{filepath.Join(home, ".ssh")},
+			BundledPackagesDir:  "packages",
+		},
+		ModelUploader: func(context.Context, client.ModelUpload) error { uploaded = true; return nil },
+	})
+	require.ErrorAs[*modelarchive.ExternalPackageDirsOutsideError](t, err)
+
+	// A model directory naming the user's files outside it is refused before
+	// anything is created server-side or uploaded.
+	require.Len(t, srv.requests, 0)
+	require.False(t, uploaded, "archive was uploaded")
 }
 
 func TestPushModelWithoutArchive(t *testing.T) {

@@ -43,7 +43,9 @@ type PushModelOptions struct {
 	// to that cleared config. The external directories are inlined into the
 	// archive under the bundled packages dir, so a config that still names
 	// them fails server-side validation on relative paths the extracted
-	// archive does not contain.
+	// archive does not contain. External directories that resolve outside
+	// Archive.Dir are refused unless
+	// Archive.AllowExternalPackageDirsOutsideDir is set; see that field.
 	Archive modelarchive.BuildModelArchiveOptions
 
 	// ArchiveFromConfigYAML, if non-empty, is the contents of the model's

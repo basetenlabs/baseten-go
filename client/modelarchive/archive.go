@@ -22,6 +22,12 @@
 // external package directories or substitute a different config.yaml into
 // the archive must extract those values themselves and pass them via
 // [BuildModelArchiveOptions].
+//
+// External package directories that resolve outside the model directory are
+// rejected (see [ExternalPackageDirsOutsideError]) unless the caller sets
+// [BuildModelArchiveOptions.AllowExternalPackageDirsOutsideDir], because their
+// whole contents are uploaded and a model directory from an untrusted source
+// could otherwise name any directory the user can read.
 package modelarchive
 
 import (
@@ -87,8 +93,23 @@ type BuildModelArchiveOptions struct {
 	// relative to Dir. The basename of each entry is not preserved; its
 	// children land directly under BundledPackagesDir.
 	//
+	// An entry that resolves outside Dir, after symlinks, is rejected unless
+	// AllowExternalPackageDirsOutsideDir is set.
+	//
 	// Read from the `external_package_dirs` field of the model's config.yaml.
 	ExternalPackageDirs []string
+
+	// AllowExternalPackageDirsOutsideDir permits ExternalPackageDirs entries
+	// that resolve outside Dir. Without it, such entries fail with an
+	// [ExternalPackageDirsOutsideError] naming each one.
+	//
+	// The config.yaml that names these directories comes with the model
+	// directory, which may come from someone else (a cloned example, say). An
+	// entry such as "../../.ssh" or an absolute path would upload that
+	// directory with the model, so set this only once the user has agreed to
+	// upload the directories [BuildModelArchiveOptions.ExternalPackageDirsOutsideDir]
+	// lists.
+	AllowExternalPackageDirsOutsideDir bool
 
 	// BundledPackagesDir is the directory inside the archive that receives
 	// inlined ExternalPackageDirs contents. Required when ExternalPackageDirs
@@ -254,6 +275,90 @@ func validateSymlink(archivePath, sourcePath string) (string, error) {
 	return target, nil
 }
 
+// OutsideExternalPackageDir is an external package directory that resolves
+// outside the model directory.
+type OutsideExternalPackageDir struct {
+	// Configured is the entry exactly as given in
+	// [BuildModelArchiveOptions.ExternalPackageDirs].
+	Configured string
+	// Resolved is the absolute path it resolves to, with symlinks followed.
+	Resolved string
+}
+
+// ExternalPackageDirsOutsideError reports external package directories that
+// resolve outside the model directory while
+// [BuildModelArchiveOptions.AllowExternalPackageDirsOutsideDir] is unset.
+type ExternalPackageDirsOutsideError struct {
+	// Dirs lists every offending entry, in the order configured.
+	Dirs []OutsideExternalPackageDir
+}
+
+func (e *ExternalPackageDirsOutsideError) Error() string {
+	var b strings.Builder
+	b.WriteString("modelarchive: external_package_dirs outside the model directory would be uploaded with the model: ")
+	for i, d := range e.Dirs {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		if d.Configured == d.Resolved {
+			b.WriteString(d.Configured)
+		} else {
+			fmt.Fprintf(&b, "%s (%s)", d.Configured, d.Resolved)
+		}
+	}
+	b.WriteString(". Check that these are the directories you mean to upload, then allow external package dirs outside the model directory")
+	return b.String()
+}
+
+// ExternalPackageDirsOutsideDir returns the ExternalPackageDirs entries that
+// resolve outside Dir once made absolute and with symlinks followed, in the
+// order configured. Entries inside Dir are not returned. It reports what would
+// be read from outside the model directory whether or not
+// AllowExternalPackageDirsOutsideDir is set, so a caller can show the user
+// before asking.
+//
+// Dir and every entry must exist.
+func (o BuildModelArchiveOptions) ExternalPackageDirsOutsideDir() ([]OutsideExternalPackageDir, error) {
+	if len(o.ExternalPackageDirs) == 0 {
+		return nil, nil
+	}
+	dir, err := resolvePath(o.Dir)
+	if err != nil {
+		return nil, fmt.Errorf("modelarchive: resolve model dir %s: %w", o.Dir, err)
+	}
+	var outside []OutsideExternalPackageDir
+	for _, extDir := range o.ExternalPackageDirs {
+		resolved, err := resolvePath(o.resolveExternalDir(extDir))
+		if err != nil {
+			return nil, fmt.Errorf("modelarchive: resolve external package dir %s: %w", extDir, err)
+		}
+		if !pathWithin(dir, resolved) {
+			outside = append(outside, OutsideExternalPackageDir{Configured: extDir, Resolved: resolved})
+		}
+	}
+	return outside, nil
+}
+
+// resolvePath returns p as an absolute path with every symlink in it
+// followed.
+func resolvePath(p string) (string, error) {
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(abs)
+}
+
+// pathWithin reports whether p is root or below it. Both must be absolute and
+// resolved. Paths on different volumes are never within each other.
+func pathWithin(root, p string) bool {
+	rel, err := filepath.Rel(root, p)
+	if err != nil {
+		return false
+	}
+	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
+}
+
 // WalkModelArchive calls fn once for each entry that [BuildModelArchive] would
 // place in the archive described by opts, in the order the archive would store
 // them: the config.yaml override (if any), then the contents of Dir, then each
@@ -284,7 +389,9 @@ func WalkModelArchive(ctx context.Context, opts BuildModelArchiveOptions, fn fun
 
 // Validate reports whether the options describe a buildable archive, checking
 // every precondition that does not require walking the directories: the source
-// directories exist, and the bundled packages dir is a usable archive path.
+// directories exist, the bundled packages dir is a usable archive path, and no
+// external package dir resolves outside Dir unless
+// AllowExternalPackageDirsOutsideDir is set.
 //
 // [BuildModelArchive] and [WalkModelArchive] call this themselves. Callers can
 // call it earlier to reject an unbuildable archive before doing other work.
@@ -309,6 +416,15 @@ func (o BuildModelArchiveOptions) Validate() error {
 	for _, extDir := range o.ExternalPackageDirs {
 		if err := statDir(o.resolveExternalDir(extDir), "external package dir"); err != nil {
 			return err
+		}
+	}
+	if !o.AllowExternalPackageDirsOutsideDir {
+		outside, err := o.ExternalPackageDirsOutsideDir()
+		if err != nil {
+			return err
+		}
+		if len(outside) > 0 {
+			return &ExternalPackageDirsOutsideError{Dirs: outside}
 		}
 	}
 	return nil
