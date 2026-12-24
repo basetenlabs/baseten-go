@@ -288,6 +288,42 @@ func (e AuditLogApiKeyType) Valid() bool {
 	}
 }
 
+// Defines values for AuditLogCheckpointDeletionReason.
+const (
+	AuditLogCheckpointDeletionReason_TTL_EXPIRED AuditLogCheckpointDeletionReason = "TTL_EXPIRED"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogCheckpointDeletionReason enum.
+func (e AuditLogCheckpointDeletionReason) Valid() bool {
+	switch e {
+	case AuditLogCheckpointDeletionReason_TTL_EXPIRED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogCheckpointTtlDefaultMode.
+const (
+	AuditLogCheckpointTtlDefaultMode_CUSTOM           AuditLogCheckpointTtlDefaultMode = "CUSTOM"
+	AuditLogCheckpointTtlDefaultMode_NEVER            AuditLogCheckpointTtlDefaultMode = "NEVER"
+	AuditLogCheckpointTtlDefaultMode_PLATFORM_DEFAULT AuditLogCheckpointTtlDefaultMode = "PLATFORM_DEFAULT"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogCheckpointTtlDefaultMode enum.
+func (e AuditLogCheckpointTtlDefaultMode) Valid() bool {
+	switch e {
+	case AuditLogCheckpointTtlDefaultMode_CUSTOM:
+		return true
+	case AuditLogCheckpointTtlDefaultMode_NEVER:
+		return true
+	case AuditLogCheckpointTtlDefaultMode_PLATFORM_DEFAULT:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AuditLogEventAutoscalingScheduleAction.
 const (
 	AuditLogEventAutoscalingScheduleAction_CREATED   AuditLogEventAutoscalingScheduleAction = "CREATED"
@@ -422,7 +458,15 @@ const (
 	AuditLogEventType_INVITED_USER_REMOVED_FROM_TEAM                         AuditLogEventType = "INVITED_USER_REMOVED_FROM_TEAM"
 	AuditLogEventType_INVITED_USER_ROLE_UPDATED                              AuditLogEventType = "INVITED_USER_ROLE_UPDATED"
 	AuditLogEventType_INVITED_USER_TEAM_ROLE_UPDATED                         AuditLogEventType = "INVITED_USER_TEAM_ROLE_UPDATED"
+	AuditLogEventType_LOOPS_CHECKPOINT_DELETED                               AuditLogEventType = "LOOPS_CHECKPOINT_DELETED"
+	AuditLogEventType_LOOPS_CHECKPOINT_DEPLOYED                              AuditLogEventType = "LOOPS_CHECKPOINT_DEPLOYED"
 	AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED                           AuditLogEventType = "LOOPS_CHECKPOINT_TTL_UPDATED"
+	AuditLogEventType_LOOPS_RUN_CREATED                                      AuditLogEventType = "LOOPS_RUN_CREATED"
+	AuditLogEventType_LOOPS_RUN_DEACTIVATED                                  AuditLogEventType = "LOOPS_RUN_DEACTIVATED"
+	AuditLogEventType_LOOPS_RUN_DELETED                                      AuditLogEventType = "LOOPS_RUN_DELETED"
+	AuditLogEventType_LOOPS_RUN_RENAMED                                      AuditLogEventType = "LOOPS_RUN_RENAMED"
+	AuditLogEventType_LOOPS_SAMPLER_CREATED                                  AuditLogEventType = "LOOPS_SAMPLER_CREATED"
+	AuditLogEventType_LOOPS_SAMPLER_DEACTIVATED                              AuditLogEventType = "LOOPS_SAMPLER_DEACTIVATED"
 	AuditLogEventType_MODEL_DELETED                                          AuditLogEventType = "MODEL_DELETED"
 	AuditLogEventType_MODEL_DEPLOYED                                         AuditLogEventType = "MODEL_DEPLOYED"
 	AuditLogEventType_MODEL_DEPLOYMENT_ACTIVATED                             AuditLogEventType = "MODEL_DEPLOYMENT_ACTIVATED"
@@ -456,14 +500,20 @@ const (
 	AuditLogEventType_TEAM_CREATED                                           AuditLogEventType = "TEAM_CREATED"
 	AuditLogEventType_TEAM_DELETED                                           AuditLogEventType = "TEAM_DELETED"
 	AuditLogEventType_TEAM_IP_ALLOWLIST_UPDATED                              AuditLogEventType = "TEAM_IP_ALLOWLIST_UPDATED"
+	AuditLogEventType_TEAM_TRAINING_GPU_CAPACITY_UPDATED                     AuditLogEventType = "TEAM_TRAINING_GPU_CAPACITY_UPDATED"
 	AuditLogEventType_TEAM_UPDATED                                           AuditLogEventType = "TEAM_UPDATED"
 	AuditLogEventType_TELEMETRY_EXPORT_CREATED                               AuditLogEventType = "TELEMETRY_EXPORT_CREATED"
 	AuditLogEventType_TELEMETRY_EXPORT_DELETED                               AuditLogEventType = "TELEMETRY_EXPORT_DELETED"
 	AuditLogEventType_TELEMETRY_EXPORT_UPDATED                               AuditLogEventType = "TELEMETRY_EXPORT_UPDATED"
+	AuditLogEventType_TRAINING_JOB_ARTIFACTS_DOWNLOADED                      AuditLogEventType = "TRAINING_JOB_ARTIFACTS_DOWNLOADED"
+	AuditLogEventType_TRAINING_JOB_CHECKPOINT_DELETED                        AuditLogEventType = "TRAINING_JOB_CHECKPOINT_DELETED"
+	AuditLogEventType_TRAINING_JOB_CHECKPOINT_DEPLOYED                       AuditLogEventType = "TRAINING_JOB_CHECKPOINT_DEPLOYED"
 	AuditLogEventType_TRAINING_JOB_CHECKPOINT_TTL_UPDATED                    AuditLogEventType = "TRAINING_JOB_CHECKPOINT_TTL_UPDATED"
 	AuditLogEventType_TRAINING_JOB_CREATED                                   AuditLogEventType = "TRAINING_JOB_CREATED"
 	AuditLogEventType_TRAINING_JOB_DELETED                                   AuditLogEventType = "TRAINING_JOB_DELETED"
+	AuditLogEventType_TRAINING_JOB_INTERACTIVE_SESSION_STARTED               AuditLogEventType = "TRAINING_JOB_INTERACTIVE_SESSION_STARTED"
 	AuditLogEventType_TRAINING_JOB_STOPPED                                   AuditLogEventType = "TRAINING_JOB_STOPPED"
+	AuditLogEventType_TRAINING_JOB_UPDATED                                   AuditLogEventType = "TRAINING_JOB_UPDATED"
 	AuditLogEventType_TRAINING_PROJECT_CREATED                               AuditLogEventType = "TRAINING_PROJECT_CREATED"
 	AuditLogEventType_TRAINING_PROJECT_DELETED                               AuditLogEventType = "TRAINING_PROJECT_DELETED"
 	AuditLogEventType_TRUST_RULE_CREATED                                     AuditLogEventType = "TRUST_RULE_CREATED"
@@ -563,7 +613,23 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_INVITED_USER_TEAM_ROLE_UPDATED:
 		return true
+	case AuditLogEventType_LOOPS_CHECKPOINT_DELETED:
+		return true
+	case AuditLogEventType_LOOPS_CHECKPOINT_DEPLOYED:
+		return true
 	case AuditLogEventType_LOOPS_CHECKPOINT_TTL_UPDATED:
+		return true
+	case AuditLogEventType_LOOPS_RUN_CREATED:
+		return true
+	case AuditLogEventType_LOOPS_RUN_DEACTIVATED:
+		return true
+	case AuditLogEventType_LOOPS_RUN_DELETED:
+		return true
+	case AuditLogEventType_LOOPS_RUN_RENAMED:
+		return true
+	case AuditLogEventType_LOOPS_SAMPLER_CREATED:
+		return true
+	case AuditLogEventType_LOOPS_SAMPLER_DEACTIVATED:
 		return true
 	case AuditLogEventType_MODEL_DELETED:
 		return true
@@ -631,6 +697,8 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_TEAM_IP_ALLOWLIST_UPDATED:
 		return true
+	case AuditLogEventType_TEAM_TRAINING_GPU_CAPACITY_UPDATED:
+		return true
 	case AuditLogEventType_TEAM_UPDATED:
 		return true
 	case AuditLogEventType_TELEMETRY_EXPORT_CREATED:
@@ -639,13 +707,23 @@ func (e AuditLogEventType) Valid() bool {
 		return true
 	case AuditLogEventType_TELEMETRY_EXPORT_UPDATED:
 		return true
+	case AuditLogEventType_TRAINING_JOB_ARTIFACTS_DOWNLOADED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_CHECKPOINT_DELETED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_CHECKPOINT_DEPLOYED:
+		return true
 	case AuditLogEventType_TRAINING_JOB_CHECKPOINT_TTL_UPDATED:
 		return true
 	case AuditLogEventType_TRAINING_JOB_CREATED:
 		return true
 	case AuditLogEventType_TRAINING_JOB_DELETED:
 		return true
+	case AuditLogEventType_TRAINING_JOB_INTERACTIVE_SESSION_STARTED:
+		return true
 	case AuditLogEventType_TRAINING_JOB_STOPPED:
+		return true
+	case AuditLogEventType_TRAINING_JOB_UPDATED:
 		return true
 	case AuditLogEventType_TRAINING_PROJECT_CREATED:
 		return true
@@ -774,6 +852,51 @@ func (e AuditLogEventTypeGroup) Valid() bool {
 	case AuditLogEventTypeGroup_WEBHOOK_SIGNING_SECRETS:
 		return true
 	case AuditLogEventTypeGroup_WORKLOAD_IDENTITY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogLoopsDeactivationReason.
+const (
+	AuditLogLoopsDeactivationReason_FAILED              AuditLogLoopsDeactivationReason = "FAILED"
+	AuditLogLoopsDeactivationReason_IDLE                AuditLogLoopsDeactivationReason = "IDLE"
+	AuditLogLoopsDeactivationReason_MODEL_RETIRED       AuditLogLoopsDeactivationReason = "MODEL_RETIRED"
+	AuditLogLoopsDeactivationReason_PREEMPTED           AuditLogLoopsDeactivationReason = "PREEMPTED"
+	AuditLogLoopsDeactivationReason_REPLACED_BY_NEW_RUN AuditLogLoopsDeactivationReason = "REPLACED_BY_NEW_RUN"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogLoopsDeactivationReason enum.
+func (e AuditLogLoopsDeactivationReason) Valid() bool {
+	switch e {
+	case AuditLogLoopsDeactivationReason_FAILED:
+		return true
+	case AuditLogLoopsDeactivationReason_IDLE:
+		return true
+	case AuditLogLoopsDeactivationReason_MODEL_RETIRED:
+		return true
+	case AuditLogLoopsDeactivationReason_PREEMPTED:
+		return true
+	case AuditLogLoopsDeactivationReason_REPLACED_BY_NEW_RUN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuditLogLoopsScope.
+const (
+	AuditLogLoopsScope_DEDICATED  AuditLogLoopsScope = "DEDICATED"
+	AuditLogLoopsScope_SERVERLESS AuditLogLoopsScope = "SERVERLESS"
+)
+
+// Valid indicates whether the value is a known member of the AuditLogLoopsScope enum.
+func (e AuditLogLoopsScope) Valid() bool {
+	switch e {
+	case AuditLogLoopsScope_DEDICATED:
+		return true
+	case AuditLogLoopsScope_SERVERLESS:
 		return true
 	default:
 		return false
@@ -2298,6 +2421,66 @@ func (e SandboxRegionInfoGeneration) Valid() bool {
 	}
 }
 
+// Defines values for SandboxScheduleExecutionStatus.
+const (
+	SandboxScheduleExecutionStatus_FAILED    SandboxScheduleExecutionStatus = "FAILED"
+	SandboxScheduleExecutionStatus_SUCCEEDED SandboxScheduleExecutionStatus = "SUCCEEDED"
+)
+
+// Valid indicates whether the value is a known member of the SandboxScheduleExecutionStatus enum.
+func (e SandboxScheduleExecutionStatus) Valid() bool {
+	switch e {
+	case SandboxScheduleExecutionStatus_FAILED:
+		return true
+	case SandboxScheduleExecutionStatus_SUCCEEDED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SandboxScheduleType.
+const (
+	SandboxScheduleType_AT    SandboxScheduleType = "AT"
+	SandboxScheduleType_CRON  SandboxScheduleType = "CRON"
+	SandboxScheduleType_SLEEP SandboxScheduleType = "SLEEP"
+)
+
+// Valid indicates whether the value is a known member of the SandboxScheduleType enum.
+func (e SandboxScheduleType) Valid() bool {
+	switch e {
+	case SandboxScheduleType_AT:
+		return true
+	case SandboxScheduleType_CRON:
+		return true
+	case SandboxScheduleType_SLEEP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SandboxSnapshotStatus.
+const (
+	SandboxSnapshotStatus_FAILED  SandboxSnapshotStatus = "FAILED"
+	SandboxSnapshotStatus_PENDING SandboxSnapshotStatus = "PENDING"
+	SandboxSnapshotStatus_READY   SandboxSnapshotStatus = "READY"
+)
+
+// Valid indicates whether the value is a known member of the SandboxSnapshotStatus enum.
+func (e SandboxSnapshotStatus) Valid() bool {
+	switch e {
+	case SandboxSnapshotStatus_FAILED:
+		return true
+	case SandboxSnapshotStatus_PENDING:
+		return true
+	case SandboxSnapshotStatus_READY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SandboxStatus.
 const (
 	SandboxStatus_ARCHIVED     SandboxStatus = "ARCHIVED"
@@ -2790,6 +2973,27 @@ func (e TrainingBDNMountResponseUpdatePolicy) Valid() bool {
 	case TrainingBDNMountResponseUpdatePolicy_pinned:
 		return true
 	case TrainingBDNMountResponseUpdatePolicy_watch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingCheckpointTtlDefaultMode.
+const (
+	TrainingCheckpointTtlDefaultMode_CUSTOM           TrainingCheckpointTtlDefaultMode = "CUSTOM"
+	TrainingCheckpointTtlDefaultMode_NEVER            TrainingCheckpointTtlDefaultMode = "NEVER"
+	TrainingCheckpointTtlDefaultMode_PLATFORM_DEFAULT TrainingCheckpointTtlDefaultMode = "PLATFORM_DEFAULT"
+)
+
+// Valid indicates whether the value is a known member of the TrainingCheckpointTtlDefaultMode enum.
+func (e TrainingCheckpointTtlDefaultMode) Valid() bool {
+	switch e {
+	case TrainingCheckpointTtlDefaultMode_CUSTOM:
+		return true
+	case TrainingCheckpointTtlDefaultMode_NEVER:
+		return true
+	case TrainingCheckpointTtlDefaultMode_PLATFORM_DEFAULT:
 		return true
 	default:
 		return false
@@ -3480,6 +3684,12 @@ type AuditLogApiKeyRevocationReason string
 // AuditLogApiKeyType Type of API key recorded on an API-key event.
 type AuditLogApiKeyType string
 
+// AuditLogCheckpointDeletionReason What caused a checkpoint to be deleted.
+type AuditLogCheckpointDeletionReason string
+
+// AuditLogCheckpointTtlDefaultMode What an organization's checkpoints saved without a TTL get.
+type AuditLogCheckpointTtlDefaultMode string
+
 // AuditLogEntry A single audit-log entry.
 type AuditLogEntry struct {
 	// Actor The actor that performed an audited action.
@@ -4115,6 +4325,53 @@ type AuditLogEventInvitedUserTeamRoleUpdated struct {
 	TeamName          string                     `json:"team_name"`
 }
 
+// AuditLogEventLoopsCheckpointDeleted A Loops checkpoint was deleted.
+type AuditLogEventLoopsCheckpointDeleted struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+	EventType      string `json:"event_type"`
+
+	// LoopsCheckpointId ID of the checkpoint.
+	LoopsCheckpointId string `json:"loops_checkpoint_id"`
+
+	// LoopsRunId ID of the Loops run that saved the checkpoint.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// Reason What caused it: the checkpoint's TTL expired, or its job, project, team or Loops run was deleted. Null when someone deleted the checkpoint directly; the actor says who.
+	Reason *AuditLogCheckpointDeletionReason `json:"reason,omitempty"`
+}
+
+// AuditLogEventLoopsCheckpointDeployed A Loops checkpoint was deployed to a model.
+type AuditLogEventLoopsCheckpointDeployed struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+
+	// DeploymentId ID of the model deployment serving the checkpoint.
+	DeploymentId string `json:"deployment_id"`
+
+	// DeploymentName Name of that deployment.
+	DeploymentName string `json:"deployment_name"`
+	EventType      string `json:"event_type"`
+
+	// LoopsCheckpointId ID of the checkpoint.
+	LoopsCheckpointId string `json:"loops_checkpoint_id"`
+
+	// LoopsRunId ID of the Loops run that saved the checkpoint.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// ModelId ID of the model the checkpoint was deployed to.
+	ModelId string `json:"model_id"`
+
+	// ModelName Name of that model.
+	ModelName string `json:"model_name"`
+}
+
 // AuditLogEventLoopsCheckpointTtlUpdated A Loops checkpoint's TTL was set or removed.
 type AuditLogEventLoopsCheckpointTtlUpdated struct {
 	// CheckpointName Name of the checkpoint.
@@ -4135,6 +4392,120 @@ type AuditLogEventLoopsCheckpointTtlUpdated struct {
 
 	// PreviousExpiresAt When the checkpoint expired before the change, in ISO 8601. Null means never.
 	PreviousExpiresAt *string `json:"previous_expires_at,omitempty"`
+}
+
+// AuditLogEventLoopsRunCreated A Loops run was created.
+type AuditLogEventLoopsRunCreated struct {
+	// BaseModel Base model the run trains.
+	BaseModel string `json:"base_model"`
+	EventType string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// Scope Dedicated or serverless, if the run has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
+}
+
+// AuditLogEventLoopsRunDeactivated A Loops run was deactivated.
+type AuditLogEventLoopsRunDeactivated struct {
+	// BaseModel Base model the run trains.
+	BaseModel string `json:"base_model"`
+	EventType string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// Reason What caused it: idle, failed, failed to start, preempted, replaced by a newer run on the same deployment, or the serverless model it used was retired. Null when someone deactivated it directly or the cause isn't recorded; the actor says who.
+	Reason *AuditLogLoopsDeactivationReason `json:"reason,omitempty"`
+
+	// Scope Dedicated or serverless, if the run has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
+}
+
+// AuditLogEventLoopsRunDeleted A Loops run was deleted, with its checkpoints that nothing still used.
+type AuditLogEventLoopsRunDeleted struct {
+	// BaseModel Base model the run trains.
+	BaseModel string `json:"base_model"`
+
+	// DeletedCheckpointCount How many of the run's checkpoints were deleted with it.
+	DeletedCheckpointCount int    `json:"deleted_checkpoint_count"`
+	EventType              string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// Scope Dedicated or serverless, if the run has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
+}
+
+// AuditLogEventLoopsRunRenamed A Loops run was renamed.
+type AuditLogEventLoopsRunRenamed struct {
+	// BaseModel Base model the run trains.
+	BaseModel string `json:"base_model"`
+	EventType string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run.
+	LoopsRunId string `json:"loops_run_id"`
+
+	// LoopsRunName Name of the Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// PreviousLoopsRunName Name of the Loops run before the change.
+	PreviousLoopsRunName *string `json:"previous_loops_run_name,omitempty"`
+
+	// Scope Dedicated or serverless, if the run has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
+}
+
+// AuditLogEventLoopsSamplerCreated A Loops sampler was created.
+type AuditLogEventLoopsSamplerCreated struct {
+	// BaseModel Base model the sampler serves.
+	BaseModel string `json:"base_model"`
+	EventType string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run it samples from; null if standalone.
+	LoopsRunId *string `json:"loops_run_id,omitempty"`
+
+	// LoopsRunName Name of that Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// LoopsSamplerId ID of the Loops sampler.
+	LoopsSamplerId string `json:"loops_sampler_id"`
+
+	// Scope Dedicated or serverless, if the sampler has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
+}
+
+// AuditLogEventLoopsSamplerDeactivated A Loops sampler was deactivated.
+type AuditLogEventLoopsSamplerDeactivated struct {
+	// BaseModel Base model the sampler serves.
+	BaseModel string `json:"base_model"`
+	EventType string `json:"event_type"`
+
+	// LoopsRunId ID of the Loops run it samples from; null if standalone.
+	LoopsRunId *string `json:"loops_run_id,omitempty"`
+
+	// LoopsRunName Name of that Loops run, if it has one.
+	LoopsRunName *string `json:"loops_run_name,omitempty"`
+
+	// LoopsSamplerId ID of the Loops sampler.
+	LoopsSamplerId string `json:"loops_sampler_id"`
+
+	// Reason What caused it: idle, failed, failed to start, preempted, replaced by a newer run on the same deployment, or the serverless model it used was retired. Null when someone deactivated it directly or the cause isn't recorded; the actor says who.
+	Reason *AuditLogLoopsDeactivationReason `json:"reason,omitempty"`
+
+	// Scope Dedicated or serverless, if the sampler has a scope.
+	Scope *AuditLogLoopsScope `json:"scope,omitempty"`
 }
 
 // AuditLogEventModelDeleted A model was deleted.
@@ -4283,8 +4654,10 @@ type AuditLogEventModelRenamed struct {
 type AuditLogEventOrganizationAccessSettingsUpdated struct {
 	EventType                            string `json:"event_type"`
 	NewAllowTeamAdminsToManageRoles      bool   `json:"new_allow_team_admins_to_manage_roles"`
+	NewEveryoneCanSeePricing             *bool  `json:"new_everyone_can_see_pricing,omitempty"`
 	OrganizationId                       string `json:"organization_id"`
 	PreviousAllowTeamAdminsToManageRoles bool   `json:"previous_allow_team_admins_to_manage_roles"`
+	PreviousEveryoneCanSeePricing        *bool  `json:"previous_everyone_can_see_pricing,omitempty"`
 }
 
 // AuditLogEventOrganizationApiKeySettingsUpdated An administrator changed which classes of API key the organization allows creating.
@@ -4299,6 +4672,9 @@ type AuditLogEventOrganizationApiKeySettingsUpdated struct {
 
 // AuditLogEventOrganizationCheckpointTtlPolicyUpdated The organization's checkpoint TTL default or maximum was changed.
 type AuditLogEventOrganizationCheckpointTtlPolicyUpdated struct {
+	// DefaultTtlMode What checkpoints saved without a TTL now get: the platform default, the custom `default_ttl_seconds`, or no expiry. Null when not recorded.
+	DefaultTtlMode *AuditLogCheckpointTtlDefaultMode `json:"default_ttl_mode,omitempty"`
+
 	// DefaultTtlSeconds TTL new checkpoints get, in seconds. Null means none.
 	DefaultTtlSeconds *int   `json:"default_ttl_seconds,omitempty"`
 	EventType         string `json:"event_type"`
@@ -4308,6 +4684,9 @@ type AuditLogEventOrganizationCheckpointTtlPolicyUpdated struct {
 
 	// OrganizationId ID of the organization.
 	OrganizationId string `json:"organization_id"`
+
+	// PreviousDefaultTtlMode Default mode before the change.
+	PreviousDefaultTtlMode *AuditLogCheckpointTtlDefaultMode `json:"previous_default_ttl_mode,omitempty"`
 
 	// PreviousDefaultTtlSeconds Default TTL before the change, in seconds.
 	PreviousDefaultTtlSeconds *int `json:"previous_default_ttl_seconds,omitempty"`
@@ -4370,26 +4749,29 @@ type AuditLogEventPromotionSettingsOverride struct {
 
 // AuditLogEventProviderConnectionCreated defines model for AuditLogEventProviderConnectionCreated.
 type AuditLogEventProviderConnectionCreated struct {
-	EventType            string `json:"event_type"`
-	Provider             string `json:"provider"`
-	ProviderConnectionId string `json:"provider_connection_id"`
-	SecretName           string `json:"secret_name"`
+	AuthMethod           *string `json:"auth_method,omitempty"`
+	EventType            string  `json:"event_type"`
+	Provider             string  `json:"provider"`
+	ProviderConnectionId string  `json:"provider_connection_id"`
+	SecretName           string  `json:"secret_name"`
 }
 
 // AuditLogEventProviderConnectionDeleted defines model for AuditLogEventProviderConnectionDeleted.
 type AuditLogEventProviderConnectionDeleted struct {
-	EventType            string `json:"event_type"`
-	Provider             string `json:"provider"`
-	ProviderConnectionId string `json:"provider_connection_id"`
-	SecretName           string `json:"secret_name"`
+	AuthMethod           *string `json:"auth_method,omitempty"`
+	EventType            string  `json:"event_type"`
+	Provider             string  `json:"provider"`
+	ProviderConnectionId string  `json:"provider_connection_id"`
+	SecretName           string  `json:"secret_name"`
 }
 
 // AuditLogEventProviderConnectionUpdated defines model for AuditLogEventProviderConnectionUpdated.
 type AuditLogEventProviderConnectionUpdated struct {
-	EventType            string `json:"event_type"`
-	Provider             string `json:"provider"`
-	ProviderConnectionId string `json:"provider_connection_id"`
-	SecretName           string `json:"secret_name"`
+	AuthMethod           *string `json:"auth_method,omitempty"`
+	EventType            string  `json:"event_type"`
+	Provider             string  `json:"provider"`
+	ProviderConnectionId string  `json:"provider_connection_id"`
+	SecretName           string  `json:"secret_name"`
 }
 
 // AuditLogEventReplicaTerminated A replica of a model deployment was terminated.
@@ -4577,6 +4959,26 @@ type AuditLogEventTeamIpAllowlistUpdated struct {
 	TeamName      string   `json:"team_name"`
 }
 
+// AuditLogEventTeamTrainingGpuCapacityUpdated A team's limit on GPUs of one type for training jobs was set, changed or removed.
+type AuditLogEventTeamTrainingGpuCapacityUpdated struct {
+	EventType string `json:"event_type"`
+
+	// GpuType GPU type the limit applies to.
+	GpuType string `json:"gpu_type"`
+
+	// MaxGpus Most GPUs of this type the team's training jobs can use at once after the change. Null if the team no longer has a limit of its own.
+	MaxGpus *int `json:"max_gpus,omitempty"`
+
+	// PreviousMaxGpus The limit before the change. Null if there was none.
+	PreviousMaxGpus *int `json:"previous_max_gpus,omitempty"`
+
+	// TeamId ID of the team.
+	TeamId string `json:"team_id"`
+
+	// TeamName Name of the team.
+	TeamName string `json:"team_name"`
+}
+
 // AuditLogEventTeamUpdated A team was updated.
 type AuditLogEventTeamUpdated struct {
 	// Changes The fields the update changed, keyed by field name.
@@ -4630,6 +5032,82 @@ type AuditLogEventTelemetryExportUpdated struct {
 // AuditLogEventTelemetryExportUpdatedExportType defines model for AuditLogEventTelemetryExportUpdated.ExportType.
 type AuditLogEventTelemetryExportUpdatedExportType string
 
+// AuditLogEventTrainingJobArtifactsDownloaded Download links were issued for a training job's uploaded files. The links are not kept.
+type AuditLogEventTrainingJobArtifactsDownloaded struct {
+	EventType string `json:"event_type"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobCheckpointDeleted A training job checkpoint was deleted.
+type AuditLogEventTrainingJobCheckpointDeleted struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+	EventType      string `json:"event_type"`
+
+	// Reason What caused it: the checkpoint's TTL expired, or its job, project, team or Loops run was deleted. Null when someone deleted the checkpoint directly; the actor says who.
+	Reason *AuditLogCheckpointDeletionReason `json:"reason,omitempty"`
+
+	// TrainingJobCheckpointId ID of the checkpoint.
+	TrainingJobCheckpointId string `json:"training_job_checkpoint_id"`
+
+	// TrainingJobId ID of the training job that saved the checkpoint.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobCheckpointDeployed A training job checkpoint was deployed to a model.
+type AuditLogEventTrainingJobCheckpointDeployed struct {
+	// CheckpointName Name of the checkpoint.
+	CheckpointName string `json:"checkpoint_name"`
+
+	// DeploymentId ID of the model deployment serving the checkpoint.
+	DeploymentId string `json:"deployment_id"`
+
+	// DeploymentName Name of that deployment.
+	DeploymentName string `json:"deployment_name"`
+	EventType      string `json:"event_type"`
+
+	// ModelId ID of the model the checkpoint was deployed to.
+	ModelId string `json:"model_id"`
+
+	// ModelName Name of that model.
+	ModelName string `json:"model_name"`
+
+	// TrainingJobCheckpointId ID of the checkpoint.
+	TrainingJobCheckpointId string `json:"training_job_checkpoint_id"`
+
+	// TrainingJobId ID of the training job that saved the checkpoint.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
 // AuditLogEventTrainingJobCheckpointTtlUpdated A training job checkpoint's TTL was set or removed.
 type AuditLogEventTrainingJobCheckpointTtlUpdated struct {
 	// CheckpointName Name of the checkpoint.
@@ -4677,10 +5155,42 @@ type AuditLogEventTrainingJobCreated struct {
 
 // AuditLogEventTrainingJobDeleted A training job was deleted.
 type AuditLogEventTrainingJobDeleted struct {
-	EventType string `json:"event_type"`
+	// DeletedCheckpointCount How many checkpoints were deleted with the job. Empty on older entries.
+	DeletedCheckpointCount *int   `json:"deleted_checkpoint_count,omitempty"`
+	EventType              string `json:"event_type"`
 
 	// Reason What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who.
 	Reason *AuditLogTrainingLifecycleReason `json:"reason,omitempty"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
+// AuditLogEventTrainingJobInteractiveSessionStarted Someone signed in to a VS Code or Cursor interactive session on a training job node.
+// Baseten records it when the node reports the sign-in, so the actor is Baseten; the person
+// signed in through auth_provider. SSH sign-ins don't produce this event.
+type AuditLogEventTrainingJobInteractiveSessionStarted struct {
+	AuthProvider V1InteractiveSessionAuthProvider `json:"auth_provider"`
+	EventType    string                           `json:"event_type"`
+
+	// ExpiresAt When the session ends, in ISO 8601. Empty if it has no timeout.
+	ExpiresAt *string `json:"expires_at,omitempty"`
+
+	// InteractiveSessionId ID of the interactive session.
+	InteractiveSessionId string `json:"interactive_session_id"`
+
+	// NodeRank Which node of the job the session runs on, from 0.
+	NodeRank        string                       `json:"node_rank"`
+	SessionProvider V1InteractiveSessionProvider `json:"session_provider"`
 
 	// TrainingJobId ID of the training job.
 	TrainingJobId string `json:"training_job_id"`
@@ -4715,6 +5225,38 @@ type AuditLogEventTrainingJobStopped struct {
 	TrainingProjectName string `json:"training_project_name"`
 }
 
+// AuditLogEventTrainingJobUpdated A training job's name, queue priority or capacity type was changed. Each setting is
+// given after and before the change.
+type AuditLogEventTrainingJobUpdated struct {
+	// AvailabilityModel Capacity type after the change.
+	AvailabilityModel *AvailabilityModel `json:"availability_model,omitempty"`
+	EventType         string             `json:"event_type"`
+
+	// PreviousAvailabilityModel Capacity type before the change.
+	PreviousAvailabilityModel *AvailabilityModel `json:"previous_availability_model,omitempty"`
+
+	// PreviousPriority Queue priority before the change.
+	PreviousPriority *int `json:"previous_priority,omitempty"`
+
+	// PreviousTrainingJobName Name of the training job before the change.
+	PreviousTrainingJobName *string `json:"previous_training_job_name,omitempty"`
+
+	// Priority Queue priority after the change.
+	Priority *int `json:"priority,omitempty"`
+
+	// TrainingJobId ID of the training job.
+	TrainingJobId string `json:"training_job_id"`
+
+	// TrainingJobName Name of the training job, if it has one.
+	TrainingJobName *string `json:"training_job_name,omitempty"`
+
+	// TrainingProjectId ID of the training project.
+	TrainingProjectId string `json:"training_project_id"`
+
+	// TrainingProjectName Name of the training project.
+	TrainingProjectName string `json:"training_project_name"`
+}
+
 // AuditLogEventTrainingProjectCreated A training project was created.
 type AuditLogEventTrainingProjectCreated struct {
 	EventType string `json:"event_type"`
@@ -4728,7 +5270,9 @@ type AuditLogEventTrainingProjectCreated struct {
 
 // AuditLogEventTrainingProjectDeleted A training project and all of its jobs were deleted.
 type AuditLogEventTrainingProjectDeleted struct {
-	EventType string `json:"event_type"`
+	// DeletedCheckpointCount How many checkpoints were deleted with the project's jobs. Empty on older entries.
+	DeletedCheckpointCount *int   `json:"deleted_checkpoint_count,omitempty"`
+	EventType              string `json:"event_type"`
 
 	// Reason What caused it: the job or project was deleted, the team was deleted, or the organization was deactivated. Null when someone acted on it directly; the actor says who.
 	Reason *AuditLogTrainingLifecycleReason `json:"reason,omitempty"`
@@ -4956,6 +5500,12 @@ type AuditLogEventWebhookSigningSecretRotated struct {
 	EventType              string `json:"event_type"`
 	WebhookSigningSecretId string `json:"webhook_signing_secret_id"`
 }
+
+// AuditLogLoopsDeactivationReason What caused a Loops run or sampler to be deactivated.
+type AuditLogLoopsDeactivationReason string
+
+// AuditLogLoopsScope Whether a Loops run or sampler runs on dedicated or serverless capacity.
+type AuditLogLoopsScope string
 
 // AuditLogPromotionControlAction User-initiated promotion control signal recorded on a promotion-control event.
 type AuditLogPromotionControlAction string
@@ -5718,14 +6268,14 @@ type CreateEnvironmentRequest struct {
 
 // CreateGridConnectionRequest defines model for CreateGridConnectionRequest.
 type CreateGridConnectionRequest struct {
-	// Config Provider the connection authenticates with, and the team secret holding its API key.
+	// Config Provider the connection authenticates with, and how it authenticates.
 	Config CreateGridConnectionRequest_Config `json:"config"`
 
 	// TeamId Identifier of the team that owns the connection.
 	TeamId *string `json:"team_id,omitempty"`
 }
 
-// CreateGridConnectionRequest_Config Provider the connection authenticates with, and the team secret holding its API key.
+// CreateGridConnectionRequest_Config Provider the connection authenticates with, and how it authenticates.
 type CreateGridConnectionRequest_Config struct {
 	union json.RawMessage
 }
@@ -6245,6 +6795,27 @@ type CreateSandboxRequest struct {
 
 	// Volumes Volumes mounted in the sandbox. Set at creation only.
 	Volumes *[]SandboxVolumeAttachment `json:"volumes,omitempty"`
+}
+
+// CreateSandboxScheduleRequest The schedule to create.
+type CreateSandboxScheduleRequest struct {
+	// Input The command a schedule runs in the sandbox.
+	Input SandboxScheduleInput `json:"input"`
+
+	// MaxExecutionsRetained How many past executions of this schedule are kept and listed. Once reached, recording a new run deletes the oldest. It does not limit how many times the schedule runs. Defaults to 100, which suits most schedules; raise it only to keep a longer history, up to the limit of 1000. Lowering it deletes the oldest runs beyond the new value.
+	MaxExecutionsRetained *int `json:"max_executions_retained,omitempty"`
+
+	// Type How the schedule fires. CRON repeats on a 5-field cron expression in UTC, AT runs once at an RFC 3339 time, SLEEP runs once after a duration from now and is stored as AT.
+	Type SandboxScheduleType `json:"type"`
+
+	// Value When the schedule fires. For CRON a 5-field cron expression in UTC (0 8 * * 1-5), for AT a future RFC 3339 time (2026-07-01T09:00:00Z), for SLEEP a duration (30m, 2h, 7d).
+	Value string `json:"value"`
+}
+
+// CreateSandboxSnapshotRequest The snapshot to capture. Every field is optional.
+type CreateSandboxSnapshotRequest struct {
+	// Name Name of the snapshot, unique among the snapshots of the sandbox. Lowercase letters, digits and hyphens, starting and ending with a letter or digit, at most 63 characters. Defaults to the snapshot's id.
+	Name *string `json:"name,omitempty"`
 }
 
 // CreateSandboxVolumeRequest Volume to create. Only size is required.
@@ -7410,10 +7981,10 @@ type DriveStatus string
 
 // EffectiveAccess The roles a user or service account holds, and the permissions they grant it.
 type EffectiveAccess struct {
-	// Assignments Every role held: assigned to the user or service account, or to a directory group it is in, or held through organization or team membership
+	// Assignments Roles in the visible scope, including direct assignments, directory group assignments and roles held through organization or team membership
 	Assignments []AccessAssignment `json:"assignments"`
 
-	// Permissions Every permission held, and where. Null until fine-grained authorization decides your organization's requests.
+	// Permissions Effective permissions in the visible scope. Null until fine-grained authorization decides your organization's requests.
 	Permissions *[]EffectiveAccessPermission `json:"permissions"`
 
 	// SubjectId ID of the user or service account
@@ -7829,6 +8400,36 @@ type FileSummary struct {
 
 	// SizeBytes Size of the file in bytes
 	SizeBytes int `json:"size_bytes"`
+}
+
+// ForkSandboxRequest The new sandbox a fork creates. Everything not listed here is copied from the source sandbox.
+type ForkSandboxRequest struct {
+	// Envs Environment variables added on top of the source's. A variable the source already has takes this value in the fork; every other variable of the source is kept.
+	Envs *[]SandboxEnv `json:"envs,omitempty"`
+
+	// Labels Labels of the new sandbox. The source's labels are not copied.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Lifecycle Lifecycle of the new sandbox, replacing the source's. When omitted, the fork keeps the source's lifecycle.
+	Lifecycle *SandboxLifecycle `json:"lifecycle,omitempty"`
+
+	// Name Unique name of the new sandbox. Must differ from the source sandbox's name. Names belonging to failed or terminated sandboxes can be reused; an active sandbox reserves its name.
+	Name string `json:"name"`
+}
+
+// ForkSandboxSnapshotRequest The new sandbox a snapshot fork creates. Everything not listed here comes from the snapshot.
+type ForkSandboxSnapshotRequest struct {
+	// Envs Environment variables added on top of the snapshot sandbox's. A variable it already has takes this value; every other one is kept.
+	Envs *[]SandboxEnv `json:"envs,omitempty"`
+
+	// Labels Labels of the new sandbox. The snapshot sandbox's labels are not copied.
+	Labels *SandboxMetadataLabels `json:"labels,omitempty"`
+
+	// Lifecycle Lifecycle of the new sandbox. When omitted, the new sandbox keeps the lifecycle of the snapshot's sandbox while that sandbox exists, and the default lifecycle otherwise.
+	Lifecycle *SandboxLifecycle `json:"lifecycle,omitempty"`
+
+	// Name Unique name of the new sandbox. Names belonging to failed or terminated sandboxes can be reused; an active sandbox reserves its name.
+	Name string `json:"name"`
 }
 
 // GatewayEndpointProvider defines model for GatewayEndpointProvider.
@@ -8251,7 +8852,7 @@ type GitInfo struct {
 
 // GridConnection defines model for GridConnection.
 type GridConnection struct {
-	// Config Provider the connection authenticates with, and the team secret holding its API key.
+	// Config Provider the connection authenticates with, and how it authenticates.
 	Config GridConnection_Config `json:"config"`
 
 	// CreatedAt Creation time, ISO 8601.
@@ -8270,53 +8871,78 @@ type GridConnection struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// GridConnection_Config Provider the connection authenticates with, and the team secret holding its API key.
+// GridConnection_Config Provider the connection authenticates with, and how it authenticates.
 type GridConnection_Config struct {
 	union json.RawMessage
 }
 
-// GridConnectionBedrockAccessKeysAuth defines model for GridConnectionBedrockAccessKeysAuth.
-type GridConnectionBedrockAccessKeysAuth struct {
+// GridConnectionAccessKeysAuth defines model for GridConnectionAccessKeysAuth.
+type GridConnectionAccessKeysAuth struct {
 	// Method The secret holds the access keys of an IAM user, as the base64-encoded JSON object `{"AccessKeyId": "...", "SecretAccessKey": "..."}`
 	Method string `json:"method"`
+
+	// SecretId Identifier of the team secret holding the credential.
+	SecretId string `json:"secret_id"`
+
+	// SecretName Name of the team secret holding the credential.
+	SecretName string `json:"secret_name"`
 }
 
-// GridConnectionBedrockApiKeyAuth defines model for GridConnectionBedrockApiKeyAuth.
-type GridConnectionBedrockApiKeyAuth struct {
-	// Method The secret holds a long-term Amazon Bedrock API key.
+// GridConnectionAnthropicOidcAuth defines model for GridConnectionAnthropicOidcAuth.
+type GridConnectionAnthropicOidcAuth struct {
+	// FederationRuleId ID of the Anthropic federation rule that trusts Baseten.
+	FederationRuleId string `json:"federation_rule_id"`
+
+	// Method Baseten exchanges short-lived OpenID Connect tokens, so no secret is stored.
 	Method string `json:"method"`
+
+	// OrganizationId ID of the Anthropic organization.
+	OrganizationId string `json:"organization_id"`
+
+	// Trust The claims in the tokens Baseten sends, which the provider has to be set up to trust.
+	Trust GridConnectionOidcTrust `json:"trust"`
+}
+
+// GridConnectionApiKeyAuth defines model for GridConnectionApiKeyAuth.
+type GridConnectionApiKeyAuth struct {
+	// Method The secret holds a provider API key.
+	Method string `json:"method"`
+
+	// SecretId Identifier of the team secret holding the credential.
+	SecretId string `json:"secret_id"`
+
+	// SecretName Name of the team secret holding the credential.
+	SecretName string `json:"secret_name"`
 }
 
 // GridConnectionConfigAnthropic defines model for GridConnectionConfigAnthropic.
 type GridConnectionConfigAnthropic struct {
+	// Auth How the connection authenticates with Anthropic.
+	Auth GridConnectionConfigAnthropic_Auth `json:"auth"`
+
 	// Provider Provider kind for Anthropic.
 	Provider string `json:"provider"`
+}
 
-	// SecretId Identifier of the team secret holding the provider API key.
-	SecretId string `json:"secret_id"`
-
-	// SecretName Name of the team secret holding the provider API key.
-	SecretName string `json:"secret_name"`
+// GridConnectionConfigAnthropic_Auth How the connection authenticates with Anthropic.
+type GridConnectionConfigAnthropic_Auth struct {
+	union json.RawMessage
 }
 
 // GridConnectionConfigAzure defines model for GridConnectionConfigAzure.
 type GridConnectionConfigAzure struct {
+	Auth GridConnectionApiKeyAuth `json:"auth"`
+
 	// Provider Provider kind for Microsoft Azure.
 	Provider string `json:"provider"`
 
 	// ResourceName Name of the Azure AI Foundry or Azure OpenAI resource.
 	ResourceName string `json:"resource_name"`
-
-	// SecretId Identifier of the team secret holding the provider API key.
-	SecretId string `json:"secret_id"`
-
-	// SecretName Name of the team secret holding the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
 // GridConnectionConfigBedrock defines model for GridConnectionConfigBedrock.
 type GridConnectionConfigBedrock struct {
-	// Auth How the connection's secret authenticates with Amazon Bedrock.
+	// Auth How the connection authenticates with Amazon Bedrock.
 	Auth GridConnectionConfigBedrock_Auth `json:"auth"`
 
 	// Provider Provider kind for Amazon Bedrock.
@@ -8324,36 +8950,34 @@ type GridConnectionConfigBedrock struct {
 
 	// Region AWS Region of the Amazon Bedrock endpoint.
 	Region string `json:"region"`
-
-	// SecretId Identifier of the team secret holding the provider API key.
-	SecretId string `json:"secret_id"`
-
-	// SecretName Name of the team secret holding the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
-// GridConnectionConfigBedrock_Auth How the connection's secret authenticates with Amazon Bedrock.
+// GridConnectionConfigBedrock_Auth How the connection authenticates with Amazon Bedrock.
 type GridConnectionConfigBedrock_Auth struct {
 	union json.RawMessage
 }
 
 // GridConnectionConfigOpenAI defines model for GridConnectionConfigOpenAI.
 type GridConnectionConfigOpenAI struct {
+	// Auth How the connection authenticates with OpenAI.
+	Auth GridConnectionConfigOpenAI_Auth `json:"auth"`
+
 	// Provider Provider kind for OpenAI.
 	Provider string `json:"provider"`
 
 	// Region OpenAI region code for regional inference. Null or `all` denotes global inference.
 	Region *string `json:"region,omitempty"`
+}
 
-	// SecretId Identifier of the team secret holding the provider API key.
-	SecretId string `json:"secret_id"`
-
-	// SecretName Name of the team secret holding the provider API key.
-	SecretName string `json:"secret_name"`
+// GridConnectionConfigOpenAI_Auth How the connection authenticates with OpenAI.
+type GridConnectionConfigOpenAI_Auth struct {
+	union json.RawMessage
 }
 
 // GridConnectionConfigVertex defines model for GridConnectionConfigVertex.
 type GridConnectionConfigVertex struct {
+	Auth GridConnectionServiceAccountAuth `json:"auth"`
+
 	// Location Google Cloud region that serves the Vertex AI models, for example `us-central1`.
 	Location string `json:"location"`
 
@@ -8362,23 +8986,52 @@ type GridConnectionConfigVertex struct {
 
 	// Provider Provider kind for Google Vertex.
 	Provider string `json:"provider"`
-
-	// SecretId Identifier of the team secret holding the provider API key.
-	SecretId string `json:"secret_id"`
-
-	// SecretName Name of the team secret holding the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
 // GridConnectionConfigXAI defines model for GridConnectionConfigXAI.
 type GridConnectionConfigXAI struct {
+	Auth GridConnectionApiKeyAuth `json:"auth"`
+
 	// Provider Provider kind for xAI.
 	Provider string `json:"provider"`
+}
 
-	// SecretId Identifier of the team secret holding the provider API key.
+// GridConnectionOidcTrust The claims in the tokens Baseten sends, which the provider has to be set up to trust.
+type GridConnectionOidcTrust struct {
+	// Audience Audience of the tokens.
+	Audience string `json:"audience"`
+
+	// Issuer Issuer URL of Baseten's OpenID Connect tokens.
+	Issuer string `json:"issuer"`
+
+	// Subject Subject of the tokens. Match it exactly in the provider's trust settings.
+	Subject string `json:"subject"`
+}
+
+// GridConnectionOpenAIOidcAuth defines model for GridConnectionOpenAIOidcAuth.
+type GridConnectionOpenAIOidcAuth struct {
+	// IdentityProviderId ID of the OpenAI workload identity provider that trusts Baseten.
+	IdentityProviderId string `json:"identity_provider_id"`
+
+	// Method Baseten exchanges short-lived OpenID Connect tokens, so no secret is stored.
+	Method string `json:"method"`
+
+	// ServiceAccountId ID of the OpenAI service account that requests run as.
+	ServiceAccountId string `json:"service_account_id"`
+
+	// Trust The claims in the tokens Baseten sends, which the provider has to be set up to trust.
+	Trust GridConnectionOidcTrust `json:"trust"`
+}
+
+// GridConnectionServiceAccountAuth defines model for GridConnectionServiceAccountAuth.
+type GridConnectionServiceAccountAuth struct {
+	// Method The secret holds a base64-encoded Google Cloud service account JSON key.
+	Method string `json:"method"`
+
+	// SecretId Identifier of the team secret holding the credential.
 	SecretId string `json:"secret_id"`
 
-	// SecretName Name of the team secret holding the provider API key.
+	// SecretName Name of the team secret holding the credential.
 	SecretName string `json:"secret_name"`
 }
 
@@ -9343,6 +9996,33 @@ type ListSandboxPreviewTokensResponse struct {
 type ListSandboxPreviewsResponse struct {
 	// Items Resources on this page.
 	Items []SandboxPreview `json:"items"`
+
+	// Pagination Cursor pagination information. The cursor is present only when another page is available.
+	Pagination SandboxApiPagination `json:"pagination"`
+}
+
+// ListSandboxScheduleExecutionsResponse One page of schedule executions.
+type ListSandboxScheduleExecutionsResponse struct {
+	// Items Executions on this page.
+	Items []SandboxScheduleExecution `json:"items"`
+
+	// Pagination Cursor pagination information. The cursor is present only when another page is available.
+	Pagination SandboxApiPagination `json:"pagination"`
+}
+
+// ListSandboxSchedulesResponse One page of schedules.
+type ListSandboxSchedulesResponse struct {
+	// Items Schedules on this page.
+	Items []SandboxSchedule `json:"items"`
+
+	// Pagination Cursor pagination information. The cursor is present only when another page is available.
+	Pagination SandboxApiPagination `json:"pagination"`
+}
+
+// ListSandboxSnapshotsResponse One page of snapshots.
+type ListSandboxSnapshotsResponse struct {
+	// Items Snapshots on this page.
+	Items []SandboxSnapshot `json:"items"`
 
 	// Pagination Cursor pagination information. The cursor is present only when another page is available.
 	Pagination SandboxApiPagination `json:"pagination"`
@@ -10596,6 +11276,9 @@ type OrganizationInfo struct {
 	// CreatedAt Time the organization was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
+	// EveryoneCanSeePricing Whether everyone, including API keys, can view organization pricing. Defaults to true. Null when access settings are unavailable to the caller.
+	EveryoneCanSeePricing *bool `json:"everyone_can_see_pricing,omitempty"`
+
 	// Name Display name of the organization
 	Name *string `json:"name,omitempty"`
 
@@ -11658,6 +12341,132 @@ type SandboxRegion struct {
 // SandboxRegionInfoGeneration Runtime generation supported by this region, using the public name CARBON. Actual runtime selection depends on the team and sandbox configuration.
 type SandboxRegionInfoGeneration string
 
+// SandboxSchedule A command that runs in a sandbox on a schedule.
+type SandboxSchedule struct {
+	// CreatedAt When the schedule was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// CreatedBy Who created the schedule. Absent for schedules created before this field existed.
+	CreatedBy *string `json:"created_by,omitempty"`
+
+	// Id Identifier of the schedule, unique in its sandbox.
+	Id string `json:"id"`
+
+	// Input The command a schedule runs in the sandbox.
+	Input SandboxScheduleInput `json:"input"`
+
+	// MaxExecutionsRetained How many past executions of this schedule are kept and listed. It does not limit how many times the schedule runs. Requests accept at most 1000; a schedule set otherwise can read higher.
+	MaxExecutionsRetained *int `json:"max_executions_retained,omitempty"`
+
+	// SandboxName Name of the sandbox the schedule runs in.
+	SandboxName string `json:"sandbox_name"`
+
+	// Type How the schedule fires. CRON repeats on a 5-field cron expression in UTC, AT runs once at an RFC 3339 time, SLEEP runs once after a duration from now and is stored as AT.
+	Type SandboxScheduleType `json:"type"`
+
+	// UpdatedAt When the schedule was last created or changed.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+
+	// UpdatedBy Who last created or changed the schedule. Absent for schedules not changed since this field existed.
+	UpdatedBy *string `json:"updated_by,omitempty"`
+
+	// Value When the schedule fires, in the format of type. A SLEEP schedule reads as AT with the time it resolved to.
+	Value string `json:"value"`
+}
+
+// SandboxScheduleExecution One run of a sandbox schedule.
+type SandboxScheduleExecution struct {
+	// Error Why the command was not accepted. Absent when it was.
+	Error *string `json:"error,omitempty"`
+
+	// ExecutedAt When the command was submitted.
+	ExecutedAt *time.Time `json:"executed_at,omitempty"`
+
+	// Id Identifier of the run, unique in its schedule.
+	Id string `json:"id"`
+
+	// ProcessName Name of the process the run started, to read its logs.
+	ProcessName *string `json:"process_name,omitempty"`
+
+	// SandboxName Sandbox the command ran in.
+	SandboxName string `json:"sandbox_name"`
+
+	// ScheduleId Schedule the run belongs to.
+	ScheduleId string `json:"schedule_id"`
+
+	// Status Whether the sandbox accepted the command. It does not report whether the command itself succeeded.
+	Status SandboxScheduleExecutionStatus `json:"status"`
+
+	// StatusCode HTTP status the sandbox answered when the command was submitted, 0 when it could not be reached.
+	StatusCode *int `json:"status_code,omitempty"`
+
+	// Timeout Process timeout of the run in seconds, 0 for none.
+	Timeout *int `json:"timeout,omitempty"`
+}
+
+// SandboxScheduleExecutionStatus Whether the sandbox accepted the command. It does not report whether the command itself succeeded.
+type SandboxScheduleExecutionStatus string
+
+// SandboxScheduleInput The command a schedule runs in the sandbox.
+type SandboxScheduleInput struct {
+	// Command Shell command to run.
+	Command string `json:"command"`
+
+	// Envs Environment variables of the process, with unique names. Every value is treated as a secret whatever secret says; it is stored encrypted and returned as "****" with secret true. On update, a variable sent back with the value "****" keeps its stored value.
+	Envs *[]SandboxEnv `json:"envs,omitempty"`
+
+	// KeepAlive Keep the sandbox from going on standby while the process runs. Defaults to true.
+	KeepAlive *bool `json:"keep_alive,omitempty"`
+
+	// Name Name of the process each run starts, suffixed with the run's id. Defaults to the schedule's id.
+	Name *string `json:"name,omitempty"`
+
+	// Timeout Process timeout in seconds. Defaults to 600; 0 means no timeout.
+	Timeout *int `json:"timeout,omitempty"`
+
+	// WorkingDir Working directory of the command.
+	WorkingDir *string `json:"working_dir,omitempty"`
+}
+
+// SandboxScheduleType How the schedule fires. CRON repeats on a 5-field cron expression in UTC, AT runs once at an RFC 3339 time, SLEEP runs once after a duration from now and is stored as AT.
+type SandboxScheduleType string
+
+// SandboxSnapshot A snapshot of a sandbox's memory and filesystem. It belongs to the team and outlives the sandbox it was taken from.
+type SandboxSnapshot struct {
+	// CreatedAt When the snapshot was taken.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// CreatedBy Who took the snapshot.
+	CreatedBy *string `json:"created_by,omitempty"`
+
+	// Id Identifier of the snapshot, unique in the team. The snapshot routes address it by this id.
+	Id string `json:"id"`
+
+	// Image Image the snapshot's sandbox ran.
+	Image *string `json:"image,omitempty"`
+
+	// Memory Memory of the snapshot's sandbox, in MiB.
+	Memory *int `json:"memory,omitempty"`
+
+	// Name Name of the snapshot, unique among the snapshots of its sandbox.
+	Name string `json:"name"`
+
+	// Region Region the snapshot is stored in. Sandboxes forked from it run there.
+	Region *string `json:"region,omitempty"`
+
+	// SandboxDeleted Whether the sandbox the snapshot was taken from has since been deleted. The snapshot can still be forked.
+	SandboxDeleted *bool `json:"sandbox_deleted,omitempty"`
+
+	// SandboxName Name of the sandbox the snapshot was taken from.
+	SandboxName *string `json:"sandbox_name,omitempty"`
+
+	// Status State of the snapshot. Only a READY snapshot can be forked.
+	Status SandboxSnapshotStatus `json:"status"`
+}
+
+// SandboxSnapshotStatus State of the snapshot. Only a READY snapshot can be forked.
+type SandboxSnapshotStatus string
+
 // SandboxStatus Sandbox deployment status, always uppercase. This tracks provisioning and differs from the execution API state, whose values such as running are lowercase.
 type SandboxStatus string
 
@@ -11777,17 +12586,44 @@ type SearchTrainingJobsResponse struct {
 
 // Secret A Baseten secret. Note that we do not support retrieving secret values.
 type Secret struct {
+	// Active Whether a workload that imports this secret is building or running with it now, including workloads you can't read. Absent until secret usage is available for your organization.
+	Active *bool `json:"active,omitempty"`
+
 	// CreatedAt Time the secret was created in ISO 8601 format
 	CreatedAt time.Time `json:"created_at"`
 
 	// Id Stable identifier for the secret. Unchanged across rotation.
 	Id string `json:"id"`
 
+	// LastActiveAt Last time a workload that imports this secret built or ran with it, in ISO 8601 format, including workloads you can't read. The current time while one is building or running. Null when no workload that still imports it has built or run with it. Absent until secret usage is available for your organization.
+	LastActiveAt *time.Time `json:"last_active_at,omitempty"`
+
 	// Name Name of the secret
 	Name string `json:"name"`
 
 	// TeamName Name of the team the secret belongs to
 	TeamName string `json:"team_name"`
+}
+
+// SecretDeployment A deployment and its parent model.
+type SecretDeployment struct {
+	Id        string  `json:"id"`
+	ModelId   string  `json:"model_id"`
+	ModelName *string `json:"model_name"`
+	Name      *string `json:"name"`
+}
+
+// SecretDeploymentUsage A deployment that imports a secret.
+type SecretDeploymentUsage struct {
+	// Active Whether this workload is building or running now.
+	Active bool `json:"active"`
+
+	// Deployment A deployment and its parent model.
+	Deployment SecretDeployment `json:"deployment"`
+
+	// LastActiveAt Last time this workload built or ran with the secret, in ISO 8601 format. The current time while it is building or running. Null when no usage is recorded.
+	LastActiveAt *time.Time `json:"last_active_at,omitempty"`
+	WorkloadType string     `json:"workload_type"`
 }
 
 // SecretReference defines model for SecretReference.
@@ -11800,6 +12636,17 @@ type SecretReference struct {
 type SecretTombstone struct {
 	// Name Name of the deleted secret
 	Name string `json:"name"`
+}
+
+// SecretUsages A page of the workloads that import a secret: those building or running first, then the
+// most recently active.
+type SecretUsages struct {
+	// Items Items in this page.
+	Items      []SecretDeploymentUsage `json:"items"`
+	Pagination PaginationResponse      `json:"pagination"`
+
+	// TotalCount Number of workloads that import the secret, in all pages.
+	TotalCount int `json:"total_count"`
 }
 
 // Secrets A list of Baseten secrets.
@@ -11891,12 +12738,15 @@ type SetLoopsCheckpointTtlRequest struct {
 	TtlSeconds *int `json:"ttl_seconds"`
 }
 
-// SetTrainingCheckpointTtlPolicyRequest A request to set the TTL new checkpoints get when saved without one, and the longest one.
+// SetTrainingCheckpointTtlPolicyRequest A request to set what new checkpoints saved without a TTL get, and the longest TTL.
 type SetTrainingCheckpointTtlPolicyRequest struct {
-	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.
+	// DefaultTtlMode What training job and Loops checkpoints saved without a TTL get: `PLATFORM_DEFAULT`, `CUSTOM` (`default_ttl_seconds`), or `NEVER`. Omitted means `CUSTOM` when `default_ttl_seconds` is set, otherwise `PLATFORM_DEFAULT`.
+	DefaultTtlMode *TrainingCheckpointTtlDefaultMode `json:"default_ttl_mode,omitempty"`
+
+	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Set only when `default_ttl_mode` is `CUSTOM`.
 	DefaultTtlSeconds *int `json:"default_ttl_seconds"`
 
-	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.
+	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused, and `default_ttl_mode` can't be `NEVER`. Null means no limit.
 	MaxTtlSeconds *int `json:"max_ttl_seconds"`
 }
 
@@ -12277,7 +13127,7 @@ type TeamTrainingGpuCapacityItem struct {
 
 // TeamUser A user's access to a team.
 type TeamUser struct {
-	// AccessRoles Catalog roles assigned directly to this user across the whole team. Assignments limited to specific resources or environments are omitted.
+	// AccessRoles Catalog roles assigned directly to this user in the team, including roles limited to specific resources or environments. To see what a role is limited to, use `GET /v1/users/{user_id}/access`.
 	AccessRoles *[]TeamUserAccessRole `json:"access_roles,omitempty"`
 
 	// DirectTeamRole Team role set through direct membership. Null when access comes only from catalog roles, a directory group or from being an organization admin. Temporary; may be removed once fine-grained access control is available.
@@ -12304,7 +13154,7 @@ type TeamUser struct {
 	UserName *string `json:"user_name"`
 }
 
-// TeamUserAccessRole A catalog role assigned directly to a user for the entire team.
+// TeamUserAccessRole A catalog role assigned directly to a user in a team.
 type TeamUserAccessRole struct {
 	// Id Identifier of the assigned role
 	Id string `json:"id"`
@@ -12624,13 +13474,22 @@ type TrainingBDNMountResponse struct {
 // TrainingBDNMountResponseUpdatePolicy defines model for TrainingBDNMountResponse.UpdatePolicy.
 type TrainingBDNMountResponseUpdatePolicy string
 
-// TrainingCheckpointTtlPolicy The TTL new checkpoints get when saved without one, and the longest one they can be given.
+// TrainingCheckpointTtlDefaultMode What checkpoints saved without a TTL get.
+type TrainingCheckpointTtlDefaultMode string
+
+// TrainingCheckpointTtlPolicy What new checkpoints saved without a TTL get, and the longest TTL they can be given.
 type TrainingCheckpointTtlPolicy struct {
-	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Null means such checkpoints get `max_ttl_seconds`, or never expire when that's null too.
+	// DefaultTtlMode What checkpoints saved without a TTL get.
+	DefaultTtlMode TrainingCheckpointTtlDefaultMode `json:"default_ttl_mode"`
+
+	// DefaultTtlSeconds Seconds from when a training job or Loops checkpoint is saved without a TTL until it expires and is deleted, from 3600 (1 hour) to 315360000 (10 years). Set only when `default_ttl_mode` is `CUSTOM`.
 	DefaultTtlSeconds *int `json:"default_ttl_seconds"`
 
-	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused. Null means no limit.
+	// MaxTtlSeconds Longest TTL in seconds a training job or Loops checkpoint can be given, from 3600 (1 hour) to 315360000 (10 years), and no shorter than `default_ttl_seconds`. While set, a longer TTL or no TTL is refused, and `default_ttl_mode` can't be `NEVER`. Null means no limit.
 	MaxTtlSeconds *int `json:"max_ttl_seconds"`
+
+	// PlatformDefaultTtlSeconds TTL in seconds that Baseten gives checkpoints saved without one when the organization's mode is `PLATFORM_DEFAULT` and it has no maximum. Null means none: such checkpoints are kept.
+	PlatformDefaultTtlSeconds *int `json:"platform_default_ttl_seconds"`
 }
 
 // TrainingGpuCapacityItem GPU capacity and current usage for one GPU type.
@@ -13368,6 +14227,9 @@ type UpdateOrganizationRequest struct {
 
 	// AllowTeamAdminsToManageRoles Whether team admins create, change, and delete their team's custom roles. Needs `access.role.write` for the organization. Null is not accepted.
 	AllowTeamAdminsToManageRoles *bool `json:"allow_team_admins_to_manage_roles,omitempty"`
+
+	// EveryoneCanSeePricing Allow everyone, including API keys, to see pricing. When false, only organization roles with pricing.read grant access. Null is not accepted.
+	EveryoneCanSeePricing *bool `json:"everyone_can_see_pricing,omitempty"`
 }
 
 // UpdatePromotionSettings Promotion settings for model promotion
@@ -13446,6 +14308,21 @@ type UpdateSandboxRequest struct {
 
 	// Lifecycle Lifecycle configuration controlling automatic sandbox deletion based on idle time, max age, or specific dates
 	Lifecycle *SandboxLifecycle `json:"lifecycle,omitempty"`
+}
+
+// UpdateSandboxScheduleRequest Fields to change. Omitted fields remain unchanged.
+type UpdateSandboxScheduleRequest struct {
+	// Input The command a schedule runs in the sandbox.
+	Input *SandboxScheduleInput `json:"input,omitempty"`
+
+	// MaxExecutionsRetained How many past executions of this schedule are kept and listed. Once reached, recording a new run deletes the oldest. It does not limit how many times the schedule runs. Defaults to 100, which suits most schedules; raise it only to keep a longer history, up to the limit of 1000. Lowering it deletes the oldest runs beyond the new value.
+	MaxExecutionsRetained *int `json:"max_executions_retained,omitempty"`
+
+	// Type How the schedule fires. CRON repeats on a 5-field cron expression in UTC, AT runs once at an RFC 3339 time, SLEEP runs once after a duration from now and is stored as AT.
+	Type *SandboxScheduleType `json:"type,omitempty"`
+
+	// Value When the schedule fires, in the format of type.
+	Value *string `json:"value,omitempty"`
 }
 
 // UpdateSandboxVolumeRequest Volume fields to change. name and region cannot be changed.
@@ -13555,42 +14432,64 @@ type UpdateTrainingJobResponse struct {
 	TrainingJob TrainingJob `json:"training_job"`
 }
 
-// UpsertGridConnectionBedrockAccessKeysAuth defines model for UpsertGridConnectionBedrockAccessKeysAuth.
-type UpsertGridConnectionBedrockAccessKeysAuth struct {
+// UpsertGridConnectionAccessKeysAuth defines model for UpsertGridConnectionAccessKeysAuth.
+type UpsertGridConnectionAccessKeysAuth struct {
 	// Method The secret holds the access keys of an IAM user, as the base64-encoded JSON object `{"AccessKeyId": "...", "SecretAccessKey": "..."}`
 	Method string `json:"method"`
+
+	// SecretName Name of an existing secret, owned by the same team, that holds the credential.
+	SecretName string `json:"secret_name"`
 }
 
-// UpsertGridConnectionBedrockApiKeyAuth defines model for UpsertGridConnectionBedrockApiKeyAuth.
-type UpsertGridConnectionBedrockApiKeyAuth struct {
-	// Method The secret holds a long-term Amazon Bedrock API key.
+// UpsertGridConnectionAnthropicOidcAuth defines model for UpsertGridConnectionAnthropicOidcAuth.
+type UpsertGridConnectionAnthropicOidcAuth struct {
+	// FederationRuleId ID of the Anthropic federation rule that trusts Baseten. The rule's scope must be `workspace:inference`.
+	FederationRuleId string `json:"federation_rule_id"`
+
+	// Method Baseten exchanges short-lived OpenID Connect tokens, so no secret is stored.
 	Method string `json:"method"`
+
+	// OrganizationId ID of the Anthropic organization.
+	OrganizationId string `json:"organization_id"`
+}
+
+// UpsertGridConnectionApiKeyAuth defines model for UpsertGridConnectionApiKeyAuth.
+type UpsertGridConnectionApiKeyAuth struct {
+	// Method The secret holds a provider API key.
+	Method string `json:"method"`
+
+	// SecretName Name of an existing secret, owned by the same team, that holds the credential.
+	SecretName string `json:"secret_name"`
 }
 
 // UpsertGridConnectionConfigAnthropic defines model for UpsertGridConnectionConfigAnthropic.
 type UpsertGridConnectionConfigAnthropic struct {
+	// Auth How the connection authenticates with Anthropic.
+	Auth UpsertGridConnectionConfigAnthropic_Auth `json:"auth"`
+
 	// Provider Provider kind for Anthropic.
 	Provider string `json:"provider"`
+}
 
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
-	SecretName string `json:"secret_name"`
+// UpsertGridConnectionConfigAnthropic_Auth How the connection authenticates with Anthropic.
+type UpsertGridConnectionConfigAnthropic_Auth struct {
+	union json.RawMessage
 }
 
 // UpsertGridConnectionConfigAzure defines model for UpsertGridConnectionConfigAzure.
 type UpsertGridConnectionConfigAzure struct {
+	Auth UpsertGridConnectionApiKeyAuth `json:"auth"`
+
 	// Provider Provider kind for Microsoft Azure. Route targets name a deployment, which must be named after its Azure model. Claude models (`claude-*`) use the Anthropic Messages API, and other models use the OpenAI-compatible APIs.
 	Provider string `json:"provider"`
 
 	// ResourceName Name of the Azure AI Foundry or Azure OpenAI resource, the subdomain of `<resource_name>.openai.azure.com`.
 	ResourceName string `json:"resource_name"`
-
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
 // UpsertGridConnectionConfigBedrock defines model for UpsertGridConnectionConfigBedrock.
 type UpsertGridConnectionConfigBedrock struct {
-	// Auth How the connection's secret authenticates with Amazon Bedrock.
+	// Auth How the connection authenticates with Amazon Bedrock.
 	Auth UpsertGridConnectionConfigBedrock_Auth `json:"auth"`
 
 	// Provider Provider kind for Amazon Bedrock. Claude models (`anthropic.*`) use the Anthropic Messages API, and other models use the OpenAI-compatible APIs.
@@ -13598,30 +14497,34 @@ type UpsertGridConnectionConfigBedrock struct {
 
 	// Region AWS Region of the Amazon Bedrock endpoint, for example `us-east-1`.
 	Region string `json:"region"`
-
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
-// UpsertGridConnectionConfigBedrock_Auth How the connection's secret authenticates with Amazon Bedrock.
+// UpsertGridConnectionConfigBedrock_Auth How the connection authenticates with Amazon Bedrock.
 type UpsertGridConnectionConfigBedrock_Auth struct {
 	union json.RawMessage
 }
 
 // UpsertGridConnectionConfigOpenAI defines model for UpsertGridConnectionConfigOpenAI.
 type UpsertGridConnectionConfigOpenAI struct {
+	// Auth How the connection authenticates with OpenAI.
+	Auth UpsertGridConnectionConfigOpenAI_Auth `json:"auth"`
+
 	// Provider Provider kind for OpenAI.
 	Provider string `json:"provider"`
 
 	// Region OpenAI region code for regional inference, for example `us`. Null or `all` uses global inference.
 	Region *string `json:"region,omitempty"`
+}
 
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
-	SecretName string `json:"secret_name"`
+// UpsertGridConnectionConfigOpenAI_Auth How the connection authenticates with OpenAI.
+type UpsertGridConnectionConfigOpenAI_Auth struct {
+	union json.RawMessage
 }
 
 // UpsertGridConnectionConfigVertex defines model for UpsertGridConnectionConfigVertex.
 type UpsertGridConnectionConfigVertex struct {
+	Auth UpsertGridConnectionServiceAccountAuth `json:"auth"`
+
 	// Location Google Cloud region that serves the Vertex AI models, for example `us-central1`.
 	Location string `json:"location"`
 
@@ -13630,17 +14533,34 @@ type UpsertGridConnectionConfigVertex struct {
 
 	// Provider Provider kind for Google Vertex.
 	Provider string `json:"provider"`
-
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
-	SecretName string `json:"secret_name"`
 }
 
 // UpsertGridConnectionConfigXAI defines model for UpsertGridConnectionConfigXAI.
 type UpsertGridConnectionConfigXAI struct {
+	Auth UpsertGridConnectionApiKeyAuth `json:"auth"`
+
 	// Provider Provider kind for xAI.
 	Provider string `json:"provider"`
+}
 
-	// SecretName Name of an existing secret, owned by the same team, that holds the provider API key.
+// UpsertGridConnectionOpenAIOidcAuth defines model for UpsertGridConnectionOpenAIOidcAuth.
+type UpsertGridConnectionOpenAIOidcAuth struct {
+	// IdentityProviderId ID of the OpenAI workload identity provider that trusts Baseten.
+	IdentityProviderId string `json:"identity_provider_id"`
+
+	// Method Baseten exchanges short-lived OpenID Connect tokens, so no secret is stored.
+	Method string `json:"method"`
+
+	// ServiceAccountId ID of the OpenAI service account that requests run as.
+	ServiceAccountId string `json:"service_account_id"`
+}
+
+// UpsertGridConnectionServiceAccountAuth defines model for UpsertGridConnectionServiceAccountAuth.
+type UpsertGridConnectionServiceAccountAuth struct {
+	// Method The secret holds a base64-encoded Google Cloud service account JSON key.
+	Method string `json:"method"`
+
+	// SecretName Name of an existing secret, owned by the same team, that holds the credential.
 	SecretName string `json:"secret_name"`
 }
 
@@ -15328,6 +16248,18 @@ type UpdateSandboxParams struct {
 	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
 }
 
+// ArchiveSandboxParams defines parameters for ArchiveSandbox.
+type ArchiveSandboxParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// ForkSandboxParams defines parameters for ForkSandbox.
+type ForkSandboxParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
 // GetSandboxLogsParams defines parameters for GetSandboxLogs.
 type GetSandboxLogsParams struct {
 	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
@@ -15421,6 +16353,117 @@ type DeleteSandboxPreviewTokenParams struct {
 	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
 }
 
+// ListSandboxScheduleExecutionsParams defines parameters for ListSandboxScheduleExecutions.
+type ListSandboxScheduleExecutionsParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// Cursor Opaque cursor from the previous page; omit for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// ScheduleId Return only the runs of this schedule. A schedule id with no runs, or no schedule, returns an empty list.
+	ScheduleId *string `form:"schedule_id,omitempty" json:"schedule_id,omitempty"`
+}
+
+// ListSandboxSchedulesParams defines parameters for ListSandboxSchedules.
+type ListSandboxSchedulesParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// Cursor Opaque cursor from the previous page; omit for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CreateSandboxScheduleParams defines parameters for CreateSandboxSchedule.
+type CreateSandboxScheduleParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// DeleteSandboxScheduleParams defines parameters for DeleteSandboxSchedule.
+type DeleteSandboxScheduleParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// GetSandboxScheduleParams defines parameters for GetSandboxSchedule.
+type GetSandboxScheduleParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// UpdateSandboxScheduleParams defines parameters for UpdateSandboxSchedule.
+type UpdateSandboxScheduleParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// ListSandboxInstanceSnapshotsParams defines parameters for ListSandboxInstanceSnapshots.
+type ListSandboxInstanceSnapshotsParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// CreateSandboxInstanceSnapshotParams defines parameters for CreateSandboxInstanceSnapshot.
+type CreateSandboxInstanceSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// DeleteSandboxInstanceSnapshotParams defines parameters for DeleteSandboxInstanceSnapshot.
+type DeleteSandboxInstanceSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// RestoreSandboxInstanceSnapshotParams defines parameters for RestoreSandboxInstanceSnapshot.
+type RestoreSandboxInstanceSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// UnarchiveSandboxParams defines parameters for UnarchiveSandbox.
+type UnarchiveSandboxParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// ListSandboxSnapshotsParams defines parameters for ListSandboxSnapshots.
+type ListSandboxSnapshotsParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// Cursor Opaque cursor from the previous page; omit for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// DeleteSandboxSnapshotParams defines parameters for DeleteSandboxSnapshot.
+type DeleteSandboxSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// GetSandboxSnapshotParams defines parameters for GetSandboxSnapshot.
+type GetSandboxSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// ForkSandboxSnapshotParams defines parameters for ForkSandboxSnapshot.
+type ForkSandboxSnapshotParams struct {
+	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
+	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
 // ListSandboxVolumesParams defines parameters for ListSandboxVolumes.
 type ListSandboxVolumesParams struct {
 	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
@@ -15461,6 +16504,15 @@ type GetSandboxVolumeParams struct {
 type UpdateSandboxVolumeParams struct {
 	// TeamId Optional team ID. Must match X-Team-Id when both are supplied. If neither selector is supplied, defaults to the caller's only accessible team. Callers with multiple accessible teams must select a team. Requests without access to any team are forbidden.
 	TeamId *string `form:"team_id,omitempty" json:"team_id,omitempty"`
+}
+
+// GetV1SecretsSecretIdUsagesParams defines parameters for GetV1SecretsSecretIdUsages.
+type GetV1SecretsSecretIdUsagesParams struct {
+	// Cursor Opaque cursor returned by a previous page. Omit to fetch the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit Maximum number of items to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // GetV1ServiceAccountsParams defines parameters for GetV1ServiceAccounts.
@@ -15525,7 +16577,7 @@ type GetV1TeamsTeamIdUsersParams struct {
 	// Limit Maximum number of items to return.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// DirectOnly When true, includes direct team memberships and unrestricted direct standard team role assignments in `access_roles`, leaving out users whose access comes only from a directory group or from being an organization admin
+	// DirectOnly When true, lists only users given a team role directly, through team membership or a standard team role assigned for the entire team. Leaves out users whose access comes only from a directory group or from being an organization admin
 	DirectOnly *bool `form:"direct_only,omitempty" json:"direct_only,omitempty"`
 }
 
@@ -15877,6 +16929,9 @@ type CreateSandboxJSONRequestBody = CreateSandboxRequest
 // UpdateSandboxJSONRequestBody defines body for UpdateSandbox for application/json ContentType.
 type UpdateSandboxJSONRequestBody = UpdateSandboxRequest
 
+// ForkSandboxJSONRequestBody defines body for ForkSandbox for application/json ContentType.
+type ForkSandboxJSONRequestBody = ForkSandboxRequest
+
 // CreateSandboxPreviewJSONRequestBody defines body for CreateSandboxPreview for application/json ContentType.
 type CreateSandboxPreviewJSONRequestBody = CreateSandboxPreviewRequest
 
@@ -15885,6 +16940,18 @@ type UpdateSandboxPreviewJSONRequestBody = UpdateSandboxPreviewRequest
 
 // CreateSandboxPreviewTokenJSONRequestBody defines body for CreateSandboxPreviewToken for application/json ContentType.
 type CreateSandboxPreviewTokenJSONRequestBody = CreateSandboxPreviewTokenRequest
+
+// CreateSandboxScheduleJSONRequestBody defines body for CreateSandboxSchedule for application/json ContentType.
+type CreateSandboxScheduleJSONRequestBody = CreateSandboxScheduleRequest
+
+// UpdateSandboxScheduleJSONRequestBody defines body for UpdateSandboxSchedule for application/json ContentType.
+type UpdateSandboxScheduleJSONRequestBody = UpdateSandboxScheduleRequest
+
+// CreateSandboxInstanceSnapshotJSONRequestBody defines body for CreateSandboxInstanceSnapshot for application/json ContentType.
+type CreateSandboxInstanceSnapshotJSONRequestBody = CreateSandboxSnapshotRequest
+
+// ForkSandboxSnapshotJSONRequestBody defines body for ForkSandboxSnapshot for application/json ContentType.
+type ForkSandboxSnapshotJSONRequestBody = ForkSandboxSnapshotRequest
 
 // CreateSandboxVolumeJSONRequestBody defines body for CreateSandboxVolume for application/json ContentType.
 type CreateSandboxVolumeJSONRequestBody = CreateSandboxVolumeRequest
@@ -17339,6 +18406,51 @@ func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobDeleted(v AuditLog
 	return err
 }
 
+// AsAuditLogEventTrainingJobUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobUpdated() (AuditLogEventTrainingJobUpdated, error) {
+	var body AuditLogEventTrainingJobUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobUpdated(v AuditLogEventTrainingJobUpdated) error {
+	v.EventType = "TRAINING_JOB_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobArtifactsDownloaded returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobArtifactsDownloaded
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobArtifactsDownloaded() (AuditLogEventTrainingJobArtifactsDownloaded, error) {
+	var body AuditLogEventTrainingJobArtifactsDownloaded
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobArtifactsDownloaded overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobArtifactsDownloaded
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobArtifactsDownloaded(v AuditLogEventTrainingJobArtifactsDownloaded) error {
+	v.EventType = "TRAINING_JOB_ARTIFACTS_DOWNLOADED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobInteractiveSessionStarted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobInteractiveSessionStarted
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobInteractiveSessionStarted() (AuditLogEventTrainingJobInteractiveSessionStarted, error) {
+	var body AuditLogEventTrainingJobInteractiveSessionStarted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobInteractiveSessionStarted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobInteractiveSessionStarted
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobInteractiveSessionStarted(v AuditLogEventTrainingJobInteractiveSessionStarted) error {
+	v.EventType = "TRAINING_JOB_INTERACTIVE_SESSION_STARTED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
 // AsAuditLogEventTrainingJobCheckpointTtlUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobCheckpointTtlUpdated
 func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobCheckpointTtlUpdated() (AuditLogEventTrainingJobCheckpointTtlUpdated, error) {
 	var body AuditLogEventTrainingJobCheckpointTtlUpdated
@@ -17364,6 +18476,171 @@ func (t AuditLogEntry_EventData) AsAuditLogEventLoopsCheckpointTtlUpdated() (Aud
 // FromAuditLogEventLoopsCheckpointTtlUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsCheckpointTtlUpdated
 func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsCheckpointTtlUpdated(v AuditLogEventLoopsCheckpointTtlUpdated) error {
 	v.EventType = "LOOPS_CHECKPOINT_TTL_UPDATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobCheckpointDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobCheckpointDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobCheckpointDeleted() (AuditLogEventTrainingJobCheckpointDeleted, error) {
+	var body AuditLogEventTrainingJobCheckpointDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobCheckpointDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobCheckpointDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobCheckpointDeleted(v AuditLogEventTrainingJobCheckpointDeleted) error {
+	v.EventType = "TRAINING_JOB_CHECKPOINT_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsCheckpointDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsCheckpointDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsCheckpointDeleted() (AuditLogEventLoopsCheckpointDeleted, error) {
+	var body AuditLogEventLoopsCheckpointDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsCheckpointDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsCheckpointDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsCheckpointDeleted(v AuditLogEventLoopsCheckpointDeleted) error {
+	v.EventType = "LOOPS_CHECKPOINT_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTrainingJobCheckpointDeployed returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTrainingJobCheckpointDeployed
+func (t AuditLogEntry_EventData) AsAuditLogEventTrainingJobCheckpointDeployed() (AuditLogEventTrainingJobCheckpointDeployed, error) {
+	var body AuditLogEventTrainingJobCheckpointDeployed
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTrainingJobCheckpointDeployed overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTrainingJobCheckpointDeployed
+func (t *AuditLogEntry_EventData) FromAuditLogEventTrainingJobCheckpointDeployed(v AuditLogEventTrainingJobCheckpointDeployed) error {
+	v.EventType = "TRAINING_JOB_CHECKPOINT_DEPLOYED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsCheckpointDeployed returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsCheckpointDeployed
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsCheckpointDeployed() (AuditLogEventLoopsCheckpointDeployed, error) {
+	var body AuditLogEventLoopsCheckpointDeployed
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsCheckpointDeployed overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsCheckpointDeployed
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsCheckpointDeployed(v AuditLogEventLoopsCheckpointDeployed) error {
+	v.EventType = "LOOPS_CHECKPOINT_DEPLOYED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsRunCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsRunCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsRunCreated() (AuditLogEventLoopsRunCreated, error) {
+	var body AuditLogEventLoopsRunCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsRunCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsRunCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsRunCreated(v AuditLogEventLoopsRunCreated) error {
+	v.EventType = "LOOPS_RUN_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsRunDeactivated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsRunDeactivated
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsRunDeactivated() (AuditLogEventLoopsRunDeactivated, error) {
+	var body AuditLogEventLoopsRunDeactivated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsRunDeactivated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsRunDeactivated
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsRunDeactivated(v AuditLogEventLoopsRunDeactivated) error {
+	v.EventType = "LOOPS_RUN_DEACTIVATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsSamplerCreated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsSamplerCreated
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsSamplerCreated() (AuditLogEventLoopsSamplerCreated, error) {
+	var body AuditLogEventLoopsSamplerCreated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsSamplerCreated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsSamplerCreated
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsSamplerCreated(v AuditLogEventLoopsSamplerCreated) error {
+	v.EventType = "LOOPS_SAMPLER_CREATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsSamplerDeactivated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsSamplerDeactivated
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsSamplerDeactivated() (AuditLogEventLoopsSamplerDeactivated, error) {
+	var body AuditLogEventLoopsSamplerDeactivated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsSamplerDeactivated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsSamplerDeactivated
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsSamplerDeactivated(v AuditLogEventLoopsSamplerDeactivated) error {
+	v.EventType = "LOOPS_SAMPLER_DEACTIVATED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsRunRenamed returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsRunRenamed
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsRunRenamed() (AuditLogEventLoopsRunRenamed, error) {
+	var body AuditLogEventLoopsRunRenamed
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsRunRenamed overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsRunRenamed
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsRunRenamed(v AuditLogEventLoopsRunRenamed) error {
+	v.EventType = "LOOPS_RUN_RENAMED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventLoopsRunDeleted returns the union data inside the AuditLogEntry_EventData as a AuditLogEventLoopsRunDeleted
+func (t AuditLogEntry_EventData) AsAuditLogEventLoopsRunDeleted() (AuditLogEventLoopsRunDeleted, error) {
+	var body AuditLogEventLoopsRunDeleted
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventLoopsRunDeleted overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventLoopsRunDeleted
+func (t *AuditLogEntry_EventData) FromAuditLogEventLoopsRunDeleted(v AuditLogEventLoopsRunDeleted) error {
+	v.EventType = "LOOPS_RUN_DELETED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsAuditLogEventTeamTrainingGpuCapacityUpdated returns the union data inside the AuditLogEntry_EventData as a AuditLogEventTeamTrainingGpuCapacityUpdated
+func (t AuditLogEntry_EventData) AsAuditLogEventTeamTrainingGpuCapacityUpdated() (AuditLogEventTeamTrainingGpuCapacityUpdated, error) {
+	var body AuditLogEventTeamTrainingGpuCapacityUpdated
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAuditLogEventTeamTrainingGpuCapacityUpdated overwrites any union data inside the AuditLogEntry_EventData as the provided AuditLogEventTeamTrainingGpuCapacityUpdated
+func (t *AuditLogEntry_EventData) FromAuditLogEventTeamTrainingGpuCapacityUpdated(v AuditLogEventTeamTrainingGpuCapacityUpdated) error {
+	v.EventType = "TEAM_TRAINING_GPU_CAPACITY_UPDATED"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17755,8 +19032,24 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventInvitedUserRoleUpdated()
 	case "INVITED_USER_TEAM_ROLE_UPDATED":
 		return t.AsAuditLogEventInvitedUserTeamRoleUpdated()
+	case "LOOPS_CHECKPOINT_DELETED":
+		return t.AsAuditLogEventLoopsCheckpointDeleted()
+	case "LOOPS_CHECKPOINT_DEPLOYED":
+		return t.AsAuditLogEventLoopsCheckpointDeployed()
 	case "LOOPS_CHECKPOINT_TTL_UPDATED":
 		return t.AsAuditLogEventLoopsCheckpointTtlUpdated()
+	case "LOOPS_RUN_CREATED":
+		return t.AsAuditLogEventLoopsRunCreated()
+	case "LOOPS_RUN_DEACTIVATED":
+		return t.AsAuditLogEventLoopsRunDeactivated()
+	case "LOOPS_RUN_DELETED":
+		return t.AsAuditLogEventLoopsRunDeleted()
+	case "LOOPS_RUN_RENAMED":
+		return t.AsAuditLogEventLoopsRunRenamed()
+	case "LOOPS_SAMPLER_CREATED":
+		return t.AsAuditLogEventLoopsSamplerCreated()
+	case "LOOPS_SAMPLER_DEACTIVATED":
+		return t.AsAuditLogEventLoopsSamplerDeactivated()
 	case "MODEL_DELETED":
 		return t.AsAuditLogEventModelDeleted()
 	case "MODEL_DEPLOYED":
@@ -17823,6 +19116,8 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventTeamDeleted()
 	case "TEAM_IP_ALLOWLIST_UPDATED":
 		return t.AsAuditLogEventTeamIpAllowlistUpdated()
+	case "TEAM_TRAINING_GPU_CAPACITY_UPDATED":
+		return t.AsAuditLogEventTeamTrainingGpuCapacityUpdated()
 	case "TEAM_UPDATED":
 		return t.AsAuditLogEventTeamUpdated()
 	case "TELEMETRY_EXPORT_CREATED":
@@ -17831,14 +19126,24 @@ func (t AuditLogEntry_EventData) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAuditLogEventTelemetryExportDeleted()
 	case "TELEMETRY_EXPORT_UPDATED":
 		return t.AsAuditLogEventTelemetryExportUpdated()
+	case "TRAINING_JOB_ARTIFACTS_DOWNLOADED":
+		return t.AsAuditLogEventTrainingJobArtifactsDownloaded()
+	case "TRAINING_JOB_CHECKPOINT_DELETED":
+		return t.AsAuditLogEventTrainingJobCheckpointDeleted()
+	case "TRAINING_JOB_CHECKPOINT_DEPLOYED":
+		return t.AsAuditLogEventTrainingJobCheckpointDeployed()
 	case "TRAINING_JOB_CHECKPOINT_TTL_UPDATED":
 		return t.AsAuditLogEventTrainingJobCheckpointTtlUpdated()
 	case "TRAINING_JOB_CREATED":
 		return t.AsAuditLogEventTrainingJobCreated()
 	case "TRAINING_JOB_DELETED":
 		return t.AsAuditLogEventTrainingJobDeleted()
+	case "TRAINING_JOB_INTERACTIVE_SESSION_STARTED":
+		return t.AsAuditLogEventTrainingJobInteractiveSessionStarted()
 	case "TRAINING_JOB_STOPPED":
 		return t.AsAuditLogEventTrainingJobStopped()
+	case "TRAINING_JOB_UPDATED":
+		return t.AsAuditLogEventTrainingJobUpdated()
 	case "TRAINING_PROJECT_CREATED":
 		return t.AsAuditLogEventTrainingProjectCreated()
 	case "TRAINING_PROJECT_DELETED":
@@ -19307,31 +20612,94 @@ func (t *GridConnection_Config) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// AsGridConnectionBedrockApiKeyAuth returns the union data inside the GridConnectionConfigBedrock_Auth as a GridConnectionBedrockApiKeyAuth
-func (t GridConnectionConfigBedrock_Auth) AsGridConnectionBedrockApiKeyAuth() (GridConnectionBedrockApiKeyAuth, error) {
-	var body GridConnectionBedrockApiKeyAuth
+// AsGridConnectionApiKeyAuth returns the union data inside the GridConnectionConfigAnthropic_Auth as a GridConnectionApiKeyAuth
+func (t GridConnectionConfigAnthropic_Auth) AsGridConnectionApiKeyAuth() (GridConnectionApiKeyAuth, error) {
+	var body GridConnectionApiKeyAuth
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromGridConnectionBedrockApiKeyAuth overwrites any union data inside the GridConnectionConfigBedrock_Auth as the provided GridConnectionBedrockApiKeyAuth
-func (t *GridConnectionConfigBedrock_Auth) FromGridConnectionBedrockApiKeyAuth(v GridConnectionBedrockApiKeyAuth) error {
-	v.Method = "api_key"
+// FromGridConnectionApiKeyAuth overwrites any union data inside the GridConnectionConfigAnthropic_Auth as the provided GridConnectionApiKeyAuth
+func (t *GridConnectionConfigAnthropic_Auth) FromGridConnectionApiKeyAuth(v GridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// AsGridConnectionBedrockAccessKeysAuth returns the union data inside the GridConnectionConfigBedrock_Auth as a GridConnectionBedrockAccessKeysAuth
-func (t GridConnectionConfigBedrock_Auth) AsGridConnectionBedrockAccessKeysAuth() (GridConnectionBedrockAccessKeysAuth, error) {
-	var body GridConnectionBedrockAccessKeysAuth
+// AsGridConnectionAnthropicOidcAuth returns the union data inside the GridConnectionConfigAnthropic_Auth as a GridConnectionAnthropicOidcAuth
+func (t GridConnectionConfigAnthropic_Auth) AsGridConnectionAnthropicOidcAuth() (GridConnectionAnthropicOidcAuth, error) {
+	var body GridConnectionAnthropicOidcAuth
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromGridConnectionBedrockAccessKeysAuth overwrites any union data inside the GridConnectionConfigBedrock_Auth as the provided GridConnectionBedrockAccessKeysAuth
-func (t *GridConnectionConfigBedrock_Auth) FromGridConnectionBedrockAccessKeysAuth(v GridConnectionBedrockAccessKeysAuth) error {
-	v.Method = "access_keys"
+// FromGridConnectionAnthropicOidcAuth overwrites any union data inside the GridConnectionConfigAnthropic_Auth as the provided GridConnectionAnthropicOidcAuth
+func (t *GridConnectionConfigAnthropic_Auth) FromGridConnectionAnthropicOidcAuth(v GridConnectionAnthropicOidcAuth) error {
+	v.Method = "OIDC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t GridConnectionConfigAnthropic_Auth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"method"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t GridConnectionConfigAnthropic_Auth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "OIDC":
+		return t.AsGridConnectionAnthropicOidcAuth()
+	case "API_KEY":
+		return t.AsGridConnectionApiKeyAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t GridConnectionConfigAnthropic_Auth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GridConnectionConfigAnthropic_Auth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGridConnectionApiKeyAuth returns the union data inside the GridConnectionConfigBedrock_Auth as a GridConnectionApiKeyAuth
+func (t GridConnectionConfigBedrock_Auth) AsGridConnectionApiKeyAuth() (GridConnectionApiKeyAuth, error) {
+	var body GridConnectionApiKeyAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridConnectionApiKeyAuth overwrites any union data inside the GridConnectionConfigBedrock_Auth as the provided GridConnectionApiKeyAuth
+func (t *GridConnectionConfigBedrock_Auth) FromGridConnectionApiKeyAuth(v GridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsGridConnectionAccessKeysAuth returns the union data inside the GridConnectionConfigBedrock_Auth as a GridConnectionAccessKeysAuth
+func (t GridConnectionConfigBedrock_Auth) AsGridConnectionAccessKeysAuth() (GridConnectionAccessKeysAuth, error) {
+	var body GridConnectionAccessKeysAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridConnectionAccessKeysAuth overwrites any union data inside the GridConnectionConfigBedrock_Auth as the provided GridConnectionAccessKeysAuth
+func (t *GridConnectionConfigBedrock_Auth) FromGridConnectionAccessKeysAuth(v GridConnectionAccessKeysAuth) error {
+	v.Method = "ACCESS_KEYS"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -19351,10 +20719,10 @@ func (t GridConnectionConfigBedrock_Auth) ValueByDiscriminator() (interface{}, e
 		return nil, err
 	}
 	switch discriminator {
-	case "access_keys":
-		return t.AsGridConnectionBedrockAccessKeysAuth()
-	case "api_key":
-		return t.AsGridConnectionBedrockApiKeyAuth()
+	case "ACCESS_KEYS":
+		return t.AsGridConnectionAccessKeysAuth()
+	case "API_KEY":
+		return t.AsGridConnectionApiKeyAuth()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
@@ -19366,6 +20734,69 @@ func (t GridConnectionConfigBedrock_Auth) MarshalJSON() ([]byte, error) {
 }
 
 func (t *GridConnectionConfigBedrock_Auth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGridConnectionApiKeyAuth returns the union data inside the GridConnectionConfigOpenAI_Auth as a GridConnectionApiKeyAuth
+func (t GridConnectionConfigOpenAI_Auth) AsGridConnectionApiKeyAuth() (GridConnectionApiKeyAuth, error) {
+	var body GridConnectionApiKeyAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridConnectionApiKeyAuth overwrites any union data inside the GridConnectionConfigOpenAI_Auth as the provided GridConnectionApiKeyAuth
+func (t *GridConnectionConfigOpenAI_Auth) FromGridConnectionApiKeyAuth(v GridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsGridConnectionOpenAIOidcAuth returns the union data inside the GridConnectionConfigOpenAI_Auth as a GridConnectionOpenAIOidcAuth
+func (t GridConnectionConfigOpenAI_Auth) AsGridConnectionOpenAIOidcAuth() (GridConnectionOpenAIOidcAuth, error) {
+	var body GridConnectionOpenAIOidcAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGridConnectionOpenAIOidcAuth overwrites any union data inside the GridConnectionConfigOpenAI_Auth as the provided GridConnectionOpenAIOidcAuth
+func (t *GridConnectionConfigOpenAI_Auth) FromGridConnectionOpenAIOidcAuth(v GridConnectionOpenAIOidcAuth) error {
+	v.Method = "OIDC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t GridConnectionConfigOpenAI_Auth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"method"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t GridConnectionConfigOpenAI_Auth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "API_KEY":
+		return t.AsGridConnectionApiKeyAuth()
+	case "OIDC":
+		return t.AsGridConnectionOpenAIOidcAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t GridConnectionConfigOpenAI_Auth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GridConnectionConfigOpenAI_Auth) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -20985,31 +22416,94 @@ func (t *UpdateSandboxVolumeRequest_Size) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// AsUpsertGridConnectionBedrockApiKeyAuth returns the union data inside the UpsertGridConnectionConfigBedrock_Auth as a UpsertGridConnectionBedrockApiKeyAuth
-func (t UpsertGridConnectionConfigBedrock_Auth) AsUpsertGridConnectionBedrockApiKeyAuth() (UpsertGridConnectionBedrockApiKeyAuth, error) {
-	var body UpsertGridConnectionBedrockApiKeyAuth
+// AsUpsertGridConnectionApiKeyAuth returns the union data inside the UpsertGridConnectionConfigAnthropic_Auth as a UpsertGridConnectionApiKeyAuth
+func (t UpsertGridConnectionConfigAnthropic_Auth) AsUpsertGridConnectionApiKeyAuth() (UpsertGridConnectionApiKeyAuth, error) {
+	var body UpsertGridConnectionApiKeyAuth
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromUpsertGridConnectionBedrockApiKeyAuth overwrites any union data inside the UpsertGridConnectionConfigBedrock_Auth as the provided UpsertGridConnectionBedrockApiKeyAuth
-func (t *UpsertGridConnectionConfigBedrock_Auth) FromUpsertGridConnectionBedrockApiKeyAuth(v UpsertGridConnectionBedrockApiKeyAuth) error {
-	v.Method = "api_key"
+// FromUpsertGridConnectionApiKeyAuth overwrites any union data inside the UpsertGridConnectionConfigAnthropic_Auth as the provided UpsertGridConnectionApiKeyAuth
+func (t *UpsertGridConnectionConfigAnthropic_Auth) FromUpsertGridConnectionApiKeyAuth(v UpsertGridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// AsUpsertGridConnectionBedrockAccessKeysAuth returns the union data inside the UpsertGridConnectionConfigBedrock_Auth as a UpsertGridConnectionBedrockAccessKeysAuth
-func (t UpsertGridConnectionConfigBedrock_Auth) AsUpsertGridConnectionBedrockAccessKeysAuth() (UpsertGridConnectionBedrockAccessKeysAuth, error) {
-	var body UpsertGridConnectionBedrockAccessKeysAuth
+// AsUpsertGridConnectionAnthropicOidcAuth returns the union data inside the UpsertGridConnectionConfigAnthropic_Auth as a UpsertGridConnectionAnthropicOidcAuth
+func (t UpsertGridConnectionConfigAnthropic_Auth) AsUpsertGridConnectionAnthropicOidcAuth() (UpsertGridConnectionAnthropicOidcAuth, error) {
+	var body UpsertGridConnectionAnthropicOidcAuth
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromUpsertGridConnectionBedrockAccessKeysAuth overwrites any union data inside the UpsertGridConnectionConfigBedrock_Auth as the provided UpsertGridConnectionBedrockAccessKeysAuth
-func (t *UpsertGridConnectionConfigBedrock_Auth) FromUpsertGridConnectionBedrockAccessKeysAuth(v UpsertGridConnectionBedrockAccessKeysAuth) error {
-	v.Method = "access_keys"
+// FromUpsertGridConnectionAnthropicOidcAuth overwrites any union data inside the UpsertGridConnectionConfigAnthropic_Auth as the provided UpsertGridConnectionAnthropicOidcAuth
+func (t *UpsertGridConnectionConfigAnthropic_Auth) FromUpsertGridConnectionAnthropicOidcAuth(v UpsertGridConnectionAnthropicOidcAuth) error {
+	v.Method = "OIDC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t UpsertGridConnectionConfigAnthropic_Auth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"method"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpsertGridConnectionConfigAnthropic_Auth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "OIDC":
+		return t.AsUpsertGridConnectionAnthropicOidcAuth()
+	case "API_KEY":
+		return t.AsUpsertGridConnectionApiKeyAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpsertGridConnectionConfigAnthropic_Auth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpsertGridConnectionConfigAnthropic_Auth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpsertGridConnectionApiKeyAuth returns the union data inside the UpsertGridConnectionConfigBedrock_Auth as a UpsertGridConnectionApiKeyAuth
+func (t UpsertGridConnectionConfigBedrock_Auth) AsUpsertGridConnectionApiKeyAuth() (UpsertGridConnectionApiKeyAuth, error) {
+	var body UpsertGridConnectionApiKeyAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridConnectionApiKeyAuth overwrites any union data inside the UpsertGridConnectionConfigBedrock_Auth as the provided UpsertGridConnectionApiKeyAuth
+func (t *UpsertGridConnectionConfigBedrock_Auth) FromUpsertGridConnectionApiKeyAuth(v UpsertGridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsUpsertGridConnectionAccessKeysAuth returns the union data inside the UpsertGridConnectionConfigBedrock_Auth as a UpsertGridConnectionAccessKeysAuth
+func (t UpsertGridConnectionConfigBedrock_Auth) AsUpsertGridConnectionAccessKeysAuth() (UpsertGridConnectionAccessKeysAuth, error) {
+	var body UpsertGridConnectionAccessKeysAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridConnectionAccessKeysAuth overwrites any union data inside the UpsertGridConnectionConfigBedrock_Auth as the provided UpsertGridConnectionAccessKeysAuth
+func (t *UpsertGridConnectionConfigBedrock_Auth) FromUpsertGridConnectionAccessKeysAuth(v UpsertGridConnectionAccessKeysAuth) error {
+	v.Method = "ACCESS_KEYS"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -21029,10 +22523,10 @@ func (t UpsertGridConnectionConfigBedrock_Auth) ValueByDiscriminator() (interfac
 		return nil, err
 	}
 	switch discriminator {
-	case "access_keys":
-		return t.AsUpsertGridConnectionBedrockAccessKeysAuth()
-	case "api_key":
-		return t.AsUpsertGridConnectionBedrockApiKeyAuth()
+	case "ACCESS_KEYS":
+		return t.AsUpsertGridConnectionAccessKeysAuth()
+	case "API_KEY":
+		return t.AsUpsertGridConnectionApiKeyAuth()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
@@ -21044,6 +22538,69 @@ func (t UpsertGridConnectionConfigBedrock_Auth) MarshalJSON() ([]byte, error) {
 }
 
 func (t *UpsertGridConnectionConfigBedrock_Auth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpsertGridConnectionApiKeyAuth returns the union data inside the UpsertGridConnectionConfigOpenAI_Auth as a UpsertGridConnectionApiKeyAuth
+func (t UpsertGridConnectionConfigOpenAI_Auth) AsUpsertGridConnectionApiKeyAuth() (UpsertGridConnectionApiKeyAuth, error) {
+	var body UpsertGridConnectionApiKeyAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridConnectionApiKeyAuth overwrites any union data inside the UpsertGridConnectionConfigOpenAI_Auth as the provided UpsertGridConnectionApiKeyAuth
+func (t *UpsertGridConnectionConfigOpenAI_Auth) FromUpsertGridConnectionApiKeyAuth(v UpsertGridConnectionApiKeyAuth) error {
+	v.Method = "API_KEY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// AsUpsertGridConnectionOpenAIOidcAuth returns the union data inside the UpsertGridConnectionConfigOpenAI_Auth as a UpsertGridConnectionOpenAIOidcAuth
+func (t UpsertGridConnectionConfigOpenAI_Auth) AsUpsertGridConnectionOpenAIOidcAuth() (UpsertGridConnectionOpenAIOidcAuth, error) {
+	var body UpsertGridConnectionOpenAIOidcAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpsertGridConnectionOpenAIOidcAuth overwrites any union data inside the UpsertGridConnectionConfigOpenAI_Auth as the provided UpsertGridConnectionOpenAIOidcAuth
+func (t *UpsertGridConnectionConfigOpenAI_Auth) FromUpsertGridConnectionOpenAIOidcAuth(v UpsertGridConnectionOpenAIOidcAuth) error {
+	v.Method = "OIDC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+func (t UpsertGridConnectionConfigOpenAI_Auth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"method"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpsertGridConnectionConfigOpenAI_Auth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "API_KEY":
+		return t.AsUpsertGridConnectionApiKeyAuth()
+	case "OIDC":
+		return t.AsUpsertGridConnectionOpenAIOidcAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpsertGridConnectionConfigOpenAI_Auth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpsertGridConnectionConfigOpenAI_Auth) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

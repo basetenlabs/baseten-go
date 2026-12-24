@@ -104,6 +104,41 @@ func TestTypeParity(t *testing.T) {
 			oursOnly: map[string]string{"SizeMegabytes": "the integer form of Size"},
 		},
 		{name: "VolumeMount", ours: VolumeMount{}, generated: managementapi.SandboxVolumeAttachment{}},
+		{name: "SnapshotInfo", ours: SnapshotInfo{}, generated: managementapi.SandboxSnapshot{}},
+		{
+			name: "ForkOptions/Sandbox", ours: ForkOptions{}, generated: managementapi.ForkSandboxRequest{},
+			oursOnly: map[string]string{
+				"SourceName": "a path parameter",
+				"SnapshotID": "the path parameter of the snapshot fork",
+			},
+		},
+		{
+			name: "ForkOptions/Snapshot", ours: ForkOptions{}, generated: managementapi.ForkSandboxSnapshotRequest{},
+			oursOnly: map[string]string{
+				"SourceName": "the path parameter of the sandbox fork",
+				"SnapshotID": "a path parameter",
+			},
+		},
+		{
+			name: "ScheduleInfo", ours: ScheduleInfo{}, generated: managementapi.SandboxSchedule{},
+			oursOnly:      map[string]string{"Trigger": "carries Type and Value"},
+			generatedOnly: map[string]string{"Type": "carried by Trigger", "Value": "carried by Trigger"},
+		},
+		{name: "ScheduleInput", ours: ScheduleInput{}, generated: managementapi.SandboxScheduleInput{}},
+		{
+			name: "ScheduleCreateOptions", ours: ScheduleCreateOptions{}, generated: managementapi.CreateSandboxScheduleRequest{},
+			oursOnly:      map[string]string{"Trigger": "carries Type and Value"},
+			generatedOnly: map[string]string{"Type": "carried by Trigger", "Value": "carried by Trigger"},
+		},
+		{
+			name: "ScheduleUpdateOptions", ours: ScheduleUpdateOptions{}, generated: managementapi.UpdateSandboxScheduleRequest{},
+			oursOnly: map[string]string{
+				"ID":      "a path parameter",
+				"Trigger": "carries Type and Value",
+			},
+			generatedOnly: map[string]string{"Type": "carried by Trigger", "Value": "carried by Trigger"},
+		},
+		{name: "ScheduleExecutionInfo", ours: ScheduleExecutionInfo{}, generated: managementapi.SandboxScheduleExecution{}},
 		{
 			name: "Network", ours: Network{}, generated: managementapi.SandboxNetwork{},
 			generatedOnly: map[string]string{"Subnet": "always default; creation refuses any other value"},

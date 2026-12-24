@@ -402,3 +402,110 @@ func TestSandboxFromURL(t *testing.T) {
 	// No call was made.
 	require.Len(t, cp.requests, 0)
 }
+
+func TestFork(t *testing.T) {
+	t.Run("FromSandboxSendsOnlySetFields", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances/src/fork", 201, sandboxRecord)
+		result, err := cp.client(t, ClientOptions{TeamID: "team-1"}).Fork(t.Context(), ForkOptions{
+			SourceName: "src",
+			Name:       "sb",
+			Envs:       map[string]EnvValue{"A": {Value: "1", NonSecret: true}},
+			Labels:     map[string]string{},
+		})
+		require.NoError(t, err)
+		request := cp.lastRequest(t)
+		require.Equal(t, "team_id=team-1", request.query)
+		require.Equal(t, `{"envs":[{"name":"A","secret":false,"value":"1"}],"labels":{},"name":"sb"}`, request.body)
+		require.Equal(t, "sb", result.Name())
+		require.Equal(t, "https://sb.example", result.URL())
+		require.Equal(t, StatusDeploying, result.Info.Status)
+	})
+
+	t.Run("FromSnapshot", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/snapshots/snap-1/fork", 201, sandboxRecord)
+		_, err := cp.client(t, ClientOptions{}).Fork(t.Context(), ForkOptions{
+			SnapshotID: "snap-1",
+			Name:       "sb",
+			Lifecycle: &Lifecycle{ExpirationPolicies: []ExpirationPolicy{
+				{Type: ExpirationPolicyTypeTTLIdle, After: time.Hour},
+			}},
+		})
+		require.NoError(t, err)
+		require.Equal(t, `{"lifecycle":{"expiration_policies":[{"type":"TTL_IDLE","action":"DELETE","value":"3600000ms"}]},"name":"sb"}`,
+			cp.lastRequest(t).body)
+	})
+
+	t.Run("NoURLNamesCreatedSandbox", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances/src/fork", 201, `{"name":"sb","status":"DEPLOYING"}`)
+		_, err := cp.client(t, ClientOptions{}).Fork(t.Context(), ForkOptions{SourceName: "src", Name: "sb"})
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "sandbox sb was created")
+	})
+
+	t.Run("InvalidOptionsMakeNoRequest", func(t *testing.T) {
+		for name, tc := range map[string]struct {
+			opts ForkOptions
+			want string
+		}{
+			"NoSource":   {ForkOptions{Name: "sb"}, "exactly one of SourceName and SnapshotID"},
+			"TwoSources": {ForkOptions{SourceName: "src", SnapshotID: "snap-1", Name: "sb"}, "exactly one of SourceName and SnapshotID"},
+			"NoName":     {ForkOptions{SourceName: "src"}, "Name is required"},
+		} {
+			t.Run(name, func(t *testing.T) {
+				cp := newControlPlane(t)
+				_, err := cp.client(t, ClientOptions{}).Fork(t.Context(), tc.opts)
+				require.Error(t, err)
+				require.Contains(t, err.Error(), tc.want)
+				require.Len(t, cp.requests, 0)
+			})
+		}
+	})
+
+	t.Run("VolumeConflict", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances/src/fork", 409,
+			`{"code":"CONFLICT","message":"volume attached","details":{"error_code":"RESOURCE_IN_USE"}}`)
+		_, err := cp.client(t, ClientOptions{}).Fork(t.Context(), ForkOptions{SourceName: "src", Name: "sb"})
+		apiErr := require.ErrorAs[*APIError](t, err)
+		require.Equal(t, 409, apiErr.Status)
+	})
+}
+
+func TestArchive(t *testing.T) {
+	cp := newControlPlane(t)
+	cp.respond("POST", "/v1/sandboxes/instances/sb/archive", 202, `{"name":"sb","status":"ARCHIVING"}`)
+	info, err := cp.client(t, ClientOptions{TeamID: "team-1"}).Archive(t.Context(), ArchiveOptions{Name: "sb"})
+	require.NoError(t, err)
+	require.Equal(t, StatusArchiving, info.Status)
+	request := cp.lastRequest(t)
+	require.Equal(t, "team_id=team-1", request.query)
+	require.Equal(t, "", request.body)
+}
+
+func TestUnarchive(t *testing.T) {
+	t.Run("Accepted", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances/sb/unarchive", 202, `{"name":"sb","status":"UNARCHIVING"}`)
+		info, err := cp.client(t, ClientOptions{}).Unarchive(t.Context(), UnarchiveOptions{Name: "sb"})
+		require.NoError(t, err)
+		require.Equal(t, StatusUnarchiving, info.Status)
+	})
+
+	t.Run("NotArchived", func(t *testing.T) {
+		cp := newControlPlane(t)
+		cp.respond("POST", "/v1/sandboxes/instances/sb/unarchive", 409, `{"code":"CONFLICT","message":"not archived"}`)
+		_, err := cp.client(t, ClientOptions{}).Unarchive(t.Context(), UnarchiveOptions{Name: "sb"})
+		apiErr := require.ErrorAs[*APIError](t, err)
+		require.Equal(t, 409, apiErr.Status)
+	})
+
+	t.Run("NameRequired", func(t *testing.T) {
+		cp := newControlPlane(t)
+		_, err := cp.client(t, ClientOptions{}).Unarchive(t.Context(), UnarchiveOptions{})
+		require.Error(t, err)
+		require.Len(t, cp.requests, 0)
+	})
+}

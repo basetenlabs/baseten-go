@@ -1931,3 +1931,305 @@ func (b *loggedBody) Close() error {
 	})
 	return b.ReadCloser.Close()
 }
+
+// Bounds on a snapshot becoming ready and on a restored sandbox serving the
+// snapshot's files. On staging a small sandbox's snapshot is ready and its
+// restore served within a second.
+const (
+	e2eSnapshotWait = 2 * time.Minute
+	e2eSnapshotPoll = time.Second
+)
+
+// Bound on archiving or unarchiving finishing. Each took about 5 seconds for
+// a small sandbox on staging.
+const (
+	e2eArchiveWait = 3 * time.Minute
+	e2eArchivePoll = 2 * time.Second
+)
+
+// Bound on a one-time schedule running after its delay. On staging the
+// scheduler fired within about a minute of the set time.
+const (
+	e2eScheduleRunWait = 150 * time.Second
+	e2eScheduleRunPoll = 2 * time.Second
+)
+
+// createOwnSandbox creates a sandbox for one test, deleting it when the test
+// ends, or before -timeout if the run nears it. Cleanup is registered before
+// the create, so even a partial create is removed. With fork set, the sandbox
+// is forked instead of created.
+func createOwnSandbox(t *testing.T, client *sandbox.Client, name string, fork *sandbox.ForkOptions) *sandbox.CreateResult {
+	t.Helper()
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		return deleteSandboxAndWait(ctx, client, name)
+	})
+	t.Cleanup(func() {
+		// Logged rather than failing, so cleanup never hides the test's own
+		// failure.
+		if _, err := client.Delete(context.Background(), sandbox.DeleteOptions{Name: name}); err != nil && !isNotFound(err) {
+			t.Logf("cleanup of sandbox %s failed: %v", name, err)
+		}
+	})
+	var created *sandbox.CreateResult
+	var err error
+	if fork != nil {
+		fork.Name = name
+		created, err = client.Fork(t.Context(), *fork)
+	} else {
+		created, err = client.Create(t.Context(), sandbox.CreateOptions{Name: name, Region: e2eRegion, Labels: e2eLabels})
+	}
+	require.NoError(t, err)
+	require.Equal(t, name, created.Name())
+	_, err = waitDeployed(t.Context(), client, name)
+	require.NoError(t, err)
+	return created
+}
+
+func readE2EFile(t require.T, sb *sandbox.Sandbox, path string) string {
+	t.Helper()
+	content, err := sb.FS().Read(context.Background(), sandbox.FileSystemReadOptions{Path: path})
+	require.NoError(t, err)
+	return content
+}
+
+func TestE2ESnapshot(t *testing.T) {
+	client := e2eClient(t)
+	ctx := t.Context()
+	started := time.Now()
+	const file = "/tmp/e2e-snapshot.txt"
+	sourceName, liveForkName, snapshotForkName := uniqueName(), uniqueName(), uniqueName()
+	snapshotName := "snap-" + uniqueName()
+	t.Logf("sandbox %s, forks %s and %s", sourceName, liveForkName, snapshotForkName)
+
+	// Uses its own sandbox, since a restore replaces the sandbox's state.
+	source := createOwnSandbox(t, client, sourceName, nil)
+	require.NoError(t, source.FS().Write(ctx, sandbox.FileSystemWriteOptions{Path: file, Content: "before"}))
+
+	// Deleted by name if the run nears -timeout, since that skips t.Cleanup
+	// and deleting the sandboxes leaves their snapshots. Registered after the
+	// source sandbox, so it runs before the source is deleted (most recent
+	// first) and the name still resolves among its snapshots.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		if err := source.Snapshots().Delete(ctx, sandbox.SandboxSnapshotDeleteOptions{ID: snapshotName}); err != nil && !isNotFound(err) {
+			return err
+		}
+		return nil
+	})
+	created, err := source.Snapshots().Create(ctx, sandbox.SandboxSnapshotCreateOptions{Name: snapshotName})
+	require.NoError(t, err)
+	// Registered after the create, since its ID is only known then; the
+	// sandboxes' cleanups do not remove it.
+	t.Cleanup(func() {
+		if err := client.Snapshots().Delete(context.Background(), sandbox.SnapshotDeleteOptions{ID: created.ID}); err != nil && !isNotFound(err) {
+			t.Logf("cleanup of snapshot %s failed: %v", created.ID, err)
+		}
+	})
+	require.Equal(t, snapshotName, created.Name)
+	require.Equal(t, sourceName, created.SandboxName)
+	require.False(t, created.SandboxDeleted, "sandbox not deleted")
+	requireWithinRun(t, "snapshot createdAt", started, created.CreatedAt)
+	elapsed := require.Eventually(t, e2eSnapshotWait, e2eSnapshotPoll, func(attempt require.T) {
+		info, err := client.Snapshots().GetInfo(ctx, sandbox.SnapshotGetInfoOptions{ID: created.ID})
+		require.NoError(t, err)
+		require.NotEqual(t, sandbox.SnapshotStatusFailed, info.Status)
+		require.Equal(attempt, sandbox.SnapshotStatusReady, info.Status)
+		require.Equal(t, e2eRegion, info.Region)
+	})
+	t.Logf("snapshot ready %v after create returned", elapsed)
+
+	ofSandbox, err := source.Snapshots().List(ctx, sandbox.SandboxSnapshotListOptions{})
+	require.NoError(t, err)
+	require.Len(t, ofSandbox, 1)
+	require.Equal(t, created.ID, ofSandbox[0].ID)
+	// The team list is newest first, so the new snapshot comes early.
+	inTeam := false
+	for listed, err := range client.Snapshots().List(ctx, sandbox.SnapshotListOptions{}) {
+		require.NoError(t, err)
+		if listed.ID == created.ID {
+			inTeam = true
+			break
+		}
+	}
+	require.True(t, inTeam, "snapshot %s not in the team list", created.ID)
+
+	// Changed after the snapshot, so each fork shows which state it copied.
+	require.NoError(t, source.FS().Write(ctx, sandbox.FileSystemWriteOptions{Path: file, Content: "after"}))
+
+	liveLabels := mergeLabels(e2eLabels, map[string]string{"fork": "live"})
+	liveFork := createOwnSandbox(t, client, liveForkName, &sandbox.ForkOptions{
+		SourceName: sourceName,
+		Labels:     liveLabels,
+		Envs:       map[string]sandbox.EnvValue{"E2E_FORK": {Value: "live", NonSecret: true}},
+	})
+	require.MapEqual(t, liveFork.Info.Labels, "fork", "live")
+	require.Equal(t, "after", readE2EFile(t, liveFork.Sandbox, file))
+	printed, err := liveFork.Process().Exec(ctx, sandbox.ProcessExecOptions{Command: "printenv E2E_FORK", WaitForCompletion: true})
+	require.NoError(t, err)
+	require.Equal(t, "live", strings.TrimSpace(printed.Stdout))
+
+	snapshotFork := createOwnSandbox(t, client, snapshotForkName, &sandbox.ForkOptions{SnapshotID: created.ID, Labels: e2eLabels})
+	require.Equal(t, "before", readE2EFile(t, snapshotFork.Sandbox, file))
+
+	// By name, which the result resolves to the ID.
+	restored, err := source.Snapshots().Restore(ctx, sandbox.SandboxSnapshotRestoreOptions{ID: snapshotName})
+	require.NoError(t, err)
+	require.Equal(t, created.ID, restored.ID)
+	require.Equal(t, sourceName, restored.SandboxName)
+	elapsed = require.Eventually(t, e2eSnapshotWait, e2eSnapshotPoll, func(attempt require.T) {
+		// The sandbox is unreachable while its instance is replaced, so read
+		// errors are retried.
+		require.Equal(attempt, "before", readE2EFile(attempt, source.Sandbox, file))
+	})
+	t.Logf("restored sandbox served the snapshot's file %v after restore returned", elapsed)
+
+	// Forks keep running without the snapshot.
+	require.NoError(t, source.Snapshots().Delete(ctx, sandbox.SandboxSnapshotDeleteOptions{ID: snapshotName}))
+	_, err = client.Snapshots().GetInfo(ctx, sandbox.SnapshotGetInfoOptions{ID: created.ID})
+	require.Equal(t, http.StatusNotFound, apiErrorStatus(err))
+	require.Equal(t, "before", readE2EFile(t, snapshotFork.Sandbox, file))
+}
+
+func TestE2EArchive(t *testing.T) {
+	client := e2eClient(t)
+	ctx := t.Context()
+	// Not under /tmp, which the sandbox empties when it starts again.
+	const file = "/root/e2e-archive.txt"
+	name := uniqueName()
+	t.Logf("sandbox %s", name)
+	created := createOwnSandbox(t, client, name, nil)
+	require.NoError(t, created.FS().Write(ctx, sandbox.FileSystemWriteOptions{Path: file, Content: "kept"}))
+
+	archiving, err := client.Archive(ctx, sandbox.ArchiveOptions{Name: name})
+	require.NoError(t, err)
+	require.Equal(t, name, archiving.Name)
+	require.Equal(t, sandbox.StatusArchiving, archiving.Status)
+	waitE2EStatus(t, client, name, sandbox.StatusArchived)
+
+	// Archiving again is refused while the sandbox is archived.
+	_, err = client.Archive(ctx, sandbox.ArchiveOptions{Name: name})
+	require.Equal(t, http.StatusConflict, apiErrorStatus(err))
+
+	unarchiving, err := client.Unarchive(ctx, sandbox.UnarchiveOptions{Name: name})
+	require.NoError(t, err)
+	require.Equal(t, sandbox.StatusUnarchiving, unarchiving.Status)
+	waitE2EStatus(t, client, name, sandbox.StatusDeployed)
+	require.Equal(t, "kept", readE2EFile(t, created.Sandbox, file))
+}
+
+// waitE2EStatus polls until the sandbox has the status. Reading the sandbox is
+// what moves an unarchive along, so the client's key must be able to write
+// sandboxes.
+func waitE2EStatus(t *testing.T, client *sandbox.Client, name string, status sandbox.Status) {
+	t.Helper()
+	elapsed := require.Eventually(t, e2eArchiveWait, e2eArchivePoll, func(attempt require.T) {
+		info, err := client.GetInfo(t.Context(), sandbox.GetInfoOptions{Name: name})
+		require.NoError(t, err)
+		require.NotEqual(t, sandbox.StatusFailed, info.Status)
+		require.Equal(attempt, status, info.Status)
+	})
+	t.Logf("sandbox %s %s %v after the call", name, status, elapsed)
+}
+
+func TestE2ESchedule(t *testing.T) {
+	sb := sharedSandboxHandle(t)
+	schedules := sb.Schedules()
+	ctx := t.Context()
+	started := time.Now()
+	// Deletes a schedule after the test, unless the test already did or, for
+	// a one-time schedule, the server removed it after its run.
+	deleteAfterTest := func(id string) {
+		t.Cleanup(func() {
+			if _, err := schedules.Delete(context.Background(), sandbox.ScheduleDeleteOptions{ID: id}); err != nil && !isNotFound(err) {
+				t.Logf("cleanup of schedule %s failed: %v", id, err)
+			}
+		})
+	}
+
+	t.Run("CRUD", func(t *testing.T) {
+		// Once a year, so it never runs during the test.
+		created, err := schedules.Create(ctx, sandbox.ScheduleCreateOptions{
+			Trigger: sandbox.ScheduleTrigger{Type: sandbox.ScheduleTriggerTypeCron, Expression: "0 0 1 1 *"},
+			Input: sandbox.ScheduleInput{
+				Command: "echo scheduled",
+				Name:    uniqueName(),
+				Envs:    map[string]sandbox.EnvValue{"E2E_SCHEDULE": {Value: "secret", NonSecret: true}},
+				Timeout: time.Minute,
+			},
+			MaxExecutionsRetained: 5,
+		})
+		require.NoError(t, err)
+		deleteAfterTest(created.ID)
+		require.Equal(t, sandbox.ScheduleTriggerTypeCron, created.Trigger.Type)
+		require.Equal(t, "0 0 1 1 *", created.Trigger.Expression)
+		// Schedule variables are always stored secret, whatever was sent.
+		require.MapEqual(t, created.Input.Envs, "E2E_SCHEDULE", sandbox.EnvValue{Value: "****"})
+		require.Equal(t, time.Minute, created.Input.Timeout)
+		require.Equal(t, 5, created.MaxExecutionsRetained)
+		requireWithinRun(t, "schedule createdAt", started, created.CreatedAt)
+		requireWithinRun(t, "schedule updatedAt", started, created.UpdatedAt)
+
+		got, err := schedules.GetInfo(ctx, sandbox.ScheduleGetInfoOptions{ID: created.ID})
+		require.NoError(t, err)
+		require.Equal(t, created.Input.Command, got.Input.Command)
+
+		found := false
+		for listed, err := range schedules.List(ctx, sandbox.ScheduleListOptions{}) {
+			require.NoError(t, err)
+			found = found || listed.ID == created.ID
+		}
+		require.True(t, found, "schedule %s not listed", created.ID)
+
+		updated, err := schedules.Update(ctx, sandbox.ScheduleUpdateOptions{
+			ID:      created.ID,
+			Trigger: &sandbox.ScheduleTrigger{Type: sandbox.ScheduleTriggerTypeCron, Expression: "0 0 2 1 *"},
+		})
+		require.NoError(t, err)
+		require.Equal(t, "0 0 2 1 *", updated.Trigger.Expression)
+		// Unset fields stay unchanged.
+		require.Equal(t, 5, updated.MaxExecutionsRetained)
+		require.Equal(t, created.Input.Command, updated.Input.Command)
+
+		deleted, err := schedules.Delete(ctx, sandbox.ScheduleDeleteOptions{ID: created.ID})
+		require.NoError(t, err)
+		require.Equal(t, created.ID, deleted.ID)
+		_, err = schedules.GetInfo(ctx, sandbox.ScheduleGetInfoOptions{ID: created.ID})
+		require.Equal(t, http.StatusNotFound, apiErrorStatus(err))
+	})
+
+	t.Run("SleepRuns", func(t *testing.T) {
+		processName := uniqueName()
+		created, err := schedules.Create(ctx, sandbox.ScheduleCreateOptions{
+			Trigger: sandbox.ScheduleTrigger{Type: sandbox.ScheduleTriggerTypeSleep, After: 5 * time.Second},
+			Input:   sandbox.ScheduleInput{Command: "echo scheduled", Name: processName},
+		})
+		require.NoError(t, err)
+		deleteAfterTest(created.ID)
+		// Stored as the time it resolves to.
+		require.Equal(t, sandbox.ScheduleTriggerTypeAt, created.Trigger.Type)
+		requireWithinRun(t, "SLEEP trigger time", started, created.Trigger.At)
+
+		var execution *sandbox.ScheduleExecutionInfo
+		elapsed := require.Eventually(t, e2eScheduleRunWait, e2eScheduleRunPoll, func(attempt require.T) {
+			execution = nil
+			for listed, err := range schedules.ListExecutions(ctx, sandbox.ScheduleListExecutionsOptions{ScheduleID: created.ID}) {
+				require.NoError(t, err)
+				execution = listed
+				break
+			}
+			require.True(attempt, execution != nil, "schedule %s has not run", created.ID)
+		})
+		t.Logf("schedule ran %v after create returned", elapsed)
+		require.Equal(t, created.ID, execution.ScheduleID)
+		require.Equal(t, sandbox.ScheduleExecutionStatusSucceeded, execution.Status)
+		require.True(t, strings.HasPrefix(execution.ProcessName, processName), "process %s", execution.ProcessName)
+		requireWithinRun(t, "execution executedAt", started, execution.ExecutedAt)
+	})
+}
+
+func mergeLabels(labels ...map[string]string) map[string]string {
+	merged := map[string]string{}
+	for _, l := range labels {
+		maps.Copy(merged, l)
+	}
+	return merged
+}

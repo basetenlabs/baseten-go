@@ -11,8 +11,12 @@ output-options:
   # preprocessSpec prunes unused components itself, keeping the schemas the
   # spec marks x-intentional-orphan.
   skip-prune: true
+  # Generated models import no oapi-codegen runtime types (see
+  # removeRuntimeImport), so formats that map to one become plain strings.
   type-mapping:
     string:
       formats:
         date:
+          type: string
+        uuid:
           type: string

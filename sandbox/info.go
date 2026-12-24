@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/basetenlabs/baseten-go/client/managementapi"
@@ -333,12 +335,15 @@ func infoFromAPI(sandbox *managementapi.Sandbox) (Info, error) {
 	return info, nil
 }
 
+// envsToAPI sends the variables sorted by name, so a request is the same for
+// the same map.
 func envsToAPI(envs map[string]EnvValue) *[]managementapi.SandboxEnv {
 	if envs == nil {
 		return nil
 	}
 	result := make([]managementapi.SandboxEnv, 0, len(envs))
-	for name, env := range envs {
+	for _, name := range slices.Sorted(maps.Keys(envs)) {
+		env := envs[name]
 		secret := !env.NonSecret
 		result = append(result, managementapi.SandboxEnv{Name: &name, Value: &env.Value, Secret: &secret})
 	}
