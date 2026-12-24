@@ -2005,6 +2005,16 @@ func TestE2ESnapshot(t *testing.T) {
 	source := createOwnSandbox(t, client, sourceName, nil)
 	require.NoError(t, source.FS().Write(ctx, sandbox.FileSystemWriteOptions{Path: file, Content: "before"}))
 
+	// Deleted by name if the run nears -timeout, since that skips t.Cleanup
+	// and deleting the sandboxes leaves their snapshots. Registered after the
+	// source sandbox, so it runs before the source is deleted (most recent
+	// first) and the name still resolves among its snapshots.
+	cleanupOnTimeout(t, func(ctx context.Context) error {
+		if err := source.Snapshots().Delete(ctx, sandbox.SandboxSnapshotDeleteOptions{ID: snapshotName}); err != nil && !isNotFound(err) {
+			return err
+		}
+		return nil
+	})
 	created, err := source.Snapshots().Create(ctx, sandbox.SandboxSnapshotCreateOptions{Name: snapshotName})
 	require.NoError(t, err)
 	// Registered after the create, since its ID is only known then; the
