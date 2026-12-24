@@ -46,6 +46,18 @@ func (e *ResponseError) Error() string {
 	return fmt.Sprintf("baseten API error (HTTP %d): %s", e.StatusCode, e.Body)
 }
 
+// ArchiveSandbox: Archive a sandbox
+func (c *Client) ArchiveSandbox(ctx context.Context, sandboxName string, params ArchiveSandboxParams) (*Sandbox, error) {
+	return doJSON[Sandbox](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/archive",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{202},
+		errorCodes:   nil,
+	})
+}
+
 // CleanupImages: Clean up unused images
 func (c *Client) CleanupImages(ctx context.Context, params CleanupImagesParams) (*CleanupSandboxImagesResponse, error) {
 	return doJSON[CleanupSandboxImagesResponse](c, ctx, apiRequest{
@@ -84,6 +96,19 @@ func (c *Client) CreateSandbox(ctx context.Context, params CreateSandboxParams, 
 	})
 }
 
+// CreateSandboxInstanceSnapshot: Snapshot a sandbox
+func (c *Client) CreateSandboxInstanceSnapshot(ctx context.Context, sandboxName string, params CreateSandboxInstanceSnapshotParams, body CreateSandboxSnapshotRequest) (*SandboxSnapshot, error) {
+	return doJSON[SandboxSnapshot](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/snapshots",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		body:         body,
+		successCodes: []int{201},
+		errorCodes:   nil,
+	})
+}
+
 // CreateSandboxPreview: Create a sandbox preview
 func (c *Client) CreateSandboxPreview(ctx context.Context, sandboxName string, params CreateSandboxPreviewParams, body CreateSandboxPreviewRequest) (*SandboxPreview, error) {
 	return doJSON[SandboxPreview](c, ctx, apiRequest{
@@ -103,6 +128,19 @@ func (c *Client) CreateSandboxPreviewToken(ctx context.Context, sandboxName stri
 		method:       "POST",
 		pathFmt:      "/v1/sandboxes/instances/%s/previews/%s/tokens",
 		pathArgs:     []any{sandboxName, previewName},
+		queryParams:  params,
+		body:         body,
+		successCodes: []int{201},
+		errorCodes:   nil,
+	})
+}
+
+// CreateSandboxSchedule: Create a sandbox schedule
+func (c *Client) CreateSandboxSchedule(ctx context.Context, sandboxName string, params CreateSandboxScheduleParams, body CreateSandboxScheduleRequest) (*SandboxSchedule, error) {
+	return doJSON[SandboxSchedule](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedules",
+		pathArgs:     []any{sandboxName},
 		queryParams:  params,
 		body:         body,
 		successCodes: []int{201},
@@ -381,6 +419,18 @@ func (c *Client) DeleteSandbox(ctx context.Context, sandboxName string, params D
 	})
 }
 
+// DeleteSandboxInstanceSnapshot: Delete a sandbox's snapshot
+func (c *Client) DeleteSandboxInstanceSnapshot(ctx context.Context, sandboxName string, snapshotId string, params DeleteSandboxInstanceSnapshotParams) (*SandboxSnapshot, error) {
+	return doJSON[SandboxSnapshot](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/sandboxes/instances/%s/snapshots/%s",
+		pathArgs:     []any{sandboxName, snapshotId},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // DeleteSandboxPreview: Delete a sandbox preview
 func (c *Client) DeleteSandboxPreview(ctx context.Context, sandboxName string, previewName string, params DeleteSandboxPreviewParams) (*SandboxPreview, error) {
 	return doJSON[SandboxPreview](c, ctx, apiRequest{
@@ -401,6 +451,30 @@ func (c *Client) DeleteSandboxPreviewToken(ctx context.Context, sandboxName stri
 		pathArgs:     []any{sandboxName, previewName, tokenName},
 		queryParams:  params,
 		successCodes: []int{204},
+		errorCodes:   nil,
+	})
+}
+
+// DeleteSandboxSchedule: Delete a sandbox schedule
+func (c *Client) DeleteSandboxSchedule(ctx context.Context, sandboxName string, scheduleId string, params DeleteSandboxScheduleParams) (*SandboxSchedule, error) {
+	return doJSON[SandboxSchedule](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedules/%s",
+		pathArgs:     []any{sandboxName, scheduleId},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// DeleteSandboxSnapshot: Delete a snapshot
+func (c *Client) DeleteSandboxSnapshot(ctx context.Context, snapshotId string, params DeleteSandboxSnapshotParams) (*SandboxSnapshot, error) {
+	return doJSON[SandboxSnapshot](c, ctx, apiRequest{
+		method:       "DELETE",
+		pathFmt:      "/v1/sandboxes/snapshots/%s",
+		pathArgs:     []any{snapshotId},
+		queryParams:  params,
+		successCodes: []int{200},
 		errorCodes:   nil,
 	})
 }
@@ -548,6 +622,32 @@ func (c *Client) DeleteVolumesVersions(ctx context.Context, volumeNamespace stri
 		pathArgs:     []any{volumeNamespace, volumeName, volumeVersion},
 		body:         body,
 		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// ForkSandbox: Fork a sandbox
+func (c *Client) ForkSandbox(ctx context.Context, sandboxName string, params ForkSandboxParams, body ForkSandboxRequest) (*Sandbox, error) {
+	return doJSON[Sandbox](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/fork",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		body:         body,
+		successCodes: []int{201},
+		errorCodes:   nil,
+	})
+}
+
+// ForkSandboxSnapshot: Fork a snapshot into a new sandbox
+func (c *Client) ForkSandboxSnapshot(ctx context.Context, snapshotId string, params ForkSandboxSnapshotParams, body ForkSandboxSnapshotRequest) (*Sandbox, error) {
+	return doJSON[Sandbox](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/snapshots/%s/fork",
+		pathArgs:     []any{snapshotId},
+		queryParams:  params,
+		body:         body,
+		successCodes: []int{201},
 		errorCodes:   nil,
 	})
 }
@@ -1750,6 +1850,30 @@ func (c *Client) GetSandboxPreview(ctx context.Context, sandboxName string, prev
 	})
 }
 
+// GetSandboxSchedule: Get a sandbox schedule
+func (c *Client) GetSandboxSchedule(ctx context.Context, sandboxName string, scheduleId string, params GetSandboxScheduleParams) (*SandboxSchedule, error) {
+	return doJSON[SandboxSchedule](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedules/%s",
+		pathArgs:     []any{sandboxName, scheduleId},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// GetSandboxSnapshot: Get a snapshot
+func (c *Client) GetSandboxSnapshot(ctx context.Context, snapshotId string, params GetSandboxSnapshotParams) (*SandboxSnapshot, error) {
+	return doJSON[SandboxSnapshot](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/snapshots/%s",
+		pathArgs:     []any{snapshotId},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // GetSandboxVolume: Get a volume
 func (c *Client) GetSandboxVolume(ctx context.Context, volumeName string, params GetSandboxVolumeParams) (*SandboxVolume, error) {
 	return doJSON[SandboxVolume](c, ctx, apiRequest{
@@ -1768,6 +1892,18 @@ func (c *Client) GetSecrets(ctx context.Context) (*Secrets, error) {
 		method:       "GET",
 		pathFmt:      "/v1/secrets",
 		pathArgs:     nil,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// GetSecretsUsages: Lists the workloads that use a secret
+func (c *Client) GetSecretsUsages(ctx context.Context, secretId string, params GetV1SecretsSecretIdUsagesParams) (*SecretUsages, error) {
+	return doJSON[SecretUsages](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/secrets/%s/usages",
+		pathArgs:     []any{secretId},
+		queryParams:  params,
 		successCodes: []int{200},
 		errorCodes:   nil,
 	})
@@ -2289,6 +2425,18 @@ func (c *Client) ListImages(ctx context.Context, params ListImagesParams) (*List
 	})
 }
 
+// ListSandboxInstanceSnapshots: List a sandbox's snapshots
+func (c *Client) ListSandboxInstanceSnapshots(ctx context.Context, sandboxName string, params ListSandboxInstanceSnapshotsParams) (*ListSandboxSnapshotsResponse, error) {
+	return doJSON[ListSandboxSnapshotsResponse](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/instances/%s/snapshots",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
 // ListSandboxLibraryImages: List built-in sandbox images
 func (c *Client) ListSandboxLibraryImages(ctx context.Context) (*ListSandboxLibraryImagesResponse, error) {
 	return doJSON[ListSandboxLibraryImagesResponse](c, ctx, apiRequest{
@@ -2318,6 +2466,42 @@ func (c *Client) ListSandboxPreviews(ctx context.Context, sandboxName string, pa
 		method:       "GET",
 		pathFmt:      "/v1/sandboxes/instances/%s/previews",
 		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// ListSandboxScheduleExecutions: List sandbox schedule executions
+func (c *Client) ListSandboxScheduleExecutions(ctx context.Context, sandboxName string, params ListSandboxScheduleExecutionsParams) (*ListSandboxScheduleExecutionsResponse, error) {
+	return doJSON[ListSandboxScheduleExecutionsResponse](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedule_executions",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// ListSandboxSchedules: List sandbox schedules
+func (c *Client) ListSandboxSchedules(ctx context.Context, sandboxName string, params ListSandboxSchedulesParams) (*ListSandboxSchedulesResponse, error) {
+	return doJSON[ListSandboxSchedulesResponse](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedules",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// ListSandboxSnapshots: List snapshots
+func (c *Client) ListSandboxSnapshots(ctx context.Context, params ListSandboxSnapshotsParams) (*ListSandboxSnapshotsResponse, error) {
+	return doJSON[ListSandboxSnapshotsResponse](c, ctx, apiRequest{
+		method:       "GET",
+		pathFmt:      "/v1/sandboxes/snapshots",
+		pathArgs:     nil,
 		queryParams:  params,
 		successCodes: []int{200},
 		errorCodes:   nil,
@@ -3837,6 +4021,30 @@ func (c *Client) PutTrainingProjectsJobsCheckpointsTtl(ctx context.Context, trai
 	})
 }
 
+// RestoreSandboxInstanceSnapshot: Restore a sandbox from a snapshot
+func (c *Client) RestoreSandboxInstanceSnapshot(ctx context.Context, sandboxName string, snapshotId string, params RestoreSandboxInstanceSnapshotParams) (*SandboxSnapshot, error) {
+	return doJSON[SandboxSnapshot](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/snapshots/%s/restore",
+		pathArgs:     []any{sandboxName, snapshotId},
+		queryParams:  params,
+		successCodes: []int{202},
+		errorCodes:   nil,
+	})
+}
+
+// UnarchiveSandbox: Unarchive a sandbox
+func (c *Client) UnarchiveSandbox(ctx context.Context, sandboxName string, params UnarchiveSandboxParams) (*Sandbox, error) {
+	return doJSON[Sandbox](c, ctx, apiRequest{
+		method:       "POST",
+		pathFmt:      "/v1/sandboxes/instances/%s/unarchive",
+		pathArgs:     []any{sandboxName},
+		queryParams:  params,
+		successCodes: []int{202},
+		errorCodes:   nil,
+	})
+}
+
 // UpdateDrive: Update a drive
 func (c *Client) UpdateDrive(ctx context.Context, driveName string, params UpdateDriveParams, body UpdateDriveRequest) (*Drive, error) {
 	return doJSON[Drive](c, ctx, apiRequest{
@@ -3869,6 +4077,19 @@ func (c *Client) UpdateSandboxPreview(ctx context.Context, sandboxName string, p
 		method:       "PATCH",
 		pathFmt:      "/v1/sandboxes/instances/%s/previews/%s",
 		pathArgs:     []any{sandboxName, previewName},
+		queryParams:  params,
+		body:         body,
+		successCodes: []int{200},
+		errorCodes:   nil,
+	})
+}
+
+// UpdateSandboxSchedule: Update a sandbox schedule
+func (c *Client) UpdateSandboxSchedule(ctx context.Context, sandboxName string, scheduleId string, params UpdateSandboxScheduleParams, body UpdateSandboxScheduleRequest) (*SandboxSchedule, error) {
+	return doJSON[SandboxSchedule](c, ctx, apiRequest{
+		method:       "PATCH",
+		pathFmt:      "/v1/sandboxes/instances/%s/schedules/%s",
+		pathArgs:     []any{sandboxName, scheduleId},
 		queryParams:  params,
 		body:         body,
 		successCodes: []int{200},
